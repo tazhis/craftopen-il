@@ -17,6 +17,7 @@ import { Mezuzah3DStudio } from './tools/Mezuzah3DStudio';
 import { Lithophane3DStudio } from './tools/Lithophane3DStudio';
 import { Vessel3DStudio } from './tools/Vessel3DStudio';
 import { preloadDefaultFonts } from './lib/fontEngine';
+import { trackPageView } from './lib/analytics';
 
 function parseHashLocation(): { route: string; cfgParam: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
@@ -60,6 +61,10 @@ export function App() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    trackPageView(route);
+  }, [route]);
 
   const navigate = (nextRoute: string) => {
     const clean = nextRoute.startsWith('/') ? nextRoute : `/${nextRoute}`;

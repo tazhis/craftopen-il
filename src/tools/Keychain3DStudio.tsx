@@ -17,6 +17,7 @@ import {
 import { getAllFonts, registerCustomFont, subscribeCustomFonts, type FontSpec } from '../lib/fontEngine';
 import { disposeParts } from '../lib/svgToThreeShapes';
 import { downloadBinaryFile, slugifyFilename } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
   const [fonts, setFonts] = useState<FontSpec[]>(() => getAllFonts());
@@ -83,6 +84,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
     if (parts.length === 0) return;
     const data = exportMultiColor3mf(parts, `Keychain - ${cfg.text}`);
     downloadBinaryFile(data, `${slugifyFilename(`keychain-3d-${cfg.text}`, 'keychain-3d')}.3mf`, 'model/3mf');
+    trackDownload('3d-keychain', '3mf');
     showToast('קובץ 3MF צבעוני ל-Bambu/Orca/Prusa ירד בהצלחה!');
   };
 
@@ -90,6 +92,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
     if (parts.length === 0) return;
     const stl = exportBinaryStl(parts);
     downloadBinaryFile(stl, `${slugifyFilename(`keychain-3d-${cfg.text}`, 'keychain-3d')}.stl`, 'model/stl');
+    trackDownload('3d-keychain', 'stl');
     showToast('קובץ STL מוכן להדפסה ירד בהצלחה!');
   };
 

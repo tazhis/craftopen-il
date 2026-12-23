@@ -16,6 +16,7 @@ import {
 } from '../lib/export3d';
 import { disposeParts } from '../lib/svgToThreeShapes';
 import { downloadBinaryFile } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 export function Lithophane3DStudio({ onBack }: { onBack: () => void }) {
   const [cfg, setCfg] = useState<LithophaneConfig>({
@@ -96,6 +97,7 @@ export function Lithophane3DStudio({ onBack }: { onBack: () => void }) {
             disabled={parts.length === 0}
             onClick={() => {
               downloadBinaryFile(exportBinaryStl(parts), `lithophane-${cfg.mode}.stl`, 'model/stl');
+              trackDownload('3d-lithophane', 'stl');
               showToast('קובץ STL לליטופן ירד בהצלחה!');
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
@@ -107,6 +109,7 @@ export function Lithophane3DStudio({ onBack }: { onBack: () => void }) {
             disabled={parts.length === 0}
             onClick={() => {
               downloadBinaryFile(exportMultiColor3mf(parts, 'Lithophane'), `lithophane-${cfg.mode}.3mf`, 'model/3mf');
+              trackDownload('3d-lithophane', '3mf');
               showToast('קובץ 3MF ירד בהצלחה!');
             }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"

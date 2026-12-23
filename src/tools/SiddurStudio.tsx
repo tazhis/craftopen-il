@@ -58,6 +58,7 @@ import {
 import { getTodayIso, gregorianToHebrewDate } from '../lib/hebrewDate';
 import { downloadDataUrl, downloadDxf, downloadJson, downloadSvg, copyToClipboard, slugifyFilename } from '../lib/download';
 import { buildShareableSiddurUrl, decodeSiddurConfig } from '../lib/shareDesign';
+import { trackDownload } from '../lib/analytics';
 
 const CREATION_STEPS: Array<{ id: TabId; label: string }> = [
   { id: 'book', label: 'ספר וחומר' },
@@ -352,6 +353,7 @@ export function SiddurStudio({
     try {
       const hi = await buildHighResForExport();
       downloadSvg(hi.svgLaser, `${baseName}-laser.svg`);
+      trackDownload('siddur', 'svg');
       showToast('קובץ SVG וקטורי ללייזר הורד בהצלחה!');
     } finally {
       setIsExporting(false);
@@ -363,6 +365,7 @@ export function SiddurStudio({
     try {
       const hi = await buildHighResForExport();
       downloadDxf(hi.dxf, `${baseName}.dxf`);
+      trackDownload('siddur', 'dxf');
       showToast('קובץ DXF (R12) הורד בהצלחה!');
     } finally {
       setIsExporting(false);
@@ -375,6 +378,7 @@ export function SiddurStudio({
       const hi = await buildHighResForExport();
       const png = await renderLaserPng300Dpi(hi.svgLaser, hi.totalWidthMm, hi.totalHeightMm);
       downloadDataUrl(png, `${baseName}-300dpi.png`);
+      trackDownload('siddur', 'png300');
       showToast('תמונת חריטה 300 DPI הורדה בהצלחה!');
     } finally {
       setIsExporting(false);
@@ -387,6 +391,7 @@ export function SiddurStudio({
       const hi = await buildHighResForExport();
       const mockup = await renderClientMockupPng(config, hi.svgPreview, hi.totalWidthMm, hi.totalHeightMm);
       downloadDataUrl(mockup, `${baseName}-mockup-whatsapp.png`);
+      trackDownload('siddur', 'mockup');
       showToast('הדמיית סטודיו לווטסאפ הורדה בהצלחה!');
     } finally {
       setIsExporting(false);
@@ -411,6 +416,7 @@ export function SiddurStudio({
         downloadSvg(res.svgLaser, `${slugifyFilename(`${cfgItem.bookType}-${names[i]}`)}.svg`);
         await new Promise((r) => setTimeout(r, 220));
       }
+      trackDownload('siddur', 'batch-svg');
       setBatchProgress(null);
       showToast(`יוצאו ${names.length} קבצי SVG סדרתיים בהצלחה!`);
     } finally {

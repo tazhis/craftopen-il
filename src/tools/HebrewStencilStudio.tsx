@@ -8,6 +8,7 @@ import {
 } from '../lib/stencilGenerator';
 import { getAllFonts } from '../lib/fontEngine';
 import { downloadDxf, downloadSvg } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
@@ -46,7 +47,11 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             disabled={!result}
-            onClick={() => result && downloadSvg(result.svgLaser, `hebrew-${cfg.mode}.svg`)}
+            onClick={() => {
+              if (!result) return;
+              downloadSvg(result.svgLaser, `hebrew-${cfg.mode}.svg`);
+              trackDownload('stencil', 'svg');
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> SVG ללייזר
@@ -54,7 +59,11 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             disabled={!result}
-            onClick={() => result && downloadDxf(result.dxf, `hebrew-${cfg.mode}.dxf`)}
+            onClick={() => {
+              if (!result) return;
+              downloadDxf(result.dxf, `hebrew-${cfg.mode}.dxf`);
+              trackDownload('stencil', 'dxf');
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
           >
             <FileCode2 className="h-3.5 w-3.5" /> DXF

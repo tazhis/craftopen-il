@@ -9,6 +9,7 @@ import {
 } from '../lib/judaicaShapes';
 import { getAllFonts } from '../lib/fontEngine';
 import { downloadDxf, downloadSvg } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
@@ -45,7 +46,11 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             disabled={!result}
-            onClick={() => result && downloadSvg(result.svgLaser, `judaica-${cfg.shape}.svg`)}
+            onClick={() => {
+              if (!result) return;
+              downloadSvg(result.svgLaser, `judaica-${cfg.shape}.svg`);
+              trackDownload('judaica', 'svg');
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> הורד SVG
@@ -53,7 +58,11 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             disabled={!result}
-            onClick={() => result && downloadDxf(result.dxf, `judaica-${cfg.shape}.dxf`)}
+            onClick={() => {
+              if (!result) return;
+              downloadDxf(result.dxf, `judaica-${cfg.shape}.dxf`);
+              trackDownload('judaica', 'dxf');
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
           >
             <FileCode2 className="h-3.5 w-3.5" /> DXF

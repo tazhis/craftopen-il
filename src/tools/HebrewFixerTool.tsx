@@ -3,6 +3,7 @@ import { Copy, Check, Download, ArrowRight } from 'lucide-react';
 import { FIXER_PROFILES, toVisualOrder } from '../lib/hebrewBidi';
 import { getAllFonts, loadFont, textToSvgPath } from '../lib/fontEngine';
 import { copyToClipboard, downloadSvg } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
@@ -66,6 +67,7 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
   const handleCopy = async () => {
     const ok = await copyToClipboard(fixedOutput);
     if (ok) {
+      trackDownload('hebrew-fixer', 'copy');
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     }
@@ -187,7 +189,10 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               disabled={!svgPathPreview}
-              onClick={() => downloadSvg(svgPathPreview, 'hebrew-fixed-vector.svg')}
+              onClick={() => {
+                downloadSvg(svgPathPreview, 'hebrew-fixed-vector.svg');
+                trackDownload('hebrew-fixer', 'svg');
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" /> הורד SVG וקטורי

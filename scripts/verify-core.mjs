@@ -210,4 +210,12 @@ const lithoTris = Math.floor(lithoPos.count / 3);
 assert.ok(lithoTris > 500, `Expected >500 lithophane tris, got ${lithoTris}`);
 console.log(`PASS lithophane3d (${lithoTris} tris, minZ=${lithoMinZ.toFixed(3)})`);
 
+// Verify analytics path normalization strips ?cfg= and hash completely
+const analytics = await import(new URL('../src/lib/analytics.ts', import.meta.url).href);
+assert.equal(analytics.normalizeAnalyticsPath('#/siddur?cfg=secretHebrewPayload'), '/siddur');
+assert.equal(analytics.normalizeAnalyticsPath('#/'), '/');
+assert.equal(analytics.normalizeAnalyticsPath(''), '/');
+assert.equal(analytics.normalizeAnalyticsPath('3d-keychain?foo=bar'), '/3d-keychain');
+console.log('PASS analytics.normalizeAnalyticsPath strips query/hash cleanly');
+
 console.log('\nALL CORE CHECKS PASSED!');

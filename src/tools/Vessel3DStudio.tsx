@@ -18,6 +18,7 @@ import {
 import { getAllFonts } from '../lib/fontEngine';
 import { disposeParts } from '../lib/svgToThreeShapes';
 import { downloadBinaryFile, slugifyFilename } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
@@ -78,6 +79,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
             disabled={parts.length === 0}
             onClick={() => {
               downloadBinaryFile(exportMultiColor3mf(parts, `Vessel ${cfg.mode}`), `${slugifyFilename(`vessel-${cfg.mode}-${cfg.text}`)}.3mf`, 'model/3mf');
+              trackDownload('3d-vessel', '3mf');
               showToast('קובץ 3MF צבעוני ירד בהצלחה!');
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
@@ -89,6 +91,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
             disabled={parts.length === 0}
             onClick={() => {
               downloadBinaryFile(exportBinaryStl(parts), `${slugifyFilename(`vessel-${cfg.mode}-${cfg.text}`)}.stl`, 'model/stl');
+              trackDownload('3d-vessel', 'stl');
               showToast('קובץ STL ירד בהצלחה!');
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"

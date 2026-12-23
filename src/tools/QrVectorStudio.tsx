@@ -10,6 +10,7 @@ import {
 } from '../lib/qrVector';
 import { getAllFonts } from '../lib/fontEngine';
 import { downloadDataUrl, downloadDxf, downloadSvg } from '../lib/download';
+import { trackDownload } from '../lib/analytics';
 
 const MODES: Array<{ id: QrMode; label: string }> = [
   { id: 'url', label: 'קישור' },
@@ -71,6 +72,7 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
       ctx.drawImage(img, 0, 0, px, py);
       URL.revokeObjectURL(url);
       downloadDataUrl(canvas.toDataURL('image/png'), `qr-${cfg.mode}.png`);
+      trackDownload('qr', 'png');
     };
     img.src = url;
   };
@@ -86,7 +88,11 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             disabled={!result}
-            onClick={() => result && downloadSvg(result.svgLaser, `qr-${cfg.mode}-${cfg.sizeMm}mm.svg`)}
+            onClick={() => {
+              if (!result) return;
+              downloadSvg(result.svgLaser, `qr-${cfg.mode}-${cfg.sizeMm}mm.svg`);
+              trackDownload('qr', 'svg');
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> SVG
@@ -94,7 +100,11 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             disabled={!result}
-            onClick={() => result && downloadDxf(result.dxf, `qr-${cfg.mode}-${cfg.sizeMm}mm.dxf`)}
+            onClick={() => {
+              if (!result) return;
+              downloadDxf(result.dxf, `qr-${cfg.mode}-${cfg.sizeMm}mm.dxf`);
+              trackDownload('qr', 'dxf');
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
           >
             <FileCode2 className="h-3.5 w-3.5" /> DXF
