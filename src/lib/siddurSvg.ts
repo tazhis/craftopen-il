@@ -237,7 +237,17 @@ export async function buildSiddurOutputs(
   const buildSvgDoc = (mode: 'laser' | 'preview'): string => {
     const isLaser = mode === 'laser';
     const isWire = Boolean(options?.wireframe && mode === 'preview');
-    const engraveColor = isLaser || isWire ? '#000000' : material.engraveHex;
+    const hexUpper = material.engraveHex.toUpperCase();
+    const isGoldFoil =
+      !isLaser && !isWire && (hexUpper === '#E5B94C' || hexUpper === '#D4A438' || hexUpper === '#F0C75E' || hexUpper.startsWith('#E') || hexUpper.startsWith('#D9') || hexUpper.startsWith('#C9'));
+    const isSilverFoil =
+      !isLaser && !isWire && !isGoldFoil && (hexUpper === '#E2E8F0' || hexUpper === '#CBD5E1' || hexUpper === '#F1F5F9' || hexUpper === '#DCE3EC');
+    const foilPaint = isGoldFoil
+      ? 'url(#cw-gold-foil)'
+      : isSilverFoil
+      ? 'url(#cw-silver-foil)'
+      : material.engraveHex;
+    const engraveColor = isLaser || isWire ? '#000000' : foilPaint;
     const scoreColor = '#0000FF';
     const cutColor = '#FF0000';
     const portraitUrl = isLaser || isWire ? portraitLaserDataUrl : portraitPreviewDataUrl;
@@ -256,19 +266,34 @@ export async function buildSiddurOutputs(
       <stop offset="55%" stop-color="${material.baseHex}" />
       <stop offset="100%" stop-color="${material.baseHex}" />
     </linearGradient>
+    <linearGradient id="cw-gold-foil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6DF93" />
+      <stop offset="32%" stop-color="#D4A438" />
+      <stop offset="58%" stop-color="#FCEBB6" />
+      <stop offset="100%" stop-color="#B88326" />
+    </linearGradient>
+    <linearGradient id="cw-silver-foil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="45%" stop-color="#CBD5E1" />
+      <stop offset="72%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
     <linearGradient id="cw-spine-shadow" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#000000" stop-opacity="0.0" />
       <stop offset="65%" stop-color="#000000" stop-opacity="0.18" />
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.48" />
     </linearGradient>
     <filter id="cw-leather" x="0%" y="0%" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0" in="noise" result="grain"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0" in="noise" result="grain"/>
       <feComposite operator="over" in="grain" in2="SourceGraphic"/>
     </filter>
   </defs>
+  <!-- Subtle cream/gilded page block peeking on left outer edge (Hebrew books open L->R) -->
+  <rect x="${n(coverX - 1.9)}" y="${n(coverY + 2)}" width="2.4" height="${n(h - 4)}" rx="0.6" fill="#EFE9D8" stroke="#D1C7B2" stroke-width="0.25" />
+  <rect x="${n(coverX - 1.1)}" y="${n(coverY + 2)}" width="0.5" height="${n(h - 4)}" fill="#DFD5BF" />
   <rect x="${n(coverX)}" y="${n(coverY)}" width="${n(w)}" height="${n(h)}" rx="2.2" fill="url(#cw-cover-grad)" />
-  <rect x="${n(coverX)}" y="${n(coverY)}" width="${n(w)}" height="${n(h)}" rx="2.2" fill="url(#cw-cover-grad)" opacity="0.25" filter="url(#cw-leather)" />
+  <rect x="${n(coverX)}" y="${n(coverY)}" width="${n(w)}" height="${n(h)}" rx="2.2" fill="url(#cw-cover-grad)" opacity="0.28" filter="url(#cw-leather)" />
   <!-- Spine crease on right side (Hebrew books open from left-to-right; spine is on the right edge) -->
   <rect x="${n(coverX + w - 9)}" y="${n(coverY)}" width="9" height="${n(h)}" rx="1" fill="url(#cw-spine-shadow)" />
   <line x1="${n(coverX + w - 8)}" y1="${n(coverY + 1)}" x2="${n(coverX + w - 8)}" y2="${n(coverY + h - 1)}" stroke="#000000" stroke-opacity="0.35" stroke-width="0.6" />

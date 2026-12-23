@@ -11,6 +11,81 @@ interface Viewport3DProps {
   emptyLabel?: string;
 }
 
+/** Creates an offline procedural textured matte PEI print-bed canvas texture. */
+function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  // Matte charcoal-slate PEI sheet base
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 80, size / 2, size / 2, size * 0.72);
+  grad.addColorStop(0, '#273041');
+  grad.addColorStop(1, '#1A212E');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle PEI micro-grain speckles (deterministic pseudo-random so no flicker)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 6500; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 0.6 + rand() * 0.9;
+    ctx.fillRect(x, y, r, r);
+  }
+
+  // Crisp millimeter grid lines
+  const stepCount = Math.max(10, Math.round(bedSizeMm / 10));
+  const pxPerStep = size / stepCount;
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= stepCount; i++) {
+    const pos = i * pxPerStep;
+    const isMajor = i % 5 === 0;
+    const isCenter = Math.abs(i - stepCount / 2) < 0.01;
+    if (isCenter) {
+      ctx.strokeStyle = 'rgba(212, 164, 56, 0.58)';
+      ctx.lineWidth = 2.4;
+    } else if (isMajor) {
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
+      ctx.lineWidth = 1.4;
+    } else {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+      ctx.lineWidth = 1;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pos, 0);
+    ctx.lineTo(pos, size);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, pos);
+    ctx.lineTo(size, pos);
+    ctx.stroke();
+  }
+
+  // Outer amber border pinstripe
+  ctx.strokeStyle = 'rgba(212, 164, 56, 0.42)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, size - 8, size - 8);
+
+  // Subtle corner logo mark
+  ctx.fillStyle = 'rgba(212, 164, 56, 0.52)';
+  ctx.font = '700 22px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`CRAFTOPEN PEI · ${bedSizeMm}×${bedSizeMm}mm`, 24, size - 24);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export function Viewport3D({
   parts,
   bedSizeMm = 200,
@@ -44,13 +119,12 @@ export function Viewport3D({
     const maxDim = Math.max(size.x, size.y, size.z, 25);
     lastSizeRef.current = maxDim;
 
-    const dist = maxDim * 1.95;
-    cam.position.set(center.x + dist * 0.38, center.y + dist * 0.58, center.z + dist * 1.2);
+    const dist = maxDim * 1.92;
+    cam.position.set(center.x + dist * 0.36, center.y + dist * 0.56, center.z + dist * 1.22);
     ctrl.target.copy(center);
     ctrl.update();
   };
 
-  // Initialize Three.js scene once
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -66,11 +140,13 @@ export function Viewport3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(el.clientWidth || 600, el.clientHeight || 460);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#F3F1EC');
+    scene.background = new THREE.Color('#ECEAE4');
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -87,24 +163,34 @@ export function Viewport3D({
     controls.dampingFactor = 0.08;
     controls.maxPolarAngle = Math.PI * 0.495;
     controls.minDistance = 20;
-    controls.maxDistance = 650;
+    controls.maxDistance = 680;
     controlsRef.current = controls;
 
-    // 3-point studio lighting
-    const hemi = new THREE.HemisphereLight('#FFFFFF', '#CBD5E1', 1.15);
+    // 4-light studio atelier rig with soft shadows
+    const hemi = new THREE.HemisphereLight('#FFFFFF', '#94A3B8', 1.05);
     scene.add(hemi);
 
-    const key = new THREE.DirectionalLight('#FFFDF7', 1.45);
-    key.position.set(140, 220, 180);
+    const key = new THREE.DirectionalLight('#FFFBF2', 1.55);
+    key.position.set(130, 230, 175);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 40;
+    key.shadow.camera.far = 650;
+    const sExt = Math.max(130, bedSizeMm * 0.72);
+    key.shadow.camera.left = -sExt;
+    key.shadow.camera.right = sExt;
+    key.shadow.camera.top = sExt;
+    key.shadow.camera.bottom = -sExt;
+    key.shadow.bias = -0.0005;
+    key.shadow.normalBias = 0.04;
     scene.add(key);
     keyLightRef.current = key;
 
-    const fill = new THREE.DirectionalLight('#DBEAFE', 0.65);
+    const fill = new THREE.DirectionalLight('#DBEAFE', 0.62);
     fill.position.set(-160, 90, -80);
     scene.add(fill);
 
-    // Front studio fill light so vertical embossed Hebrew text reads bright and crisp
-    const frontFill = new THREE.DirectionalLight('#FFFFFF', 0.95);
+    const frontFill = new THREE.DirectionalLight('#FFFFFF', 0.92);
     frontFill.position.set(15, 95, 220);
     scene.add(frontFill);
 
@@ -113,24 +199,19 @@ export function Viewport3D({
     scene.add(back);
     backLightRef.current = back;
 
-    // Build plate grid (clean printer bed look)
-    const grid = new THREE.GridHelper(bedSizeMm, Math.round(bedSizeMm / 10), '#94A3B8', '#CBD5E1');
-    grid.position.y = -0.08;
-    scene.add(grid);
-
-    const bedPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(bedSizeMm, bedSizeMm),
-      new THREE.MeshStandardMaterial({
-        color: '#E7E4DC',
-        roughness: 0.92,
-        metalness: 0.02,
-        transparent: true,
-        opacity: 0.55,
-      })
-    );
-    bedPlane.rotation.x = -Math.PI / 2;
-    bedPlane.position.y = -0.15;
-    scene.add(bedPlane);
+    // Textured dark PEI magnetic build plate with crisp rim bezel
+    const peiTexture = createPeiBedTexture(bedSizeMm);
+    const bedGeo = new THREE.BoxGeometry(bedSizeMm, 2.2, bedSizeMm);
+    const sideMat = new THREE.MeshStandardMaterial({ color: '#0F172A', roughness: 0.75, metalness: 0.25 });
+    const topMat = new THREE.MeshStandardMaterial({
+      map: peiTexture,
+      roughness: 0.84,
+      metalness: 0.14,
+    });
+    const bedMesh = new THREE.Mesh(bedGeo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+    bedMesh.position.y = -1.14;
+    bedMesh.receiveShadow = true;
+    scene.add(bedMesh);
 
     // Wrapper mapping Slicer Z-up coordinates into Three.js Y-up display
     const modelGroup = new THREE.Group();
@@ -165,8 +246,10 @@ export function Viewport3D({
           else obj.material.dispose();
         }
       });
-      bedPlane.geometry.dispose();
-      (bedPlane.material as THREE.Material).dispose();
+      bedGeo.dispose();
+      sideMat.dispose();
+      topMat.dispose();
+      peiTexture.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === el) {
         el.removeChild(renderer.domElement);
@@ -174,24 +257,22 @@ export function Viewport3D({
     };
   }, [bedSizeMm]);
 
-  // Update lighting for lithophane backlight preview mode
   useEffect(() => {
     const scene = sceneRef.current;
     const back = backLightRef.current;
     const key = keyLightRef.current;
     if (!scene || !back || !key) return;
     if (backlightMode) {
-      scene.background = new THREE.Color('#0F172A');
+      scene.background = new THREE.Color('#0B1120');
       key.intensity = 0.45;
       back.intensity = 2.6;
     } else {
-      scene.background = new THREE.Color('#F3F1EC');
-      key.intensity = 1.45;
+      scene.background = new THREE.Color('#ECEAE4');
+      key.intensity = 1.55;
       back.intensity = 0.0;
     }
   }, [backlightMode]);
 
-  // Rebuild meshes when parts or wireframe toggle change
   useEffect(() => {
     const grp = modelGroupRef.current;
     if (!grp) return;
@@ -205,6 +286,8 @@ export function Viewport3D({
     }
 
     for (const part of parts) {
+      const upper = part.colorHex.toUpperCase();
+      const isGold = upper === '#D4A438' || upper === '#C89B3C' || upper === '#E5B94C';
       const mat = backlightMode
         ? new THREE.MeshPhysicalMaterial({
             color: '#FFF7E6',
@@ -219,13 +302,15 @@ export function Viewport3D({
           })
         : new THREE.MeshStandardMaterial({
             color: part.colorHex,
-            roughness: 0.4,
-            metalness: part.colorHex.toUpperCase() === '#D4A438' ? 0.14 : 0.08,
+            roughness: isGold ? 0.34 : 0.42,
+            metalness: isGold ? 0.16 : 0.06,
             wireframe,
             side: THREE.DoubleSide,
           });
       const mesh = new THREE.Mesh(part.geometry, mat);
       mesh.name = part.name;
+      mesh.castShadow = !backlightMode;
+      mesh.receiveShadow = !backlightMode;
       grp.add(mesh);
     }
 
@@ -244,7 +329,7 @@ export function Viewport3D({
   }
 
   return (
-    <div className="relative h-full w-full min-h-[460px] overflow-hidden rounded-xl border border-slate-200 bg-[#F3F1EC]">
+    <div className="relative h-full w-full min-h-[460px] overflow-hidden rounded-xl border border-slate-200 bg-[#ECEAE4]">
       <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
 
       {parts.length === 0 && (
@@ -255,7 +340,6 @@ export function Viewport3D({
         </div>
       )}
 
-      {/* Subtle corner controls */}
       <div className="absolute left-3 top-3 flex items-center gap-1.5">
         <button
           type="button"
@@ -285,7 +369,7 @@ export function Viewport3D({
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-white/80 px-2.5 py-1 text-[10px] font-medium text-slate-600 backdrop-blur-xs">
+      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-white/85 px-2.5 py-1 text-[10px] font-medium text-slate-700 backdrop-blur-xs shadow-xs">
         גרירה לסיבוב · גלגלת לזום · קליק ימני להזזה
       </div>
     </div>

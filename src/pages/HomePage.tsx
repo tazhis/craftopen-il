@@ -9,7 +9,6 @@ import {
   QrCode,
   Calculator,
   Check,
-  X,
   ArrowLeft,
   ShieldCheck,
   Lock,
@@ -30,6 +29,11 @@ import { gregorianToHebrewDate, getTodayIso } from '../lib/hebrewDate';
 import { copyToClipboard } from '../lib/download';
 import { buildWhatsAppInviteUrl } from '../lib/shareDesign';
 import { LaserGuideModal } from '../components/LaserGuideModal';
+import { ToolCardArt } from '../components/ToolCardArt';
+import { Viewport3D } from '../components/Viewport3D';
+import { buildVessel3DParts } from '../lib/vessel3d';
+import type { MeshPart3D } from '../lib/export3d';
+import { disposeParts } from '../lib/svgToThreeShapes';
 
 interface HomePageProps {
   navigate: (route: string) => void;
@@ -93,9 +97,11 @@ const PILLARS = [
 ];
 
 export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
+  const [heroTab, setHeroTab] = useState<'siddur' | '3d'>('siddur');
   const [demoPresetId, setDemoPresetId] = useState<string>('bar-mitzvah');
   const [demoName, setDemoName] = useState<string>('יוסף כהן');
   const [demoSvg, setDemoSvg] = useState<string>('');
+  const [hero3dParts, setHero3dParts] = useState<MeshPart3D[]>([]);
   const [shareCopied, setShareCopied] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
@@ -167,59 +173,112 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
     };
   }, [activePreset, demoName]);
 
+  // Lazy-build the interactive sculptural 3D preview when user switches hero tab to 3D
+  useEffect(() => {
+    if (heroTab !== '3d' || hero3dParts.length > 0) return;
+    let cancelled = false;
+    buildVessel3DParts({
+      mode: 'tzedakah',
+      profile: 'twist',
+      outerDiameterMm: 82,
+      heightMm: 95,
+      wallThicknessMm: 3.0,
+      text: 'צדקה',
+      fontId: 'david-bold',
+      fontSizeMm: 16,
+      letterSpacingMm: 1.1,
+      baseColor: '#1E293B',
+      accentColor: '#D4A438',
+    })
+      .then((parts) => {
+        if (cancelled) {
+          disposeParts(parts);
+          return;
+        }
+        setHero3dParts(parts);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [heroTab, hero3dParts.length]);
+
+  useEffect(() => () => setHero3dParts((prev) => { disposeParts(prev); return []; }), []);
+
   return (
     <div>
-      {/* Hero + Live Interactive Siddur Demo */}
-      <section className="atelier-grid relative overflow-hidden border-b border-slate-200/80">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:py-16">
-          {/* Copy */}
+      {/* Midnight Atelier Hero + 2-Tab Interactive Live Showcase */}
+      <section className="relative overflow-hidden border-b border-slate-800 bg-[#0B1120] text-white">
+        {/* Subtle gold drafting grid + warm ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(212,164,56,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(212,164,56,0.16) 1px, transparent 1px)',
+            backgroundSize: '42px 42px',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/4 h-[460px] w-[460px] rounded-full bg-amber-500/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-1/4 h-[340px] w-[340px] rounded-full bg-emerald-500/10 blur-3xl"
+        />
+
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.06fr_0.94fr] lg:py-16">
+          {/* Editorial Copy */}
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
-              <ShieldCheck className="h-4 w-4" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
               קוד פתוח (MIT) · לייזר + הדפסת תלת-ממד · 100% חינם
             </div>
 
-            <h1 className="mt-5 font-serif-he text-4xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem]">
-              כלי הלייזר והתלת-ממד של ישראל —{' '}
-              <span className="text-amber-700">פתוחים וחינמיים</span> לכולם.
+            <h1 className="mt-5 font-serif-he text-4xl font-bold leading-[1.12] tracking-tight text-[#F8F6F1] sm:text-5xl lg:text-[3.55rem]">
+              סטודיו לייזר ותלת-ממד{' '}
+              <span className="bg-gradient-to-l from-[#F6DF93] via-[#D4A438] to-[#E6BC57] bg-clip-text text-transparent">
+                ברמת סדנת בוטיק
+              </span>{' '}
+              — חינם לכולם.
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              סטודיו עברי מלא לעיצוב <strong className="text-slate-900">סידורים בחריטה אישית</strong>,
-              קופסאות לייזר ותגים, וגם <strong className="text-slate-900">מחוללי הדפסת תלת-ממד</strong>{' '}
-              (מחזיקי מפתחות, בתי מזוזה, ליטופן מתמונה וקופת צדקה) עם ייצוא{' '}
-              <strong className="text-slate-900">SVG, DXF, STL ו-3MF צבעוני</strong>.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              מסידורים בחריטה עם גלופת זהב ופיליגרי יודאיקה דו-שכבתי, ועד{' '}
+              <strong className="text-white">כלי 3D מפוסלים</strong> (ספירלת צדקה, מזוזת שער ירושלים,
+              בועת שם וליטופן) עם ייצוא נקי ב-<strong className="text-amber-300">SVG, DXF, STL ו-3MF צבעוני</strong>.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate('/siddur')}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-amber-700 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400 cursor-pointer"
               >
-                <Sparkles className="h-4 w-4 text-amber-400" />
-                מחולל הסידורים
+                <Sparkles className="h-4 w-4" />
+                פתיחת סטודיו סידורים
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/tools/3d')}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-bold text-amber-900 shadow-xs transition hover:bg-amber-100 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-white/5 px-5 py-3.5 text-sm font-bold text-amber-100 backdrop-blur-xs transition hover:bg-white/10 cursor-pointer"
               >
-                <Layers className="h-4 w-4" />
-                מחוללי תלת-ממד
+                <Layers className="h-4 w-4 text-amber-300" />
+                מחוללי תלת-ממד 3MF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/tools')}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-slate-400 hover:text-white cursor-pointer"
               >
                 כל {TOOL_COUNT} הכלים
               </button>
               <button
                 type="button"
                 onClick={handleShareSite}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 cursor-pointer"
               >
                 {shareCopied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
                 {shareCopied ? 'הקישור הועתק!' : 'שתף עם חברים'}
@@ -228,94 +287,125 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-300"
                 title="שלח לחברים בווטסאפ"
               >
-                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                <MessageCircle className="h-4 w-4 text-emerald-400" />
                 <span className="hidden sm:inline">ווטסאפ</span>
               </a>
             </div>
 
-            <div className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-200/80 pt-6 text-right">
+            <div className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-800 pt-6 text-right">
               <div>
-                <div className="text-2xl font-bold text-slate-900 tabular-nums">0 ₪</div>
-                <div className="text-xs text-slate-600">לתמיד, כולל מסחרי</div>
+                <div className="text-2xl font-bold text-[#F6DF93] tabular-nums">0 ₪</div>
+                <div className="text-xs text-slate-400">לתמיד, כולל מסחרי</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-slate-900 tabular-nums">{TOOL_COUNT}</div>
-                <div className="text-xs text-slate-600">כלים מלאים ללא נעילה</div>
+                <div className="text-2xl font-bold text-white tabular-nums">{TOOL_COUNT}</div>
+                <div className="text-xs text-slate-400">כלים מלאים ללא נעילה</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-emerald-700 tabular-nums">100%</div>
-                <div className="text-xs text-slate-600">מקומי בדפדפן</div>
+                <div className="text-2xl font-bold text-emerald-400 tabular-nums">100%</div>
+                <div className="text-xs text-slate-400">מקומי בדפדפן</div>
               </div>
             </div>
           </div>
 
-          {/* Live Interactive Homepage Mini-Demo */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
-                  הדגמה חיה · ללא התחברות
-                </span>
-                <h2 className="mt-1 text-base font-bold text-slate-900">נסו עכשיו — הקלידו שם לסידור</h2>
-              </div>
-              <span className="text-xs font-medium text-slate-400">115×165 מ״מ</span>
+          {/* 2-Tab Interactive Live Hero Showcase */}
+          <div className="rounded-3xl border border-amber-400/25 bg-[#121A2B]/90 p-5 shadow-2xl shadow-black/50 backdrop-blur-xs sm:p-6">
+            {/* Switcher tabs */}
+            <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950/70 p-1">
+              <button
+                type="button"
+                onClick={() => setHeroTab('siddur')}
+                className={`rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
+                  heroTab === 'siddur'
+                    ? 'bg-amber-500 text-slate-950 shadow-xs'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                תצוגת סידור חיה
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroTab('3d')}
+                className={`rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
+                  heroTab === '3d'
+                    ? 'bg-amber-500 text-slate-950 shadow-xs'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                קפיצה לתלת-ממד 3MF
+              </button>
             </div>
 
-            {/* Occasion pills */}
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {OCCASION_PRESETS.slice(0, 4).map((p) => (
+            {heroTab === 'siddur' ? (
+              <>
+                <div className="mb-3 flex flex-wrap gap-1.5">
+                  {OCCASION_PRESETS.slice(0, 4).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setDemoPresetId(p.id);
+                        setDemoName(p.nameText);
+                      }}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                        demoPresetId === p.id
+                          ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
+                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-transparent'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mb-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={demoName}
+                    onChange={(e) => setDemoName(e.target.value)}
+                    placeholder="הקלידו שם או הקדשה..."
+                    className="flex-1 rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-2 text-sm font-medium text-white outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25"
+                  />
+                </div>
+
+                <div className="flex h-[310px] items-center justify-center rounded-2xl border border-slate-700/80 bg-[#ECEAE4] p-4 shadow-inner">
+                  {demoSvg ? (
+                    <div
+                      className="svg-preview-box flex h-full w-full items-center justify-center drop-shadow-2xl"
+                      dangerouslySetInnerHTML={{ __html: demoSvg }}
+                    />
+                  ) : (
+                    <div className="text-xs text-slate-600">טוען גופן עברי וקטורי...</div>
+                  )}
+                </div>
+
                 <button
-                  key={p.id}
                   type="button"
-                  onClick={() => {
-                    setDemoPresetId(p.id);
-                    setDemoName(p.nameText);
-                  }}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                    demoPresetId === p.id
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
+                  onClick={() => onLaunchSiddurPreset(demoPresetId, demoName)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-400 cursor-pointer"
                 >
-                  {p.label}
+                  המשך עריכה מלאה כולל תמונה, מסגרות וייצוא
+                  <ArrowLeft className="h-4 w-4" />
                 </button>
-              ))}
-            </div>
-
-            {/* Live name input */}
-            <div className="mb-4 flex gap-2">
-              <input
-                type="text"
-                value={demoName}
-                onChange={(e) => setDemoName(e.target.value)}
-                placeholder="הקלידו שם או הקדשה..."
-                className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-2 focus:ring-amber-200"
-              />
-            </div>
-
-            {/* Real opentype.js vector SVG cover preview */}
-            <div className="canvas-grid flex h-[310px] items-center justify-center rounded-2xl border border-slate-200 p-4">
-              {demoSvg ? (
-                <div
-                  className="svg-preview-box flex h-full w-full items-center justify-center drop-shadow-xl"
-                  dangerouslySetInnerHTML={{ __html: demoSvg }}
-                />
-              ) : (
-                <div className="text-xs text-slate-500">טוען גופן עברי וקטורי...</div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onLaunchSiddurPreset(demoPresetId, demoName)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-700 cursor-pointer"
-            >
-              המשך עריכה מלאה כולל תמונה, מסגרות וייצוא
-              <ArrowLeft className="h-4 w-4" />
-            </button>
+              </>
+            ) : (
+              <>
+                <div className="h-[372px] w-full overflow-hidden rounded-2xl border border-slate-700/80">
+                  <Viewport3D parts={hero3dParts} bedSizeMm={220} emptyLabel="מפסל ספירלת צדקה תלת-ממדית..." />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/3d-vessel')}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 cursor-pointer"
+                >
+                  פתיחת סטודיו קופת צדקה וכלים 3D
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -350,7 +440,7 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
             </span>
             <div>
               <div className="text-sm font-bold text-slate-900">סידור לבר מצווה</div>
-              <div className="text-xs text-slate-500">חריטת לייזר + דיוקן</div>
+              <div className="text-xs text-slate-500">חריטת זהב + דיוקן</div>
             </div>
           </button>
 
@@ -363,8 +453,8 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
               <KeyRound className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">מחזיק מפתחות 3D בעברית</div>
-              <div className="text-xs text-slate-500">3MF צבעוני + STL</div>
+              <div className="text-sm font-bold text-slate-900">בועת שם 3D בעברית</div>
+              <div className="text-xs text-slate-500">3MF צבעוני + אייקון</div>
             </div>
           </button>
 
@@ -377,22 +467,22 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
               <Layers className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">בית מזוזה 3D לקלף</div>
+              <div className="text-sm font-bold text-slate-900">מזוזת שער ירושלים 3D</div>
               <div className="text-xs text-slate-500">הדפסה ללא תמיכות</div>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => navigate('/3d-lithophane')}
+            onClick={() => navigate('/judaica')}
             className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 transition group-hover:bg-slate-900 group-hover:text-amber-400">
-              <Lamp className="h-5 w-5" />
+              <Star className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">ליטופן 3D מתמונה</div>
-              <div className="text-xs text-slate-500">כולל תצוגת תאורה אחורית</div>
+              <div className="text-sm font-bold text-slate-900">יודאיקה דו-שכבתית</div>
+              <div className="text-xs text-slate-500">פיליגרי + ברכת הבית</div>
             </div>
           </button>
         </div>
@@ -442,13 +532,13 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
         </div>
       </section>
 
-      {/* Full 8-Tool Showcase */}
+      {/* Full 12-Tool Artisan Gallery */}
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold tracking-wider text-amber-700">ארגז הכלים המלא</span>
+            <span className="text-xs font-bold tracking-wider text-amber-700">גלריית הכלים המלאה</span>
             <h2 className="mt-1 font-serif-he text-3xl font-bold text-slate-900">
-              {TOOL_COUNT} כלים אמיתיים ומוכנים לייצור
+              {TOOL_COUNT} כלים מעוצבים ומוכנים לייצור
             </h2>
           </div>
           <button
@@ -461,54 +551,49 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {TOOL_REGISTRY.map((tool) => (
             <button
               key={tool.id}
               type="button"
               onClick={() => navigate(tool.route)}
-              className={`group flex flex-col justify-between rounded-2xl border p-5 text-right transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${
+              className={`group flex flex-col overflow-hidden rounded-2xl border text-right transition hover:-translate-y-0.5 hover:shadow-lg cursor-pointer bg-white ${
                 tool.featured
-                  ? 'border-amber-300 bg-gradient-to-br from-amber-50/80 to-white sm:col-span-2 lg:col-span-2'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
+                  ? 'border-amber-300 shadow-sm sm:col-span-2 lg:col-span-2'
+                  : 'border-slate-200 hover:border-amber-300'
               }`}
             >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
-                      tool.featured
-                        ? 'bg-slate-900 text-amber-400'
-                        : 'bg-slate-100 text-slate-700 group-hover:bg-amber-100 group-hover:text-amber-800'
-                    }`}
-                  >
-                    <ToolIcon icon={tool.icon} className="h-5 w-5" />
-                  </span>
-                  <div className="flex flex-wrap gap-1">
-                    {tool.badge && (
-                      <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                        {tool.badge}
+              <ToolCardArt id={tool.id} compact={!tool.featured} />
+              <div className="flex flex-1 flex-col justify-between p-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-slate-500">{tool.category}</span>
+                    <div className="flex flex-wrap gap-1">
+                      {tool.badge && (
+                        <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                          {tool.badge}
+                        </span>
+                      )}
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        חינם
                       </span>
-                    )}
-                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                      חינם
-                    </span>
+                    </div>
                   </div>
+                  <h3 className="mt-2 text-base font-bold text-slate-900 group-hover:text-amber-800 transition">{tool.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{tool.description}</p>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-slate-900">{tool.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{tool.description}</p>
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                <div className="flex flex-wrap gap-1">
-                  {tool.formats.slice(0, 3).map((fmt) => (
-                    <span key={fmt} className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                      {fmt}
-                    </span>
-                  ))}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                  <div className="flex flex-wrap gap-1">
+                    {tool.formats.slice(0, 3).map((fmt) => (
+                      <span key={fmt} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                        {fmt}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 group-hover:-translate-x-0.5 transition">
+                    פתיחה <ArrowLeft className="h-3.5 w-3.5" />
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 group-hover:-translate-x-0.5 transition">
-                  פתיחה <ArrowLeft className="h-3.5 w-3.5" />
-                </span>
               </div>
             </button>
           ))}

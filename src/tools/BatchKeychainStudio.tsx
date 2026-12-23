@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Download, FileCode2 } from 'lucide-react';
+import { Download, FileCode2, Sparkles } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import {
+  BATCH_LIST_PRESETS,
   KEYCHAIN_SHAPES,
+  PREVIEW_MATERIALS,
+  TAG_MOTIFS,
   generateBatchKeychains,
+  getShapeDefaultDims,
   type BatchConfig,
   type BatchResult,
+  type PreviewMaterialId,
+  type TagMotif,
 } from '../lib/batchKeychain';
 import { getAllFonts } from '../lib/fontEngine';
 import { downloadDxf, downloadSvg } from '../lib/download';
@@ -15,16 +21,19 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
   const [cfg, setCfg] = useState<BatchConfig>({
     namesText: 'נועה\nאורי\nתמר\nיובל\nעומר\nמאיה\nאיתן\nשירה\nאריאל\nרוני',
-    shape: 'pill',
-    tagWidthMm: 62,
-    tagHeightMm: 22,
+    shape: 'hamsa',
+    tagWidthMm: 42,
+    tagHeightMm: 54,
     holeDiameterMm: 4,
-    gapMm: 3.5,
+    gapMm: 4,
     bedWidthMm: 300,
     bedHeightMm: 200,
-    fontId: 'rubik-bold',
-    fontSizeMm: 9,
+    fontId: 'david-bold',
+    fontSizeMm: 9.5,
     subtitle: '',
+    addInnerBorder: true,
+    motif: 'hamsa-eye',
+    previewMaterial: 'birch',
   });
   const [result, setResult] = useState<BatchResult | null>(null);
 
@@ -41,8 +50,8 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
   return (
     <ToolShell
       title="ייצור תגים ומחזיקי מפתחות בכמויות"
-      subtitle="הדביקו רשימת שמות — סידור אוטומטי על משטח הלייזר עם חיתוך אדום וחריטה שחורה וקטורית"
-      badge="Nesting אוטומטי"
+      subtitle="פריסת Nesting אוטומטית על משטח הלייזר עם שמירת פרופורציות, בועת שם מותאמת אישית, עיטורים ותצוגת חומר ריאליסטית"
+      badge="Nesting + עיטורים"
       onBack={onBack}
       exports={
         <>
@@ -75,34 +84,78 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
       metaBar={
         result && (
           <div className="flex flex-wrap gap-4 tabular-nums">
-            <span><strong>כמות פריטים:</strong> {result.count}</span>
-            <span><strong>פלטות נדרשות:</strong> {result.sheetsNeeded}</span>
+            <span><strong>פריטים:</strong> {result.count}</span>
+            <span><strong>פלטות:</strong> {result.sheetsNeeded}</span>
             <span><strong>ניצולת שטח:</strong> {result.utilizationPct}%</span>
-            <span><strong>מידת משטח:</strong> {result.totalWidthMm}×{Math.round(result.totalHeightMm)} מ״מ</span>
+            <span><strong>משטח:</strong> {result.totalWidthMm}×{Math.round(result.totalHeightMm)} מ״מ</span>
           </div>
         )
       }
       sidebar={
-        <div className="space-y-3 text-sm">
+        <div className="space-y-3.5 text-sm">
+          {/* Quick Israeli list presets */}
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">רשימת שמות (שם בכל שורה או מופרד בפסיק)</label>
+            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-amber-800">
+              <Sparkles className="h-3.5 w-3.5" /> ערכות מוכנות בקליק
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {BATCH_LIST_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    const dims = getShapeDefaultDims(preset.shape);
+                    setCfg((p) => ({
+                      ...p,
+                      namesText: preset.namesText,
+                      subtitle: preset.subtitle,
+                      shape: preset.shape,
+                      tagWidthMm: dims.width,
+                      tagHeightMm: dims.height,
+                      motif: preset.motif,
+                      previewMaterial: preset.material,
+                    }));
+                  }}
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">
+              רשימת שמות <span className="font-normal text-slate-500">(מספור אוטומטי מוסר אוטומטית)</span>
+            </label>
             <textarea
-              rows={5}
+              rows={4}
               value={cfg.namesText}
               onChange={(e) => setCfg((p) => ({ ...p, namesText: e.target.value }))}
               className="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
             />
           </div>
+
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">צורת תג</label>
-            <div className="grid grid-cols-3 gap-1.5">
+            <label className="mb-1 block text-xs font-bold text-slate-700">צורת תג (מתאים מידה אוטומטית)</label>
+            <div className="grid grid-cols-2 gap-1.5">
               {KEYCHAIN_SHAPES.map((s) => (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setCfg((p) => ({ ...p, shape: s.id }))}
-                  className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold cursor-pointer ${
-                    cfg.shape === s.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700'
+                  onClick={() => {
+                    const dims = getShapeDefaultDims(s.id);
+                    setCfg((p) => ({
+                      ...p,
+                      shape: s.id,
+                      tagWidthMm: dims.width,
+                      tagHeightMm: dims.height,
+                    }));
+                  }}
+                  className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
+                    cfg.shape === s.id
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {s.label}
@@ -110,14 +163,72 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
               ))}
             </div>
           </div>
+
+          {/* Material Preview Swatches */}
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">תצוגת חומר</label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {PREVIEW_MATERIALS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setCfg((p) => ({ ...p, previewMaterial: m.id as PreviewMaterialId }))}
+                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold cursor-pointer ${
+                    cfg.previewMaterial === m.id
+                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  <span
+                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-300"
+                    style={{ backgroundColor: m.swatch }}
+                  />
+                  <span className="truncate">{m.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Motif + Inner Border */}
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800">
+              <span>מסגרת פנימית עדינה (Score)</span>
+              <input
+                type="checkbox"
+                checked={cfg.addInnerBorder ?? true}
+                onChange={(e) => setCfg((p) => ({ ...p, addInnerBorder: e.target.checked }))}
+                className="accent-amber-600"
+              />
+            </label>
+            <div>
+              <span className="mb-1 block text-[11px] font-bold text-slate-600">עיטור / סמל חרוט</span>
+              <div className="flex flex-wrap gap-1">
+                {TAG_MOTIFS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setCfg((p) => ({ ...p, motif: m.id as TagMotif }))}
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
+                      (cfg.motif ?? 'none') === m.id
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-slate-200 bg-white text-slate-600'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-xs text-slate-600">רוחב תג (מ״מ)</label>
-              <input type="number" min={18} max={150} value={cfg.tagWidthMm} onChange={(e) => setCfg((p) => ({ ...p, tagWidthMm: Number(e.target.value) || 55 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <label className="mb-1 block text-xs text-slate-600">רוחב תא (מ״מ)</label>
+              <input type="number" min={18} max={150} value={cfg.tagWidthMm} onChange={(e) => setCfg((p) => ({ ...p, tagWidthMm: Number(e.target.value) || 42 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-600">גובה תג (מ״מ)</label>
-              <input type="number" min={12} max={120} value={cfg.tagHeightMm} onChange={(e) => setCfg((p) => ({ ...p, tagHeightMm: Number(e.target.value) || 22 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <label className="mb-1 block text-xs text-slate-600">גובה תא (מ״מ)</label>
+              <input type="number" min={14} max={120} value={cfg.tagHeightMm} onChange={(e) => setCfg((p) => ({ ...p, tagHeightMm: Number(e.target.value) || 54 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -157,7 +268,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
       }
       canvas={(zoom) => (
         <div
-          className="rounded-xl bg-white p-4 shadow-md transition-transform duration-150"
+          className="rounded-2xl bg-white p-4 shadow-md transition-transform duration-150"
           style={{ transform: `scale(${zoom})` }}
         >
           {result && (

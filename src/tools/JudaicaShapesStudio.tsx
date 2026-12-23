@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Download, FileCode2 } from 'lucide-react';
+import { Download, FileCode2, Sparkles } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import {
+  BLESSING_PRESETS,
+  JUDAICA_MATERIALS,
   JUDAICA_SHAPES,
   generateJudaicaShape,
   type JudaicaConfig,
+  type JudaicaDetailLevel,
+  type JudaicaMaterialId,
   type JudaicaResult,
 } from '../lib/judaicaShapes';
 import { getAllFonts } from '../lib/fontEngine';
@@ -15,13 +19,16 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
   const [cfg, setCfg] = useState<JudaicaConfig>({
     shape: 'hamsa',
-    sizeMm: 120,
-    text: 'ברכה והצלחה',
+    sizeMm: 135,
+    text: 'ברכת הבית\nבזה המקום תהי\nברכה והצלחה',
     fontId: 'frank-bold',
-    fontSizeMm: 14,
+    fontSizeMm: 13,
     addHole: true,
     holeDiameterMm: 4,
     addInnerBorder: true,
+    detailLevel: 'ornate',
+    twoLayerMode: false,
+    previewMaterial: 'walnut-gold',
   });
   const [result, setResult] = useState<JudaicaResult | null>(null);
 
@@ -37,9 +44,9 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
-      title="צורות יודאיקה וישראל לחיתוך וחריטה"
-      subtitle="מגן דוד, חמסה, רימון, מפת ישראל, חי ויונת שלום עם חריטת הקדשה עברית וקטורית וחור תלייה"
-      badge="SVG + DXF"
+      title="צורות יודאיקה וישראל — סטודיו עיטור ודו-שכבתי"
+      subtitle="חריטת פיליגרי עשירה, ברכות רב-שורתיות, מסגרות חרוטות ואפשרות למבנה דו-שכבתי (Shadow Frame) עם הדמיית אגוז וזהב"
+      badge="פיליגרי + דו-שכבתי"
       onBack={onBack}
       exports={
         <>
@@ -73,13 +80,39 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
         result && (
           <div className="flex flex-wrap gap-4 tabular-nums">
             <span><strong>מידה:</strong> {result.widthMm}×{result.heightMm} מ״מ</span>
+            <span><strong>מצב:</strong> {cfg.twoLayerMode ? 'דו-שכבתי (2 שכבות)' : 'שכבה אחת'}</span>
             <span><strong>חיתוך:</strong> אדום #FF0000</span>
             <span><strong>חריטה:</strong> שחור #000000</span>
           </div>
         )
       }
       sidebar={
-        <div className="space-y-4 text-sm">
+        <div className="space-y-3.5 text-sm">
+          {/* 1-click blessing presets */}
+          <div>
+            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-amber-800">
+              <Sparkles className="h-3.5 w-3.5" /> ברכות מוכנות בקליק
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {BLESSING_PRESETS.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() =>
+                    setCfg((p) => ({
+                      ...p,
+                      shape: b.shape,
+                      text: b.text,
+                    }))
+                  }
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div>
             <label className="mb-1.5 block text-xs font-bold text-slate-700">בחירת צורה</label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -107,21 +140,63 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
           </div>
 
           <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">ברכה / הקדשה (תומך בריבוי שורות)</label>
+            <textarea
+              rows={3}
+              value={cfg.text}
+              onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))}
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          {/* Detail Level & Material Preview */}
+          <div className="grid grid-cols-2 gap-1.5">
+            {([['ornate', 'עיטור פיליגרי עשיר'], ['minimal', 'מינימליסטי נקי']] as Array<[JudaicaDetailLevel, string]>).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setCfg((p) => ({ ...p, detailLevel: id }))}
+                className={`rounded-lg border py-1.5 text-[11px] font-bold cursor-pointer ${
+                  (cfg.detailLevel ?? 'ornate') === id
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-700'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">תצוגת חומר</label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {JUDAICA_MATERIALS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setCfg((p) => ({ ...p, previewMaterial: m.id as JudaicaMaterialId }))}
+                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold cursor-pointer ${
+                    (cfg.previewMaterial ?? 'walnut-gold') === m.id
+                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  <span
+                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-300"
+                    style={{ backgroundColor: m.swatch }}
+                  />
+                  <span className="truncate">{m.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
             <div className="mb-0.5 flex justify-between text-xs">
               <span className="text-slate-600">גודל צורה</span>
               <span className="font-bold tabular-nums">{cfg.sizeMm} מ״מ</span>
             </div>
             <input type="range" min={50} max={280} step={5} value={cfg.sizeMm} onChange={(e) => setCfg((p) => ({ ...p, sizeMm: Number(e.target.value) }))} className="w-full" />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">טקסט / הקדשה במרכז</label>
-            <input
-              type="text"
-              value={cfg.text}
-              onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))}
-              className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm"
-            />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -139,6 +214,14 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
 
           <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800">
+              <span>מצב דו-שכבתי (גב חרוט + מסגרת קדמית)</span>
+              <input type="checkbox" checked={Boolean(cfg.twoLayerMode)} onChange={(e) => setCfg((p) => ({ ...p, twoLayerMode: e.target.checked }))} className="accent-amber-600" />
+            </label>
+            <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800 pt-1">
+              <span>עיטורים ומסגרת חריטה פנימית</span>
+              <input type="checkbox" checked={cfg.addInnerBorder} onChange={(e) => setCfg((p) => ({ ...p, addInnerBorder: e.target.checked }))} className="accent-amber-600" />
+            </label>
+            <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800 pt-1">
               <span>חור תלייה</span>
               <input type="checkbox" checked={cfg.addHole} onChange={(e) => setCfg((p) => ({ ...p, addHole: e.target.checked }))} className="accent-amber-600" />
             </label>
@@ -148,16 +231,12 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
                 <input type="number" step={0.5} min={2} max={12} value={cfg.holeDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, holeDiameterMm: Number(e.target.value) || 4 }))} className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 tabular-nums" />
               </div>
             )}
-            <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800 pt-1">
-              <span>מסגרת חריטה פנימית</span>
-              <input type="checkbox" checked={cfg.addInnerBorder} onChange={(e) => setCfg((p) => ({ ...p, addInnerBorder: e.target.checked }))} className="accent-amber-600" />
-            </label>
           </div>
         </div>
       }
       canvas={(zoom) => (
         <div
-          className="rounded-xl bg-white p-5 shadow-md transition-transform duration-150"
+          className="rounded-2xl bg-white p-5 shadow-md transition-transform duration-150"
           style={{ transform: `scale(${zoom})` }}
         >
           {result && (

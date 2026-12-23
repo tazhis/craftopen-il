@@ -140,14 +140,14 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
           <div>
             <label className="mb-1.5 block text-xs font-bold text-slate-700">פרופיל חתך</label>
             <div className="grid grid-cols-2 gap-1.5">
-              {([['circle', 'עגול חלק'], ['hexagon', 'משושה'], ['octagon', 'מתומן'], ['fluted', 'גלי מעוצב']] as Array<[VesselProfile, string]>).map(([id, label]) => (
+              {([['circle', 'עגול חלק'], ['hexagon', 'משושה'], ['octagon', 'מתומן'], ['fluted', 'גלי מעוצב'], ['twist', 'ספירלה מעוצבת']] as Array<[VesselProfile, string]>).map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setCfg((p) => ({ ...p, profile: id }))}
                   className={`rounded-lg border py-1.5 text-xs font-semibold cursor-pointer ${
                     cfg.profile === id ? 'border-amber-600 bg-amber-50 text-amber-950' : 'border-slate-200 bg-white text-slate-700'
-                  }`}
+                  } ${id === 'twist' ? 'col-span-2' : ''}`}
                 >
                   {label}
                 </button>

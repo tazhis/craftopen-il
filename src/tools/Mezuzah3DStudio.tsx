@@ -23,7 +23,8 @@ import { trackDownload } from '../lib/analytics';
 const STYLES: Array<{ id: MezuzahStyle; label: string }> = [
   { id: 'arched', label: 'קשת קלאסית' },
   { id: 'modern', label: 'מודרני' },
-  { id: 'fluted', label: 'מחורץ' },
+  { id: 'fluted', label: 'גלי מפוסל' },
+  { id: 'jerusalem', label: 'שער ירושלים' },
 ];
 
 export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
@@ -154,12 +155,18 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1.5 block text-xs font-bold text-slate-700">עיצוב גוף המזוזה</label>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               {STYLES.map((s) => (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setCfg((p) => ({ ...p, style: s.id }))}
+                  onClick={() =>
+                    setCfg((p) => ({
+                      ...p,
+                      style: s.id,
+                      addTrimBands: s.id === 'jerusalem' ? true : p.addTrimBands,
+                    }))
+                  }
                   className={`rounded-lg border py-1.5 text-xs font-semibold cursor-pointer ${
                     cfg.style === s.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700'
                   }`}
@@ -178,6 +185,10 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
             <label className="flex cursor-pointer items-center justify-between">
               <span>לשוניות הברגה (חורי 3.3 מ״מ)</span>
               <input type="checkbox" checked={cfg.addScrewTabs} onChange={(e) => setCfg((p) => ({ ...p, addScrewTabs: e.target.checked }))} className="accent-amber-600" />
+            </label>
+            <label className="flex cursor-pointer items-center justify-between">
+              <span>פסי עיטור זהב עליון/תחתון</span>
+              <input type="checkbox" checked={Boolean(cfg.addTrimBands)} onChange={(e) => setCfg((p) => ({ ...p, addTrimBands: e.target.checked }))} className="accent-amber-600" />
             </label>
           </div>
 

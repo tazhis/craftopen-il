@@ -3,9 +3,11 @@ import { Box, Download, Upload, Layers } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import { Viewport3D } from '../components/Viewport3D';
 import {
+  KEYCHAIN_3D_ICONS,
   KEYCHAIN_3D_SHAPES,
   buildKeychain3DParts,
   type Keychain3DConfig,
+  type Keychain3DIcon,
 } from '../lib/keychain3d';
 import {
   FILAMENT_SWATCHES,
@@ -34,6 +36,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
     addRim: true,
     rimWidthMm: 2.0,
     holeDiameterMm: 4.5,
+    accentIcon: 'star',
     baseColor: '#1E293B',
     accentColor: '#D4A438',
   });
@@ -160,7 +163,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1.5 block text-xs font-bold text-slate-700">צורה</label>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               {KEYCHAIN_3D_SHAPES.map((s) => (
                 <button
                   key={s.id}
@@ -170,16 +173,36 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
                       ...p,
                       shape: s.id,
                       widthMm: s.id === 'star-of-david' || s.id === 'heart' || s.id === 'hamsa' ? 46 : 66,
-                      heightMm: s.id === 'star-of-david' || s.id === 'heart' ? 46 : s.id === 'hamsa' ? 54 : 26,
+                      heightMm: s.id === 'star-of-david' || s.id === 'heart' ? 46 : s.id === 'hamsa' ? 54 : s.id === 'bubble' ? 24 : 26,
                     }))
                   }
                   className={`rounded-lg border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
                     cfg.shape === s.id
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
+                  } ${s.id === 'bubble' ? 'col-span-2' : ''}`}
                 >
                   {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-slate-700">אייקון 3D קטן ליד השם</label>
+            <div className="flex flex-wrap gap-1.5">
+              {KEYCHAIN_3D_ICONS.map((ic) => (
+                <button
+                  key={ic.id}
+                  type="button"
+                  onClick={() => setCfg((p) => ({ ...p, accentIcon: ic.id as Keychain3DIcon }))}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                    (cfg.accentIcon ?? 'none') === ic.id
+                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  {ic.label}
                 </button>
               ))}
             </div>
