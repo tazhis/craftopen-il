@@ -9,7 +9,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
     switch (id) {
       case 'siddur':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <defs>
               <linearGradient id="art-sid-bg" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#131C31" />
@@ -48,7 +48,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case '3d-keychain':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#182030" />
             <path d="M 0 90 L 280 90 M 0 105 L 280 105 M 60 0 L 60 120 M 140 0 L 140 120 M 220 0 L 220 120" stroke="#94A3B8" strokeOpacity="0.12" strokeWidth="1" />
             <ellipse cx="140" cy="88" rx="88" ry="12" fill="#000" fillOpacity="0.38" />
@@ -67,7 +67,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case '3d-mezuzah':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#1A2233" />
             <path d="M 0 98 L 280 98 M 40 0 L 40 120 M 140 0 L 140 120 M 240 0 L 240 120" stroke="#CBD5E1" strokeOpacity="0.1" />
             <g transform="translate(112 10)">
@@ -90,7 +90,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case '3d-lithophane':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <defs>
               <radialGradient id="art-lith-glow" cx="50%" cy="50%" r="55%">
                 <stop offset="0%" stopColor="#FEF3C7" />
@@ -108,7 +108,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case '3d-vessel':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#1E2430" />
             <ellipse cx="140" cy="100" rx="95" ry="12" fill="#000" fillOpacity="0.42" />
             {/* Twisted vessel */}
@@ -130,7 +130,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case 'box':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#F4EFE6" />
             <g stroke="#B45309" strokeWidth="1.6" fill="#E8CFA6">
               <path d="M 48 26 L 68 26 L 68 20 L 84 20 L 84 26 L 104 26 L 104 20 L 118 20 L 118 40 L 124 40 L 124 56 L 118 56 L 118 76 L 124 76 L 124 94 L 48 94 Z" />
@@ -143,7 +143,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case 'batch':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#F7F4EE" />
             <rect x="20" y="14" width="240" height="92" rx="6" fill="#FFFFFF" stroke="#CBD5E1" strokeDasharray="4 3" />
             {[
@@ -165,7 +165,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case 'stencil':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#1E293B" />
             <text x="140" y="68" textAnchor="middle" fill="#FDE68A" fontSize="54" fontWeight="800" fontFamily="serif">שלום</text>
             <line x1="112" y1="30" x2="112" y2="76" stroke="#1E293B" strokeWidth="4" />
@@ -176,7 +176,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case 'judaica':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#3B2315" />
             <circle cx="140" cy="60" r="64" fill="#D4A438" fillOpacity="0.16" />
             {/* Interlaced Star of David */}
@@ -191,7 +191,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case 'hebrew-fixer':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#EFF6FF" />
             <rect x="28" y="24" width="100" height="32" rx="8" fill="#FEE2E2" stroke="#FCA5A5" />
             <text x="78" y="45" textAnchor="middle" fill="#991B1B" fontSize="14" fontWeight="700">םולש</text>
@@ -205,7 +205,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       case 'qr':
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#F8FAFC" />
             <g transform="translate(102 22)">
               <rect width="76" height="76" rx="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
@@ -225,7 +225,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
 
       default:
         return (
-          <svg viewBox="0 0 280 120" className="h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
             <rect width="280" height="120" fill="#F1F5F9" />
             <g transform="translate(52 20)">
               <rect width="176" height="80" rx="10" fill="#0F172A" />
@@ -241,7 +241,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
   };
 
   return (
-    <div className={`relative ${heightClass} w-full overflow-hidden rounded-t-2xl border-b border-slate-200/80`}>
+    <div className={`relative ${heightClass} w-full overflow-hidden rounded-t-2xl border-b border-slate-200/80 ${id === 'siddur' ? 'bg-[#090F1D]' : ''}`}>
       {renderScene()}
     </div>
   );
