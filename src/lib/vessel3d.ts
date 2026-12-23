@@ -25,6 +25,8 @@ export interface Vessel3DConfig {
   accentColor: string;
 }
 
+const FLUTED_SEGMENTS = 180; // 18 waves × 10 samples per wave = silky-smooth rounded scallops
+
 function makeProfileShape(profile: VesselProfile, radius: number, segments = 64): THREE.Shape {
   const s = new THREE.Shape();
   if (profile === 'circle') {
@@ -57,11 +59,12 @@ function makeProfileShape(profile: VesselProfile, radius: number, segments = 64)
     s.closePath();
     return s;
   }
-  // Fluted decorative ripple profile
+  // Smooth rounded architectural flutes (18 waves, 180 samples)
   const waves = 18;
-  for (let i = 0; i <= segments; i++) {
-    const a = (i / segments) * Math.PI * 2;
-    const r = radius * (0.94 + 0.06 * Math.cos(waves * a));
+  const nSeg = FLUTED_SEGMENTS;
+  for (let i = 0; i <= nSeg; i++) {
+    const a = (i / nSeg) * Math.PI * 2;
+    const r = radius * (0.955 + 0.045 * Math.cos(waves * a));
     const px = Math.cos(a) * r;
     const py = Math.sin(a) * r;
     if (i === 0) s.moveTo(px, py);
@@ -72,8 +75,9 @@ function makeProfileShape(profile: VesselProfile, radius: number, segments = 64)
 }
 
 function makeProfileHole(profile: VesselProfile, radius: number, segments = 64): THREE.Path {
-  const shape = makeProfileShape(profile, radius, segments);
-  const pts = shape.getPoints(segments).reverse();
+  const effSeg = profile === 'fluted' ? FLUTED_SEGMENTS : segments;
+  const shape = makeProfileShape(profile, radius, effSeg);
+  const pts = shape.getPoints(effSeg).reverse();
   const path = new THREE.Path();
   path.setFromPoints(pts);
   path.closePath();
@@ -107,7 +111,7 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
   const bottomGeo = new THREE.ExtrudeGeometry(baseShape, {
     depth: floorT,
     bevelEnabled: false,
-    curveSegments: 24,
+    curveSegments: 32,
   });
   bodyGeos.push(normalizeGeometry(bottomGeo));
   bottomGeo.dispose();
@@ -118,7 +122,7 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
   const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
     depth: h - floorT,
     bevelEnabled: false,
-    curveSegments: 24,
+    curveSegments: 32,
   });
   wallGeo.translate(0, 0, floorT);
   bodyGeos.push(normalizeGeometry(wallGeo));
@@ -130,7 +134,7 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
   const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
     depth: 3.2,
     bevelEnabled: false,
-    curveSegments: 24,
+    curveSegments: 32,
   });
   rimGeo.translate(0, 0, h - 3.2);
   accentGeos.push(normalizeGeometry(rimGeo));
@@ -156,7 +160,7 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
     const lidTopGeo = new THREE.ExtrudeGeometry(lidTopShape, {
       depth: lidThick,
       bevelEnabled: false,
-      curveSegments: 24,
+      curveSegments: 32,
     });
     lidTopGeo.translate(lidOffsetX, 0, 0);
     accentGeos.push(normalizeGeometry(lidTopGeo));
@@ -167,19 +171,19 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
     const lipGeo = new THREE.ExtrudeGeometry(lipShape, {
       depth: 5.5,
       bevelEnabled: false,
-      curveSegments: 24,
+      curveSegments: 32,
     });
     lipGeo.translate(lidOffsetX, 0, lidThick);
     accentGeos.push(normalizeGeometry(lipGeo));
     lipGeo.dispose();
   }
 
-  // 5. Raised Hebrew text embossed directly onto the front face (no floating slab!)
+  // 5. Raised Hebrew text embossed directly onto the front face (no floating slab or air gap!)
   const defaultTxt = cfg.mode === 'tzedakah' ? 'צדקה' : cfg.mode === 'planter' ? 'צמיחה' : 'שלום';
   const labelText = cfg.text.trim() || defaultTxt;
   const zCenter = h * 0.54;
-  const embedDepth = 0.35;
-  const totalTextDepth = 1.35; // 1.0 mm clean outward relief, 0.35 mm embedded into wall
+  const embedDepth = 0.65;
+  const totalTextDepth = 1.65; // 1.0 mm clean outward relief, 0.65 mm firmly embedded into wall
 
   if (cfg.profile === 'hexagon' || cfg.profile === 'octagon') {
     const sides = cfg.profile === 'hexagon' ? 6 : 8;
@@ -205,9 +209,28 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
       textGeo.dispose();
     }
   } else {
-    // Wrap text smoothly around curved cylinder / fluted outer wall
-    const wrapRadius =
-      cfg.profile === 'fluted' ? outerR * 0.99 - embedDepth : outerR - embedDepth;
+    // For fluted vessels, add a sleek 45°-chamfered cylindrical waist band so every
+    // curved letter sits solidly fused into a continuous support-free band (zero floating gap!)
+    const bandR = cfg.profile === 'fluted' ? outerR + 0.25 : outerR;
+    if (cfg.profile === 'fluted') {
+      const innerBandR = outerR * 0.90;
+      const bandH = Math.min(h * 0.44, Math.max(20, cfg.fontSizeMm + 9));
+      const slopeH = Math.max(3.2, (bandR - innerBandR)); // ~45° self-supporting overhang
+      const halfFlat = bandH / 2;
+      const lathePts = [
+        new THREE.Vector2(innerBandR, zCenter - halfFlat - slopeH),
+        new THREE.Vector2(bandR, zCenter - halfFlat),
+        new THREE.Vector2(bandR, zCenter + halfFlat),
+        new THREE.Vector2(innerBandR, zCenter + halfFlat + slopeH),
+        new THREE.Vector2(innerBandR, zCenter - halfFlat - slopeH),
+      ];
+      const waistGeo = new THREE.LatheGeometry(lathePts, 96);
+      waistGeo.rotateX(Math.PI / 2); // Lathe Y axis -> Slicer Z-up axis
+      bodyGeos.push(normalizeGeometry(waistGeo));
+      waistGeo.dispose();
+    }
+
+    const wrapRadius = bandR - embedDepth;
     const maxArcW = Math.max(16, outerR * 1.45);
 
     const flatTextGeo = createTextGeometry3D(font, labelText, {

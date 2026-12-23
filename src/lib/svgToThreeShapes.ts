@@ -208,7 +208,7 @@ export function wrapTextGeometryOnCylinder(
   zCenterMm: number
 ): THREE.BufferGeometry {
   const safeR = Math.max(8, innerRadiusMm);
-  const sub = subdivideTrianglesAlongX(geo, 2.2);
+  const sub = subdivideTrianglesAlongX(geo, 1.5);
   const pos = sub.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
