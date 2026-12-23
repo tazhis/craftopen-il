@@ -16,6 +16,12 @@ import { Keychain3DStudio } from './tools/Keychain3DStudio';
 import { Mezuzah3DStudio } from './tools/Mezuzah3DStudio';
 import { Lithophane3DStudio } from './tools/Lithophane3DStudio';
 import { Vessel3DStudio } from './tools/Vessel3DStudio';
+import { Hanukkiah3DStudio } from './tools/Hanukkiah3DStudio';
+import { Lathe3DStudio } from './tools/Lathe3DStudio';
+import { CookieCutter3DStudio } from './tools/CookieCutter3DStudio';
+import { Nameplate3DStudio } from './tools/Nameplate3DStudio';
+import { Dreidel3DStudio } from './tools/Dreidel3DStudio';
+import { CoasterStand3DStudio } from './tools/CoasterStand3DStudio';
 import { preloadDefaultFonts } from './lib/fontEngine';
 import { trackPageView } from './lib/analytics';
 
@@ -94,6 +100,18 @@ export function App() {
         return <Lithophane3DStudio onBack={() => navigate('/tools/3d')} />;
       case '/3d-vessel':
         return <Vessel3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-hanukkiah':
+        return <Hanukkiah3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-kiddush':
+        return <Lathe3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-cookie':
+        return <CookieCutter3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-nameplate':
+        return <Nameplate3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-dreidel':
+        return <Dreidel3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-coaster':
+        return <CoasterStand3DStudio onBack={() => navigate('/tools/3d')} />;
       case '/license':
         return <LicensePage />;
       case '/siddur':

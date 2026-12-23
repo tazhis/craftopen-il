@@ -46,6 +46,127 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
           </svg>
         );
 
+      case '3d-hanukkiah':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#131B2E" />
+            <circle cx="140" cy="40" r="65" fill="#F59E0B" fillOpacity="0.14" />
+            <g transform="translate(36 22)">
+              {/* Stepped base plinth */}
+              <rect x="0" y="64" width="208" height="20" rx="3" fill="#0F172A" stroke="#334155" strokeWidth="1" />
+              <rect x="0" y="62" width="208" height="3" fill="#D4A438" />
+              <text x="104" y="78" textAnchor="middle" fill="#F6DF93" fontSize="9.5" fontWeight="700">נס גדול היה פה</text>
+              {/* 8 cups + elevated center Shamash + warm candle flames */}
+              {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((slot) => {
+                const cx = 104 + slot * 22;
+                const isShamash = slot === 0;
+                const cupY = isShamash ? 30 : 44;
+                return (
+                  <g key={slot}>
+                    {isShamash && <rect x={cx - 7} y="44" width="14" height="20" rx="1" fill="#1E293B" />}
+                    <rect x={cx - 5.5} y={cupY} width="11" height="16" rx="2" fill="#D4A438" />
+                    <path d={`M ${cx} ${cupY - 12} Q ${cx + 4} ${cupY - 5} ${cx} ${cupY - 1} Q ${cx - 4} ${cupY - 5} ${cx} ${cupY - 12} Z`} fill="#FEF08A" />
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
+        );
+
+      case '3d-kiddush':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#182132" />
+            <circle cx="132" cy="54" r="60" fill="#D4A438" fillOpacity="0.14" />
+            {/* Goblet */}
+            <g transform="translate(96 14)">
+              <path d="M 10 4 L 54 4 Q 52 44 35 50 L 35 76 L 50 86 L 50 92 L 14 92 L 14 86 L 29 76 L 29 50 Q 12 44 10 4 Z" fill="#0F172A" stroke="#D4A438" strokeWidth="1.6" />
+              <rect x="9" y="3" width="46" height="4.5" rx="2" fill="#D4A438" />
+              <ellipse cx="32" cy="62" rx="7" ry="4" fill="#D4A438" />
+              <text x="32" y="31" textAnchor="middle" fill="#F6DF93" fontSize="9.5" fontWeight="700">שבת שלום</text>
+            </g>
+            {/* Matching saucer beside */}
+            <g transform="translate(178 82)">
+              <ellipse cx="30" cy="18" rx="30" ry="10" fill="#0F172A" stroke="#D4A438" strokeWidth="1.8" />
+              <ellipse cx="30" cy="18" rx="16" ry="5" fill="none" stroke="#F6DF93" strokeWidth="0.8" opacity="0.65" />
+            </g>
+          </svg>
+        );
+
+      case '3d-cookie':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#231D2B" />
+            {/* Pink cutter silhouette on left */}
+            <g transform="translate(88 60)">
+              <polygon points="0,-38 11,-15 36,-19 20,0 36,19 11,15 0,38 -11,15 -36,19 -20,0 -36,-19 -11,-15" fill="none" stroke="#F472B6" strokeWidth="5.5" strokeLinejoin="round" />
+              <polygon points="0,-38 11,-15 36,-19 20,0 36,19 11,15 0,38 -11,15 -36,19 -20,0 -36,-19 -11,-15" fill="none" stroke="#FBCFE8" strokeWidth="1.4" strokeLinejoin="round" />
+            </g>
+            {/* Cream dough stamp beside */}
+            <g transform="translate(192 60)">
+              <circle r="33" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+              <circle r="27" fill="none" stroke="#D4A438" strokeWidth="1.4" strokeDasharray="3 2" />
+              <text x="0" y="-3" textAnchor="middle" fill="#0F172A" fontSize="11" fontWeight="800">שנה</text>
+              <text x="0" y="12" textAnchor="middle" fill="#0F172A" fontSize="11" fontWeight="800">טובה</text>
+            </g>
+          </svg>
+        );
+
+      case '3d-nameplate':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#172031" />
+            <g transform="translate(56 18)">
+              <path d="M 0 84 L 0 32 Q 0 0 84 0 Q 168 0 168 32 L 168 84 Z" fill="#0F172A" stroke="#D4A438" strokeWidth="2.4" />
+              <path d="M 8 78 L 8 34 Q 8 8 84 8 Q 160 8 160 34 L 160 78 Z" fill="none" stroke="#F6DF93" strokeWidth="1" opacity="0.6" />
+              <circle cx="84" cy="24" r="6" fill="#D4A438" />
+              <text x="84" y="52" textAnchor="middle" fill="#F6DF93" fontSize="18" fontWeight="800">משפחת כהן</text>
+              <text x="84" y="69" textAnchor="middle" fill="#CBD5E1" fontSize="9.5" fontWeight="600">כאן גרים בכיף</text>
+            </g>
+          </svg>
+        );
+
+      case '3d-dreidel':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#152038" />
+            <circle cx="140" cy="60" r="62" fill="#2563EB" fillOpacity="0.18" />
+            <g transform="translate(114 14)">
+              {/* Handle */}
+              <rect x="20" y="0" width="12" height="22" rx="3" fill="#D4A438" />
+              {/* Crown collar */}
+              <rect x="0" y="22" width="52" height="5" rx="2" fill="#F6DF93" />
+              {/* Body */}
+              <rect x="2" y="27" width="48" height="44" rx="4" fill="#1D4ED8" stroke="#60A5FA" strokeWidth="1" />
+              <text x="26" y="57" textAnchor="middle" fill="#F6DF93" fontSize="24" fontWeight="800">נ</text>
+              {/* Spinning cone tip */}
+              <polygon points="4,71 48,71 26,95" fill="#1E40AF" />
+            </g>
+            <text x="58" y="64" textAnchor="middle" fill="#F6DF93" fontSize="14" fontWeight="700" opacity="0.8">נ · ג · ה · פ</text>
+            <text x="222" y="64" textAnchor="middle" fill="#93C5FD" fontSize="10" fontWeight="700" opacity="0.8">ללא תמיכות</text>
+          </svg>
+        );
+
+      case '3d-coaster':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#1A2232" />
+            {/* Mandala coaster */}
+            <g transform="translate(106 60)">
+              <circle r="44" fill="#0F172A" stroke="#D4A438" strokeWidth="3" />
+              <circle r="35" fill="none" stroke="#F6DF93" strokeWidth="1.2" />
+              <rect x="-22" y="-22" width="44" height="44" fill="none" stroke="#D4A438" strokeWidth="2.2" />
+              <rect x="-22" y="-22" width="44" height="44" transform="rotate(45)" fill="none" stroke="#F6DF93" strokeWidth="2.2" />
+              <circle r="6" fill="#D4A438" />
+            </g>
+            {/* Ergonomic phone stand silhouette */}
+            <g transform="translate(182 26)">
+              <path d="M 4 68 L 56 68 L 56 62 L 26 62 L 42 8 L 34 6 L 14 62 L 10 62 L 10 52 L 4 52 Z" fill="#D4A438" />
+              <text x="32" y="82" textAnchor="middle" fill="#CBD5E1" fontSize="8.5" fontWeight="700">מנדלה + מעמד</text>
+            </g>
+          </svg>
+        );
+
       case '3d-keychain':
         return (
           <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">

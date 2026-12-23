@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RotateCcw, Grid3x3, Sun } from 'lucide-react';
+import { RotateCcw, Grid3x3, Sun, Moon, Camera, RefreshCw } from 'lucide-react';
 import type { MeshPart3D } from '../lib/export3d';
 
 interface Viewport3DProps {
@@ -9,7 +9,11 @@ interface Viewport3DProps {
   bedSizeMm?: number;
   backlightMode?: boolean;
   emptyLabel?: string;
+  compact?: boolean;
+  autoRefit?: boolean;
 }
+
+type CameraAngle = 'iso' | 'front' | 'top';
 
 /** Creates an offline procedural textured matte PEI print-bed canvas texture. */
 function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
@@ -19,14 +23,12 @@ function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  // Matte charcoal-slate PEI sheet base
   const grad = ctx.createRadialGradient(size / 2, size / 2, 80, size / 2, size / 2, size * 0.72);
   grad.addColorStop(0, '#273041');
   grad.addColorStop(1, '#1A212E');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle PEI micro-grain speckles (deterministic pseudo-random so no flicker)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
   let seed = 42;
   const rand = () => {
@@ -40,7 +42,6 @@ function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
     ctx.fillRect(x, y, r, r);
   }
 
-  // Crisp millimeter grid lines
   const stepCount = Math.max(10, Math.round(bedSizeMm / 10));
   const pxPerStep = size / stepCount;
   ctx.lineWidth = 1;
@@ -69,12 +70,10 @@ function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Outer amber border pinstripe
   ctx.strokeStyle = 'rgba(212, 164, 56, 0.42)';
   ctx.lineWidth = 4;
   ctx.strokeRect(4, 4, size - 8, size - 8);
 
-  // Subtle corner logo mark
   ctx.fillStyle = 'rgba(212, 164, 56, 0.52)';
   ctx.font = '700 22px system-ui, sans-serif';
   ctx.textAlign = 'left';
@@ -91,9 +90,13 @@ export function Viewport3D({
   bedSizeMm = 200,
   backlightMode = false,
   emptyLabel = 'בונה מודל תלת-ממד...',
+  compact = false,
+  autoRefit = false,
 }: Viewport3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [wireframe, setWireframe] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [nightStudio, setNightStudio] = useState(false);
   const [webglError, setWebglError] = useState<string | null>(null);
 
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -102,10 +105,10 @@ export function Viewport3D({
   const backLightRef = useRef<THREE.DirectionalLight | null>(null);
   const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
-  const lastSizeRef = useRef<number>(85);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const hasCenteredOnceRef = useRef(false);
 
-  const fitCamera = () => {
+  const moveCameraTo = (angle: CameraAngle) => {
     const cam = cameraRef.current;
     const ctrl = controlsRef.current;
     const grp = modelGroupRef.current;
@@ -117,12 +120,32 @@ export function Viewport3D({
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z, 25);
-    lastSizeRef.current = maxDim;
+    const dist = maxDim * (compact ? 2.25 : 1.92);
 
-    const dist = maxDim * 1.92;
-    cam.position.set(center.x + dist * 0.36, center.y + dist * 0.56, center.z + dist * 1.22);
+    if (angle === 'front') {
+      cam.position.set(center.x, center.y + dist * 0.16, center.z + dist * 1.38);
+    } else if (angle === 'top') {
+      cam.position.set(center.x, center.y + dist * 1.48, center.z + 0.01);
+    } else {
+      cam.position.set(center.x + dist * 0.36, center.y + dist * 0.56, center.z + dist * 1.22);
+    }
     ctrl.target.copy(center);
     ctrl.update();
+  };
+
+  const handleSnapshot = () => {
+    const renderer = rendererRef.current;
+    const scene = sceneRef.current;
+    const cam = cameraRef.current;
+    if (!renderer || !scene || !cam) return;
+    renderer.render(scene, cam);
+    const url = renderer.domElement.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `craftopen-3d-preview-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   useEffect(() => {
@@ -144,6 +167,7 @@ export function Viewport3D({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
+    rendererRef.current = renderer;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#ECEAE4');
@@ -161,12 +185,12 @@ export function Viewport3D({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
+    controls.autoRotateSpeed = 1.8;
     controls.maxPolarAngle = Math.PI * 0.495;
     controls.minDistance = 20;
-    controls.maxDistance = 680;
+    controls.maxDistance = 760;
     controlsRef.current = controls;
 
-    // 4-light studio atelier rig with soft shadows
     const hemi = new THREE.HemisphereLight('#FFFFFF', '#94A3B8', 1.05);
     scene.add(hemi);
 
@@ -175,8 +199,8 @@ export function Viewport3D({
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 40;
-    key.shadow.camera.far = 650;
-    const sExt = Math.max(130, bedSizeMm * 0.72);
+    key.shadow.camera.far = 750;
+    const sExt = Math.max(140, bedSizeMm * 0.72);
     key.shadow.camera.left = -sExt;
     key.shadow.camera.right = sExt;
     key.shadow.camera.top = sExt;
@@ -199,7 +223,6 @@ export function Viewport3D({
     scene.add(back);
     backLightRef.current = back;
 
-    // Textured dark PEI magnetic build plate with crisp rim bezel
     const peiTexture = createPeiBedTexture(bedSizeMm);
     const bedGeo = new THREE.BoxGeometry(bedSizeMm, 2.2, bedSizeMm);
     const sideMat = new THREE.MeshStandardMaterial({ color: '#0F172A', roughness: 0.75, metalness: 0.25 });
@@ -213,7 +236,6 @@ export function Viewport3D({
     bedMesh.receiveShadow = true;
     scene.add(bedMesh);
 
-    // Wrapper mapping Slicer Z-up coordinates into Three.js Y-up display
     const modelGroup = new THREE.Group();
     modelGroup.rotation.x = -Math.PI / 2;
     scene.add(modelGroup);
@@ -251,11 +273,18 @@ export function Viewport3D({
       topMat.dispose();
       peiTexture.dispose();
       renderer.dispose();
+      rendererRef.current = null;
       if (renderer.domElement.parentNode === el) {
         el.removeChild(renderer.domElement);
       }
     };
   }, [bedSizeMm]);
+
+  useEffect(() => {
+    if (controlsRef.current) {
+      controlsRef.current.autoRotate = autoRotate;
+    }
+  }, [autoRotate]);
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -266,12 +295,16 @@ export function Viewport3D({
       scene.background = new THREE.Color('#0B1120');
       key.intensity = 0.45;
       back.intensity = 2.6;
+    } else if (nightStudio) {
+      scene.background = new THREE.Color('#0B1120');
+      key.intensity = 1.75;
+      back.intensity = 0.55;
     } else {
       scene.background = new THREE.Color('#ECEAE4');
       key.intensity = 1.55;
       back.intensity = 0.0;
     }
-  }, [backlightMode]);
+  }, [backlightMode, nightStudio]);
 
   useEffect(() => {
     const grp = modelGroupRef.current;
@@ -314,11 +347,11 @@ export function Viewport3D({
       grp.add(mesh);
     }
 
-    if (parts.length > 0 && !hasCenteredOnceRef.current) {
+    if (parts.length > 0 && (autoRefit || !hasCenteredOnceRef.current)) {
       hasCenteredOnceRef.current = true;
-      fitCamera();
+      moveCameraTo('iso');
     }
-  }, [parts, wireframe, backlightMode]);
+  }, [parts, wireframe, backlightMode, autoRefit]);
 
   if (webglError) {
     return (
@@ -329,7 +362,11 @@ export function Viewport3D({
   }
 
   return (
-    <div className="relative h-full w-full min-h-[460px] overflow-hidden rounded-xl border border-slate-200 bg-[#ECEAE4]">
+    <div
+      className={`relative h-full w-full ${
+        compact ? 'min-h-[340px]' : 'min-h-[460px]'
+      } overflow-hidden rounded-xl border border-slate-200 bg-[#ECEAE4]`}
+    >
       <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
 
       {parts.length === 0 && (
@@ -340,27 +377,86 @@ export function Viewport3D({
         </div>
       )}
 
-      <div className="absolute left-3 top-3 flex items-center gap-1.5">
+      {/* Top-left camera presets & tools */}
+      <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1">
         <button
           type="button"
-          onClick={fitCamera}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
-          title="אפס זווית מצלמה"
+          onClick={() => moveCameraTo('iso')}
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] font-bold text-slate-700 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
+          title="זווית איזומטרית"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> אפס זווית
+          <RotateCcw className="h-3 w-3" /> 3D
         </button>
+        {!compact && (
+          <>
+            <button
+              type="button"
+              onClick={() => moveCameraTo('front')}
+              className="rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] font-bold text-slate-700 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
+              title="מבט חזית"
+            >
+              חזית
+            </button>
+            <button
+              type="button"
+              onClick={() => moveCameraTo('top')}
+              className="rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] font-bold text-slate-700 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
+              title="מבט על"
+            >
+              על
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => setAutoRotate((v) => !v)}
+          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
+            autoRotate
+              ? 'border-amber-600 bg-amber-50 text-amber-900'
+              : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
+          }`}
+          title="סיבוב אוטומטי לתצוגה"
+        >
+          <RefreshCw className={`h-3 w-3 ${autoRotate ? 'animate-spin' : ''}`} />
+          {!compact && 'סיבוב'}
+        </button>
+        {!backlightMode && !compact && (
+          <button
+            type="button"
+            onClick={() => setNightStudio((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
+              nightStudio
+                ? 'border-amber-500 bg-slate-900 text-amber-300'
+                : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
+            }`}
+            title="תאורת סטודיו לילה"
+          >
+            <Moon className="h-3 w-3" /> סטודיו כהה
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setWireframe((v) => !v)}
-          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
+          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
             wireframe
               ? 'border-amber-600 bg-amber-50 text-amber-900'
               : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
           }`}
           title="תצוגת רשת משולשים"
         >
-          <Grid3x3 className="h-3.5 w-3.5" /> רשת
+          <Grid3x3 className="h-3 w-3" />
+          {!compact && 'רשת'}
         </button>
+        {!compact && (
+          <button
+            type="button"
+            onClick={handleSnapshot}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] font-bold text-slate-700 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
+            title="שמירת צילום תצוגה כ-PNG ללקוח"
+          >
+            <Camera className="h-3 w-3" /> PNG
+          </button>
+        )}
       </div>
 
       {backlightMode && (
@@ -369,7 +465,7 @@ export function Viewport3D({
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-white/85 px-2.5 py-1 text-[10px] font-medium text-slate-700 backdrop-blur-xs shadow-xs">
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-lg bg-white/85 px-2.5 py-1 text-[10px] font-medium text-slate-700 backdrop-blur-xs shadow-xs">
         גרירה לסיבוב · גלגלת לזום · קליק ימני להזזה
       </div>
     </div>

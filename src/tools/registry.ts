@@ -24,7 +24,13 @@ export interface ToolRegistryEntry {
     | 'keychain3d'
     | 'mezuzah3d'
     | 'lithophane3d'
-    | 'vessel3d';
+    | 'vessel3d'
+    | 'hanukkiah3d'
+    | 'kiddush3d'
+    | 'cookie3d'
+    | 'nameplate3d'
+    | 'dreidel3d'
+    | 'coaster3d';
   formats: string[];
   featured?: boolean;
   badge?: string;
@@ -54,16 +60,88 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     badge: 'כלי דגל',
   },
   {
+    id: '3d-hanukkiah',
+    route: '/3d-hanukkiah',
+    title: 'חנוכייה תלת-ממדית מפוסלת',
+    shortTitle: 'חנוכייה 3D',
+    description:
+      '3 סגנונות אדריכליים (שער ירושלים, גלים מודרניים וקני מנורה), 8 קנים שווים + שמש מוגבה, התאמה לנרות/שמן/LED והקדשה עברית בחזית.',
+    category: 'הדפסת תלת-ממד',
+    icon: 'hanukkiah3d',
+    formats: ['3MF צבעוני', 'Binary STL'],
+    badge: 'חדש · 3D',
+  },
+  {
+    id: '3d-kiddush',
+    route: '/3d-kiddush',
+    title: 'סטודיו Lathe — קידוש, פמוטים ודבש',
+    shortTitle: 'גביע ופמוטים 3D',
+    description:
+      'חריטה סיבובית פרמטרית: גביע קידוש עם תחתית, זוג פמוטי שבת, מגדל בשמים להבדלה וצלוחית דבש — עם פיסול ספירלי וכיתוב עגול.',
+    category: 'הדפסת תלת-ממד',
+    icon: 'kiddush3d',
+    formats: ['3MF צבעוני', 'Binary STL'],
+    badge: 'חדש · 3D',
+  },
+  {
+    id: '3d-cookie',
+    route: '/3d-cookie',
+    title: 'חותכן עוגיות + חותמת בצק בעברית',
+    shortTitle: 'חותכן עוגיות 3D',
+    description:
+      'סט דו-חלקי מוכן להדפסה: חותכן עם להב 0.95 מ״מ ושפת אחיזה + חותמת פנימית עם היפוך מראה אוטומטי לחגים, חמסה, רימון וסביבון.',
+    category: 'הדפסת תלת-ממד',
+    icon: 'cookie3d',
+    formats: ['3MF צבעוני', 'Binary STL'],
+    badge: 'חדש · 3D',
+  },
+  {
+    id: '3d-nameplate',
+    route: '/3d-nameplate',
+    title: 'שלט דלת, שלט שולחני ואותיות עומדות',
+    shortTitle: 'שלטי 3D ואותיות',
+    description:
+      'שלט כניסה לבית עם מסגרת וסמל, שלט מנהלים זוויתי לשולחן, או אותיות עבריות עבות עומדות על מעמד ב-2 צבעי פילמנט.',
+    category: 'הדפסת תלת-ממד',
+    icon: 'nameplate3d',
+    formats: ['3MF צבעוני', 'Binary STL'],
+    badge: 'חדש · 3D',
+  },
+  {
+    id: '3d-dreidel',
+    route: '/3d-dreidel',
+    title: 'סביבון תלת-ממד מאוזן (נ-ג-ה-פ)',
+    shortTitle: 'סביבון 3D',
+    description:
+      'סביבון מאוזן לסיבוב ארוך עם אותיות נ-ג-ה-פ / נ-ג-ה-ש או אותיות אישיות ומצב הדפסה מפוצל (Split-Flat) ללא תמיכות.',
+    category: 'הדפסת תלת-ממד',
+    icon: 'dreidel3d',
+    formats: ['3MF צבעוני', 'Binary STL'],
+    badge: 'חדש · 3D',
+  },
+  {
+    id: '3d-coaster',
+    route: '/3d-coaster',
+    title: 'תחתיות מנדלה + מעמד טלפון 3D',
+    shortTitle: 'מנדלה ומעמד 3D',
+    description:
+      'תחתיות כוסות עם מנדלות גיאומטריות/מגן דוד שזור ומעמד ל-4 תחתיות, או מעמד טלפון ארגונומי עם חריץ כבל טעינה ושם עברי.',
+    category: 'הדפסת תלת-ממד',
+    icon: 'coaster3d',
+    formats: ['3MF צבעוני', 'Binary STL'],
+    badge: 'חדש · 3D',
+  },
+  {
     id: '3d-keychain',
     route: '/3d-keychain',
     title: 'מחזיק מפתחות תלת-ממד בעברית',
     shortTitle: 'מחזיק מפתחות 3D',
     description:
-      '6 צורות עם חור טבעת אמיתי, מסגרת היקפית, טקסט עברי בולט או שטוח, 11 גופנים + העלאת גופן אישי וייצוא 3MF צבעוני ל-Bambu/Orca/Prusa.',
+      '7 צורות כולל בועת שם צמודה, חור טבעת אמיתי, אייקון 3D ליד השם, 11 גופנים + העלאת גופן אישי וייצוא 3MF צבעוני ל-Bambu/Orca/Prusa.',
     category: 'הדפסת תלת-ממד',
     icon: 'keychain3d',
     formats: ['3MF צבעוני', 'Binary STL'],
-    badge: 'חדש · 3D',
+    badge: '3D · AMS',
   },
   {
     id: '3d-mezuzah',
@@ -71,11 +149,11 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'בית מזוזה תלת-ממד לפי גודל קלף',
     shortTitle: 'בית מזוזה 3D',
     description:
-      'חלל פנימי מדויק לקלפי 10/12/15/20 ס״מ, 3 סגנונות (קלאסי/מודרני/מחורץ), לשוניות הברגה ואות ש׳ בולטת — מודפס שטוח ללא תמיכות.',
+      'חלל פנימי מדויק לקלפי 10/12/15/20 ס״מ, 4 סגנונות כולל שער ירושלים וגלי מפוסל, לשוניות הברגה ואות ש׳ בולטת ללא תמיכות.',
     category: 'הדפסת תלת-ממד',
     icon: 'mezuzah3d',
     formats: ['3MF צבעוני', 'Binary STL'],
-    badge: 'חדש · 3D',
+    badge: '3D · AMS',
   },
   {
     id: '3d-lithophane',
@@ -87,7 +165,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     category: 'הדפסת תלת-ממד',
     icon: 'lithophane3d',
     formats: ['Binary STL', '3MF'],
-    badge: 'חדש · 3D',
+    badge: '3D',
   },
   {
     id: '3d-vessel',
@@ -95,11 +173,11 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'קופת צדקה, כוס עטים ועציץ 3D',
     shortTitle: 'כלי שולחן 3D',
     description:
-      'קופת צדקה עם מכסה נפרד וחריץ מטבעות, כוס עטים מעוצבת או עציץ סוקולנט עם חור ניקוז והקדשה עברית בולטת ב-2 צבעים.',
+      '5 פרופילים כולל ספירלה מעוצבת (Twist), מכסה צדקה עם חריץ מטבעות ועיטור כוכב, כוס עטים או עציץ סוקולנט והקדשה עברית צמודה.',
     category: 'הדפסת תלת-ממד',
     icon: 'vessel3d',
     formats: ['3MF צבעוני', 'Binary STL'],
-    badge: 'חדש · 3D',
+    badge: '3D · AMS',
   },
   {
     id: 'box',
@@ -118,7 +196,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'ייצור תגים ומחזיקי מפתחות בכמויות',
     shortTitle: 'תגים מרשימה',
     description:
-      'מדביקים רשימת שמות ומקבלים פריסה אוטומטית (Nesting) על משטח הלייזר עם אחוז ניצולת חומר, 6 צורות וטקסט עברי וקטורי.',
+      'פריסת Nesting אוטומטית עם שמירת פרופורציות, בועת שם צמודה, עיטורים, תצוגת עץ/אקריליק/עור והסרת מספור אוטומטית.',
     category: 'חיתוך לייזר',
     icon: 'tags',
     formats: ['SVG Cut/Engrave', 'DXF'],
@@ -137,10 +215,10 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
   {
     id: 'judaica',
     route: '/judaica',
-    title: 'צורות יודאיקה וישראל',
+    title: 'צורות יודאיקה וישראל — דו-שכבתי',
     shortTitle: 'צורות יודאיקה',
     description:
-      'מגן דוד, חמסה סימטרית, רימון, מפת ישראל, חי ויונת שלום עם חריטת הקדשה עברית, מסגרת פנימית וחור תלייה מוכנים לחיתוך.',
+      'מגן דוד, חמסה, רימון, מפת ישראל, חי ויונת שלום עם חריטת פיליגרי עשירה, ברכות רב-שורתיות ומצב דו-שכבתי (Shadow Frame).',
     category: 'יודאיקה וחריטה',
     icon: 'star',
     formats: ['SVG Cut/Engrave', 'DXF'],

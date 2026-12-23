@@ -25,10 +25,7 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
   const isActive = (itemRoute: string) => {
     if (itemRoute === '/') return currentRoute === '/';
     if (itemRoute === '/tools/3d') {
-      return (
-        currentRoute === '/tools/3d' ||
-        ['/3d-keychain', '/3d-mezuzah', '/3d-lithophane', '/3d-vessel'].includes(currentRoute)
-      );
+      return currentRoute === '/tools/3d' || currentRoute.startsWith('/3d-');
     }
     if (itemRoute === '/tools') {
       return (
