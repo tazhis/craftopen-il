@@ -137,4 +137,77 @@ assert.equal(decoded?.bookType, 'סידור', 'Round-trip bookType mismatch');
 assert.equal(shareDesign.decodeSiddurConfig('not-valid-base64!!!'), null, 'Invalid encoded config should return null');
 console.log(`PASS shareDesign round-trip (${encoded.length} chars)`);
 
+// Verify 3D exporters (Binary STL, Multi-Color 3MF ZIP, Watertight Lithophane Mesh)
+const THREE = await import('three');
+const fflate = await import('fflate');
+const export3d = await import(new URL('../src/lib/export3d.ts', import.meta.url).href);
+
+const boxA = new THREE.BoxGeometry(20, 10, 3);
+boxA.translate(0, 0, 1.5);
+const boxB = new THREE.BoxGeometry(10, 4, 1.2);
+boxB.translate(0, 0, 3.6);
+const sampleParts = [
+  { name: 'Base', geometry: boxA, colorHex: '#1E293B' },
+  { name: 'Text', geometry: boxB, colorHex: '#D4A438' },
+];
+
+const metrics3d = export3d.computeMeshMetrics(sampleParts);
+assert.ok(metrics3d.triangles === 24, `Expected 24 triangles, got ${metrics3d.triangles}`);
+assert.ok(metrics3d.heightMm >= 4.1 && metrics3d.heightMm <= 4.3, `Unexpected heightMm: ${metrics3d.heightMm}`);
+
+const stlBuf = export3d.exportBinaryStl(sampleParts);
+const stlView = new DataView(stlBuf);
+const stlTriCount = stlView.getUint32(80, true);
+assert.equal(stlTriCount, 24, `STL triangle count mismatch: ${stlTriCount}`);
+assert.equal(stlBuf.byteLength, 84 + stlTriCount * 50, 'STL byteLength invalid');
+for (let i = 84; i < stlBuf.byteLength; i += 4) {
+  if ((i - 84) % 50 < 48) {
+    assert.ok(Number.isFinite(stlView.getFloat32(i, true)), `NaN/Inf in STL at byte ${i}`);
+  }
+}
+console.log(`PASS exportBinaryStl (${stlTriCount} tris, ${stlBuf.byteLength} bytes)`);
+
+const tmfBytes = export3d.exportMultiColor3mf(sampleParts, 'Test 3MF');
+assert.equal(tmfBytes[0], 0x50, '3MF missing PK header');
+assert.equal(tmfBytes[1], 0x4b, '3MF missing PK header');
+const unzipped = fflate.unzipSync(tmfBytes);
+assert.ok(unzipped['[Content_Types].xml'], '3MF missing [Content_Types].xml');
+assert.ok(unzipped['_rels/.rels'], '3MF missing _rels/.rels');
+assert.ok(unzipped['3D/3dmodel.model'], '3MF missing 3D/3dmodel.model');
+const modelXml = new TextDecoder().decode(unzipped['3D/3dmodel.model']);
+assert.ok(modelXml.includes('unit="millimeter"'), '3MF model missing millimeter units');
+assert.ok(modelXml.includes('<basematerials'), '3MF model missing <basematerials>');
+assert.ok(modelXml.includes('#D4A438FF'), '3MF model missing accent color');
+console.log(`PASS exportMultiColor3mf (${tmfBytes.length} bytes, valid ZIP + AMS colors)`);
+
+// Check lithophane manifold mesh generation via pure math builder
+const litho = await import(new URL('../src/lib/lithophane3d.ts', import.meta.url).href);
+const nx = 24;
+const ny = 24;
+const grid = new Float32Array(nx * ny);
+for (let i = 0; i < grid.length; i++) grid[i] = (i % nx) / (nx - 1);
+const lithoGeo = litho.buildLithophaneGeometryFromGrid(grid, nx, ny, {
+  mode: 'curved',
+  widthMm: 80,
+  heightMm: 80,
+  minThicknessMm: 0.8,
+  maxThicknessMm: 3.0,
+  borderMm: 3,
+  curveAngleDeg: 85,
+  resolutionPx: 24,
+  contrast: 10,
+  negative: false,
+});
+const lithoPos = lithoGeo.getAttribute('position');
+let lithoMinZ = Infinity;
+for (let i = 0; i < lithoPos.count; i++) {
+  const z = lithoPos.getZ(i);
+  assert.ok(Number.isFinite(lithoPos.getX(i)) && Number.isFinite(lithoPos.getY(i)) && Number.isFinite(z), 'NaN in lithophane');
+  if (z < lithoMinZ) lithoMinZ = z;
+}
+assert.ok(lithoMinZ >= -0.01, `Lithophane minZ below bed: ${lithoMinZ}`);
+const lithoTris = Math.floor(lithoPos.count / 3);
+assert.ok(lithoTris > 500, `Expected >500 lithophane tris, got ${lithoTris}`);
+console.log(`PASS lithophane3d (${lithoTris} tris, minZ=${lithoMinZ.toFixed(3)})`);
+
 console.log('\nALL CORE CHECKS PASSED!');

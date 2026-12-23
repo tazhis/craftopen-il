@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X, Sparkles, ShieldCheck } from 'lucide-react';
-import { TOOL_COUNT } from '../tools/registry';
+import { TOOL_COUNT, TOOL_3D_COUNT } from '../tools/registry';
 
 interface NavbarProps {
   currentRoute: string;
@@ -9,10 +9,10 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { route: '/', label: 'דף הבית' },
-  { route: '/siddur', label: 'מחולל הסידורים' },
+  { route: '/siddur', label: 'סידורים' },
+  { route: '/tools/3d', label: `תלת-ממד (${TOOL_3D_COUNT})` },
   { route: '/tools', label: `כל הכלים (${TOOL_COUNT})` },
-  { route: '/workshop', label: 'מחשבון והגדרות' },
-  { route: '/license', label: 'קוד פתוח ורישיון' },
+  { route: '/license', label: 'קוד פתוח' },
 ];
 
 export function Navbar({ currentRoute, navigate }: NavbarProps) {
@@ -24,10 +24,16 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
 
   const isActive = (itemRoute: string) => {
     if (itemRoute === '/') return currentRoute === '/';
+    if (itemRoute === '/tools/3d') {
+      return (
+        currentRoute === '/tools/3d' ||
+        ['/3d-keychain', '/3d-mezuzah', '/3d-lithophane', '/3d-vessel'].includes(currentRoute)
+      );
+    }
     if (itemRoute === '/tools') {
       return (
         currentRoute === '/tools' ||
-        ['/box', '/batch', '/stencil', '/judaica', '/hebrew-fixer', '/qr'].includes(currentRoute)
+        ['/box', '/batch', '/stencil', '/judaica', '/hebrew-fixer', '/qr', '/workshop'].includes(currentRoute)
       );
     }
     return currentRoute === itemRoute;

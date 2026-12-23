@@ -5,11 +5,12 @@ import { ToolIcon } from './HomePage';
 
 interface CatalogPageProps {
   navigate: (route: string) => void;
+  initialCategory?: 'הכל' | ToolCategory;
 }
 
-export function CatalogPage({ navigate }: CatalogPageProps) {
+export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPageProps) {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<'הכל' | ToolCategory>('הכל');
+  const [category, setCategory] = useState<'הכל' | ToolCategory>(initialCategory);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -36,7 +37,7 @@ export function CatalogPage({ navigate }: CatalogPageProps) {
             קטלוג הכלים של CraftOpen
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            אפס כלים נעולים, אפס קרדיטים, אפס הבטחות ריקות של ״בקרוב״ — כל כלי כאן עובד ומייצא קבצים אמיתיים.
+            כל הכלים פתוחים לשימוש מיידי — לייזר, הדפסת תלת-ממד (STL / 3MF צבעוני) וכלי עברית.
           </p>
         </div>
 
@@ -46,7 +47,7 @@ export function CatalogPage({ navigate }: CatalogPageProps) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="חיפוש כלי או פורמט (DXF, סידור...)"
+            placeholder="חיפוש כלי או פורמט (STL, 3MF, DXF, סידור...)"
             className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200"
           />
         </div>

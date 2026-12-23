@@ -17,8 +17,8 @@ export function Footer({ navigate }: FooterProps) {
               <span className="font-serif-he text-amber-700">יוצר פתוח</span>
             </div>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
-              חבילת {TOOL_COUNT} כלי לייזר, יודאיקה ועברית ליוצרים בישראל. חינם לתמיד, קוד פתוח
-              ברישיון MIT, ללא הרשמה, ללא קרדיטים ועם חופש מסחרי מלא.
+              חבילת {TOOL_COUNT} כלי לייזר, הדפסת תלת-ממד (STL / 3MF צבעוני), יודאיקה ועברית ליוצרים בישראל.
+              חינם לתמיד, קוד פתוח ברישיון MIT, ללא הרשמה ועם חופש מסחרי מלא.
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800 border border-emerald-200">
@@ -53,6 +53,18 @@ export function Footer({ navigate }: FooterProps) {
               </button>
               <button type="button" onClick={() => navigate('/qr')} className="text-right hover:text-amber-700 cursor-pointer">
                 QR וקטורי
+              </button>
+              <button type="button" onClick={() => navigate('/3d-keychain')} className="text-right hover:text-amber-700 cursor-pointer">
+                מחזיק מפתחות 3D
+              </button>
+              <button type="button" onClick={() => navigate('/3d-mezuzah')} className="text-right hover:text-amber-700 cursor-pointer">
+                בית מזוזה 3D
+              </button>
+              <button type="button" onClick={() => navigate('/3d-lithophane')} className="text-right hover:text-amber-700 cursor-pointer">
+                ליטופן מתמונה 3D
+              </button>
+              <button type="button" onClick={() => navigate('/3d-vessel')} className="text-right hover:text-amber-700 cursor-pointer">
+                קופת צדקה / עציץ 3D
               </button>
               <button type="button" onClick={() => navigate('/workshop')} className="text-right hover:text-amber-700 cursor-pointer">
                 מחשבון והגדרות

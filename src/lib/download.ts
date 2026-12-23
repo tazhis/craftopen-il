@@ -36,6 +36,17 @@ export function downloadJson(data: unknown, filename: string): void {
   );
 }
 
+export function downloadBinaryFile(
+  data: ArrayBuffer | Uint8Array,
+  filename: string,
+  mime = 'application/octet-stream'
+): void {
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  const copy = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(copy).set(bytes);
+  downloadBlob(new Blob([copy], { type: mime }), filename);
+}
+
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

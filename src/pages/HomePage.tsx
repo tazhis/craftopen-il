@@ -18,7 +18,10 @@ import {
   Share2,
   HelpCircle,
   MessageCircle,
-  Heart,
+  Layers,
+  KeyRound,
+  Lamp,
+  CupSoda,
 } from 'lucide-react';
 import { TOOL_REGISTRY, TOOL_COUNT, type ToolRegistryEntry } from '../tools/registry';
 import { OCCASION_PRESETS, type OccasionPreset } from '../lib/siddurFrames';
@@ -51,17 +54,42 @@ export function ToolIcon({ icon, className }: { icon: ToolRegistryEntry['icon'];
       return <QrCode className={className} />;
     case 'calculator':
       return <Calculator className={className} />;
+    case 'keychain3d':
+      return <KeyRound className={className} />;
+    case 'mezuzah3d':
+      return <Layers className={className} />;
+    case 'lithophane3d':
+      return <Lamp className={className} />;
+    case 'vessel3d':
+      return <CupSoda className={className} />;
   }
 }
 
-const COMPARE_ROWS = [
-  { label: 'מחיר חודשי / קרדיטים', ours: '0 ₪ לתמיד — ללא הגבלה', typical: '45–169 ₪ לחודש + חבילות קרדיטים' },
-  { label: 'גישה לכלים ללא הרשמה', ours: 'פתוח מיידית — אפילו ללא אימייל', typical: 'חומת הרשמה על כל כלי (גם החינמיים)' },
-  { label: 'תפוגת קרדיטים', ours: 'אין קרדיטים בכלל', typical: 'קרדיטים פגים תוך 1–3 חודשים' },
-  { label: 'רישיון מסחרי למכירת מוצרים', ours: 'מלא וחופשי (MIT) לכולם', typical: 'למנויים משלמים בלבד' },
-  { label: 'פרטיות תמונות לקוחות וסידורים', ours: '100% בדפדפן — שום דבר לא עולה לשרת', typical: 'העלאה לענן חיצוני' },
-  { label: 'ייצוא מקצועי ללייזר', ours: 'SVG Paths + DXF + PNG 300 DPI + הדמיית ווטסאפ', typical: 'SVG/3MF בכמות מוגבלת לפי קרדיט' },
-  { label: 'קוד פתוח ושיתוף גופנים', ours: 'MIT + 11 גופנים + העלאת TTF/OTF אישי', typical: 'קוד סגור' },
+const PILLARS = [
+  {
+    title: 'חינם ופתוח ברישיון MIT',
+    desc: 'ללא הרשמה, ללא מנויים וללא מגבלות — חופש מלא לשימוש אישי, חינוכי ומסחרי.',
+    icon: ShieldCheck,
+    tone: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
+  {
+    title: 'לייזר + הדפסת תלת-ממד',
+    desc: 'מסידורים וקופסאות SVG/DXF ועד מחזיקי מפתחות, מזוזות, ליטופן וכלים ב-3MF צבעוני ו-STL.',
+    icon: Layers,
+    tone: 'bg-amber-50 text-amber-800 border-amber-200',
+  },
+  {
+    title: 'עברית וקטורית אמיתית',
+    desc: '11 גופנים עבריים מובנים + העלאת TTF/OTF אישי. המרה לנתיבים ותלת-ממד בלי אותיות הפוכות.',
+    icon: Languages,
+    tone: 'bg-blue-50 text-blue-700 border-blue-200',
+  },
+  {
+    title: 'פרטיות 100% בדפדפן',
+    desc: 'כל התמונות, השמות והקבצים מעובדים ישירות במכשיר שלכם — שום מידע לא עולה לשום שרת.',
+    icon: Lock,
+    tone: 'bg-slate-100 text-slate-800 border-slate-200',
+  },
 ];
 
 export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
@@ -74,7 +102,7 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
   const shareUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}#/` : '';
   const whatsappUrl = buildWhatsAppInviteUrl(
-    'גיליתי כלי חינמי לגמרי בקוד פתוח לעיצוב סידורים בחריטה אישית, קופסאות לייזר, תגים ועוד — בלי הרשמה ובלי קרדיטים:',
+    'הכנתי סטודיו חינמי בקוד פתוח (MIT) ליוצרי לייזר והדפסת תלת-ממד בישראל — סידורים, קופסאות, מזוזות 3D, מחזיקי מפתחות צבעוניים (3MF), ליטופן מתמונה ועוד:',
     shareUrl
   );
 
@@ -148,19 +176,19 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
               <ShieldCheck className="h-4 w-4" />
-              100% חינם · קוד פתוח (MIT) · ללא הרשמה וללא קרדיטים
+              קוד פתוח (MIT) · לייזר + הדפסת תלת-ממד · 100% חינם
             </div>
 
             <h1 className="mt-5 font-serif-he text-4xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem]">
-              כלי הלייזר והיצירה של ישראל —{' '}
+              כלי הלייזר והתלת-ממד של ישראל —{' '}
               <span className="text-amber-700">פתוחים וחינמיים</span> לכולם.
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              סטודיו מקצועי לעיצוב <strong className="text-slate-900">סידורים בחריטה אישית</strong>,
-              קופסאות אצבעות, תגים בכמויות, סטנסיל עברי, צורות יודאיקה ו-QR וקטורי.
-              כל העיבוד רץ בדפדפן שלכם בפרטיות מלאה, עם ייצוא <strong className="text-slate-900">SVG Paths ו-DXF</strong>{' '}
-              מוכן מיד ל-LightBurn ו-xTool.
+              סטודיו עברי מלא לעיצוב <strong className="text-slate-900">סידורים בחריטה אישית</strong>,
+              קופסאות לייזר ותגים, וגם <strong className="text-slate-900">מחוללי הדפסת תלת-ממד</strong>{' '}
+              (מחזיקי מפתחות, בתי מזוזה, ליטופן מתמונה וקופת צדקה) עם ייצוא{' '}
+              <strong className="text-slate-900">SVG, DXF, STL ו-3MF צבעוני</strong>.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -170,15 +198,23 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-amber-700 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4 text-amber-400" />
-                פתח את מחולל הסידורים
+                מחולל הסידורים
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/tools')}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
+                onClick={() => navigate('/tools/3d')}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-bold text-amber-900 shadow-xs transition hover:bg-amber-100 cursor-pointer"
               >
-                גלו את כל {TOOL_COUNT} הכלים
+                <Layers className="h-4 w-4" />
+                מחוללי תלת-ממד
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/tools')}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
+              >
+                כל {TOOL_COUNT} הכלים
               </button>
               <button
                 type="button"
@@ -314,49 +350,49 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
             </span>
             <div>
               <div className="text-sm font-bold text-slate-900">סידור לבר מצווה</div>
-              <div className="text-xs text-slate-500">תבנית מוכנה + דיוקן</div>
+              <div className="text-xs text-slate-500">חריטת לייזר + דיוקן</div>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => onLaunchSiddurPreset('wedding', 'דוד ורחל')}
-            className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 transition group-hover:bg-slate-900 group-hover:text-amber-400">
-              <Heart className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="text-sm font-bold text-slate-900">סידור לחתונה</div>
-              <div className="text-xs text-slate-500">מגני דוד + טבעות</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/batch')}
+            onClick={() => navigate('/3d-keychain')}
             className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition group-hover:bg-slate-900 group-hover:text-amber-400">
-              <Tags className="h-5 w-5" />
+              <KeyRound className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">מחזיקי מפתחות לכיתה / אירוע</div>
-              <div className="text-xs text-slate-500">פריסה אוטומטית מרשימה</div>
+              <div className="text-sm font-bold text-slate-900">מחזיק מפתחות 3D בעברית</div>
+              <div className="text-xs text-slate-500">3MF צבעוני + STL</div>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => navigate('/box')}
+            onClick={() => navigate('/3d-mezuzah')}
             className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition group-hover:bg-slate-900 group-hover:text-amber-400">
-              <Box className="h-5 w-5" />
+              <Layers className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">קופסת עץ במידה מדויקת</div>
-              <div className="text-xs text-slate-500">אצבעות + קיזוז קרף</div>
+              <div className="text-sm font-bold text-slate-900">בית מזוזה 3D לקלף</div>
+              <div className="text-xs text-slate-500">הדפסה ללא תמיכות</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/3d-lithophane')}
+            className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 transition group-hover:bg-slate-900 group-hover:text-amber-400">
+              <Lamp className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-sm font-bold text-slate-900">ליטופן 3D מתמונה</div>
+              <div className="text-xs text-slate-500">כולל תצוגת תאורה אחורית</div>
             </div>
           </button>
         </div>
@@ -365,62 +401,44 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
         <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-3 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-amber-400">1</span>
-            <div className="text-sm font-semibold text-slate-800">בוחרים תבנית או מידת ספר</div>
+            <div className="text-sm font-semibold text-slate-800">בוחרים כלי לייזר או תלת-ממד</div>
           </div>
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-amber-400">2</span>
-            <div className="text-sm font-semibold text-slate-800">מקלידים שם (ואם רוצים — מעלים תמונה)</div>
+            <div className="text-sm font-semibold text-slate-800">מקלידים שם, מידה או מעלים תמונה</div>
           </div>
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">3</span>
-            <div className="text-sm font-semibold text-slate-800">לוחצים הורדה ללייזר או הדמיה לווטסאפ</div>
+            <div className="text-sm font-semibold text-slate-800">מורידים SVG / DXF / STL / 3MF צבעוני</div>
           </div>
         </div>
       </section>
 
-      {/* Open Source Comparison Matrix */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      {/* Positive Open Source Feature Pillars */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-8 text-center">
-          <span className="text-xs font-bold tracking-wider text-emerald-700">למה יוצר פתוח?</span>
+          <span className="text-xs font-bold tracking-wider text-emerald-700">בנוי על ידי יוצרים, בשביל יוצרים</span>
           <h2 className="mt-2 font-serif-he text-3xl font-bold text-slate-900">
-            בלי חומות תשלום. בלי קרדיטים. בלי נעילת כלים.
+            למה יוצר פתוח?
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
-            הכלי שנבנה ליוצרים הישראליים צריך לעבוד בשבילכם — מהר, מדויק, פרטי וללא מנוי חודשי.
+            סביבת עבודה נקייה, מהירה ופרטית ללייזר ולהדפסת תלת-ממד — פתוחה לחלוטין לקהילה הישראלית.
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
-                <tr>
-                  <th className="px-5 py-3.5">פרמטר</th>
-                  <th className="bg-emerald-50/70 px-5 py-3.5 text-emerald-900">CraftOpen (יוצר פתוח)</th>
-                  <th className="px-5 py-3.5 text-slate-500">פלטפורמות קרדיטים סגורות</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {COMPARE_ROWS.map((row) => (
-                  <tr key={row.label} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3.5 font-semibold text-slate-900">{row.label}</td>
-                    <td className="bg-emerald-50/40 px-5 py-3.5 font-medium text-emerald-900">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                        {row.ours}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-500">
-                      <span className="inline-flex items-center gap-1.5">
-                        <X className="h-4 w-4 shrink-0 text-rose-400" />
-                        {row.typical}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PILLARS.map((p) => {
+            const Icon = p.icon;
+            return (
+              <div key={p.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${p.tone}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-base font-bold text-slate-900">{p.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{p.desc}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 

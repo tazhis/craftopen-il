@@ -12,6 +12,10 @@ import { JudaicaShapesStudio } from './tools/JudaicaShapesStudio';
 import { HebrewFixerTool } from './tools/HebrewFixerTool';
 import { QrVectorStudio } from './tools/QrVectorStudio';
 import { WorkshopCalcPage } from './tools/WorkshopCalcPage';
+import { Keychain3DStudio } from './tools/Keychain3DStudio';
+import { Mezuzah3DStudio } from './tools/Mezuzah3DStudio';
+import { Lithophane3DStudio } from './tools/Lithophane3DStudio';
+import { Vessel3DStudio } from './tools/Vessel3DStudio';
 import { preloadDefaultFonts } from './lib/fontEngine';
 
 function parseHashLocation(): { route: string; cfgParam: string | null } {
@@ -74,7 +78,17 @@ export function App() {
       case '/':
         return <HomePage navigate={navigate} onLaunchSiddurPreset={launchSiddurPreset} />;
       case '/tools':
-        return <CatalogPage navigate={navigate} />;
+        return <CatalogPage key="all" navigate={navigate} initialCategory="הכל" />;
+      case '/tools/3d':
+        return <CatalogPage key="3d" navigate={navigate} initialCategory="הדפסת תלת-ממד" />;
+      case '/3d-keychain':
+        return <Keychain3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-mezuzah':
+        return <Mezuzah3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-lithophane':
+        return <Lithophane3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-vessel':
+        return <Vessel3DStudio onBack={() => navigate('/tools/3d')} />;
       case '/license':
         return <LicensePage />;
       case '/siddur':
