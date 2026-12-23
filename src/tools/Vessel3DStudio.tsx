@@ -29,7 +29,9 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
     heightMm: 95,
     wallThicknessMm: 3.0,
     text: 'צדקה',
-    fontId: 'frank-bold',
+    fontId: 'david-bold',
+    fontSizeMm: 16,
+    letterSpacingMm: 1.1,
     baseColor: '#1E293B',
     accentColor: '#D4A438',
   });
@@ -121,6 +123,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
                     setCfg((p) => ({
                       ...p,
                       mode: id,
+                      fontId: id === 'pencup' ? 'secular' : 'david-bold',
                       text: id === 'tzedakah' ? 'צדקה' : id === 'planter' ? 'צמיחה' : 'השולחן שלי',
                     }))
                   }
@@ -162,6 +165,14 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
           </select>
 
           <div className="space-y-2 border-t border-slate-100 pt-3 text-xs">
+            <div>
+              <div className="mb-0.5 flex justify-between"><span className="text-slate-600">גודל גופן (מ״מ)</span><span className="font-bold tabular-nums">{cfg.fontSizeMm}</span></div>
+              <input type="range" min={8} max={24} step={0.5} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) }))} className="w-full" />
+            </div>
+            <div>
+              <div className="mb-0.5 flex justify-between"><span className="text-slate-600">ריווח אותיות (מ״מ)</span><span className="font-bold tabular-nums">{cfg.letterSpacingMm}</span></div>
+              <input type="range" min={0} max={3} step={0.1} value={cfg.letterSpacingMm} onChange={(e) => setCfg((p) => ({ ...p, letterSpacingMm: Number(e.target.value) }))} className="w-full" />
+            </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">קוטר חיצוני (מ״מ)</span><span className="font-bold tabular-nums">{cfg.outerDiameterMm}</span></div>
               <input type="range" min={55} max={120} step={2} value={cfg.outerDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, outerDiameterMm: Number(e.target.value) }))} className="w-full" />

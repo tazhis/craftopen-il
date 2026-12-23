@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type opentype from 'opentype.js';
 import { textToSvgPath } from './fontEngine';
@@ -38,7 +37,7 @@ export function opentypePathToThreeShapes(otPath: opentype.Path): THREE.Shape[] 
     }
   }
 
-  return SVGLoader.createShapes(shapePath);
+  return shapePath.toShapes();
 }
 
 export interface CreateText3DOptions {
@@ -64,6 +63,8 @@ export function createTextGeometry3D(
   const trimmed = text.trim();
   if (!trimmed) return null;
 
+  const letterSpacingMm = opts.letterSpacingMm ?? Math.max(0.7, opts.fontSizeMm * 0.065);
+
   const run = textToSvgPath(font, trimmed, {
     fontSizeMm: opts.fontSizeMm,
     x: 0,
@@ -71,7 +72,7 @@ export function createTextGeometry3D(
     align: 'center',
     verticalAlign: 'middle',
     maxWidthMm: opts.maxWidthMm,
-    letterSpacingMm: opts.letterSpacingMm,
+    letterSpacingMm,
   });
 
   if (run.glyphs.length === 0) return null;
@@ -91,7 +92,7 @@ export function createTextGeometry3D(
       bevelThickness: bevel,
       bevelSize: bevel * 0.65,
       bevelSegments: 1,
-      curveSegments: 8,
+      curveSegments: 20,
     });
     geometries.push(geo.index ? geo.toNonIndexed() : geo);
   }
@@ -134,6 +135,93 @@ export function createTextGeometry3D(
   merged.computeVertexNormals();
   merged.computeBoundingBox();
   return merged;
+}
+
+/**
+ * Subdivides triangles whose X span exceeds `maxSpanMm` so straight horizontal
+ * glyph bars bend smoothly when mapped onto a curved cylindrical wall.
+ */
+function subdivideTrianglesAlongX(
+  geo: THREE.BufferGeometry,
+  maxSpanMm = 2.5
+): THREE.BufferGeometry {
+  const src = geo.index ? geo.toNonIndexed() : geo;
+  const pos = src.getAttribute('position');
+  const out: number[] = [];
+
+  const pushTri = (
+    ax: number, ay: number, az: number,
+    bx: number, by: number, bz: number,
+    cx: number, cy: number, cz: number,
+    depth: number
+  ) => {
+    const abX = Math.abs(ax - bx);
+    const bcX = Math.abs(bx - cx);
+    const caX = Math.abs(cx - ax);
+    const maxEdge = Math.max(abX, bcX, caX);
+    if (depth >= 4 || maxEdge <= maxSpanMm) {
+      out.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      return;
+    }
+    if (abX >= bcX && abX >= caX) {
+      const mx = (ax + bx) * 0.5;
+      const my = (ay + by) * 0.5;
+      const mz = (az + bz) * 0.5;
+      pushTri(ax, ay, az, mx, my, mz, cx, cy, cz, depth + 1);
+      pushTri(mx, my, mz, bx, by, bz, cx, cy, cz, depth + 1);
+    } else if (bcX >= caX) {
+      const mx = (bx + cx) * 0.5;
+      const my = (by + cy) * 0.5;
+      const mz = (bz + cz) * 0.5;
+      pushTri(ax, ay, az, bx, by, bz, mx, my, mz, depth + 1);
+      pushTri(ax, ay, az, mx, my, mz, cx, cy, cz, depth + 1);
+    } else {
+      const mx = (cx + ax) * 0.5;
+      const my = (cy + ay) * 0.5;
+      const mz = (cz + az) * 0.5;
+      pushTri(ax, ay, az, bx, by, bz, mx, my, mz, depth + 1);
+      pushTri(mx, my, mz, bx, by, bz, cx, cy, cz, depth + 1);
+    }
+  };
+
+  for (let i = 0; i < pos.count; i += 3) {
+    pushTri(
+      pos.getX(i), pos.getY(i), pos.getZ(i),
+      pos.getX(i + 1), pos.getY(i + 1), pos.getZ(i + 1),
+      pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2),
+      0
+    );
+  }
+
+  const sub = new THREE.BufferGeometry();
+  sub.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  return sub;
+}
+
+/**
+ * Wraps a flat extruded text geometry (centered at x=0, y=0, extruded z in [0, depth])
+ * smoothly around a cylindrical vessel wall facing -Y.
+ */
+export function wrapTextGeometryOnCylinder(
+  geo: THREE.BufferGeometry,
+  innerRadiusMm: number,
+  zCenterMm: number
+): THREE.BufferGeometry {
+  const safeR = Math.max(8, innerRadiusMm);
+  const sub = subdivideTrianglesAlongX(geo, 2.2);
+  const pos = sub.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const theta = x / safeR;
+    const r = safeR + z;
+    pos.setXYZ(i, r * Math.sin(theta), -r * Math.cos(theta), zCenterMm + y);
+  }
+  pos.needsUpdate = true;
+  sub.computeVertexNormals();
+  sub.computeBoundingBox();
+  return sub;
 }
 
 /**

@@ -36,7 +36,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
     style: 'arched',
     showShin: true,
     bottomText: '',
-    fontId: 'frank-bold',
+    fontId: 'david-bold',
     addScrewTabs: true,
     baseColor: '#F8FAFC',
     accentColor: '#D4A438',

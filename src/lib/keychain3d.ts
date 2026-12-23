@@ -219,7 +219,8 @@ export async function buildKeychain3DParts(cfg: Keychain3DConfig): Promise<MeshP
     y: textCenter[1],
     zBase: textZ,
     maxWidthMm: Math.max(14, textMaxW),
-    bevelMm: cfg.textStyle === 'flush' ? 0 : 0.1,
+    letterSpacingMm: 0.9,
+    bevelMm: 0,
   });
 
   if (textGeo) {

@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadFont } from './fontEngine';
-import { createTextGeometry3D, normalizeGeometry } from './svgToThreeShapes';
+import {
+  createTextGeometry3D,
+  normalizeGeometry,
+  wrapTextGeometryOnCylinder,
+} from './svgToThreeShapes';
 import type { MeshPart3D } from './export3d';
 
 export type VesselMode = 'tzedakah' | 'pencup' | 'planter';
@@ -15,6 +19,8 @@ export interface Vessel3DConfig {
   wallThicknessMm: number;
   text: string;
   fontId: string;
+  fontSizeMm: number;
+  letterSpacingMm: number;
   baseColor: string;
   accentColor: string;
 }
@@ -25,8 +31,22 @@ function makeProfileShape(profile: VesselProfile, radius: number, segments = 64)
     s.absarc(0, 0, radius, 0, Math.PI * 2, false);
     return s;
   }
-  if (profile === 'hexagon' || profile === 'octagon') {
-    const sides = profile === 'hexagon' ? 6 : 8;
+  if (profile === 'hexagon') {
+    // Vertex angles 0°, 60°, ..., 240°, 300° => flat face centered cleanly at -Y (270°)
+    const sides = 6;
+    for (let i = 0; i < sides; i++) {
+      const a = (i * 2 * Math.PI) / sides;
+      const px = Math.cos(a) * radius;
+      const py = Math.sin(a) * radius;
+      if (i === 0) s.moveTo(px, py);
+      else s.lineTo(px, py);
+    }
+    s.closePath();
+    return s;
+  }
+  if (profile === 'octagon') {
+    // Vertex angles 22.5°, ..., 247.5°, 292.5° => flat face centered cleanly at -Y (270°)
+    const sides = 8;
     for (let i = 0; i < sides; i++) {
       const a = Math.PI / sides + (i * 2 * Math.PI) / sides;
       const px = Math.cos(a) * radius;
@@ -63,7 +83,8 @@ function makeProfileHole(profile: VesselProfile, radius: number, segments = 64):
 /**
  * Builds a hollow 3D-printable vessel (Tzedakah box with separate snap-fit
  * coin-slot lid beside it, Pen Cup, or Succulent Planter with drainage hole)
- * plus a front raised Hebrew plaque/text in filament color 2.
+ * with raised Hebrew text embossed directly flush onto the flat facet (hexagon/octagon)
+ * or wrapped smoothly around the curved wall (circle/fluted) — zero floating brick.
  */
 export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3D[]> {
   const font = await loadFont(cfg.fontId);
@@ -122,7 +143,6 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
     const clearance = 0.45;
 
     const lidTopShape = makeProfileShape(cfg.profile, outerR + 0.8, 72);
-    // Precision coin slot (28 x 3.2 mm)
     const slotW = Math.min(28, innerR * 1.15);
     const slotH = 3.2;
     const slot = new THREE.Path();
@@ -142,7 +162,6 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
     accentGeos.push(normalizeGeometry(lidTopGeo));
     lidTopGeo.dispose();
 
-    // Inner snap-fit lip rising from lid top (prints upside-down flat on bed!)
     const lipShape = makeProfileShape(cfg.profile, innerR - clearance, 72);
     lipShape.holes.push(makeProfileHole(cfg.profile, Math.max(8, innerR - clearance - 2.4), 72));
     const lipGeo = new THREE.ExtrudeGeometry(lipShape, {
@@ -155,34 +174,59 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
     lipGeo.dispose();
   }
 
-  // 5. Flat front badge plaque + raised Hebrew text so letters print cleanly upright on curved/faceted walls
+  // 5. Raised Hebrew text embossed directly onto the front face (no floating slab!)
   const defaultTxt = cfg.mode === 'tzedakah' ? 'צדקה' : cfg.mode === 'planter' ? 'צמיחה' : 'שלום';
   const labelText = cfg.text.trim() || defaultTxt;
-  const badgeW = Math.min(outerR * 1.25, 58);
-  const badgeH = Math.min(h * 0.34, 24);
-  const badgeDepth = 4.2;
+  const zCenter = h * 0.54;
+  const embedDepth = 0.35;
+  const totalTextDepth = 1.35; // 1.0 mm clean outward relief, 0.35 mm embedded into wall
 
-  const badgeGeo = new THREE.BoxGeometry(badgeW, badgeDepth, badgeH);
-  badgeGeo.translate(0, -(outerR - 0.6), h * 0.54);
-  bodyGeos.push(normalizeGeometry(badgeGeo));
-  badgeGeo.dispose();
+  if (cfg.profile === 'hexagon' || cfg.profile === 'octagon') {
+    const sides = cfg.profile === 'hexagon' ? 6 : 8;
+    const apothem = outerR * Math.cos(Math.PI / sides);
+    const facetW = 2 * outerR * Math.sin(Math.PI / sides);
+    const maxW = Math.max(10, facetW - 3.5);
 
-  const textGeo = createTextGeometry3D(font, labelText, {
-    fontSizeMm: Math.min(13, badgeH * 0.62),
-    heightMm: 2.2,
-    x: 0,
-    y: 0,
-    zBase: 0,
-    maxWidthMm: badgeW - 6,
-    bevelMm: 0.1,
-  });
+    const textGeo = createTextGeometry3D(font, labelText, {
+      fontSizeMm: cfg.fontSizeMm,
+      heightMm: totalTextDepth,
+      x: 0,
+      y: 0,
+      zBase: 0,
+      maxWidthMm: maxW,
+      letterSpacingMm: cfg.letterSpacingMm,
+      bevelMm: 0,
+    });
 
-  if (textGeo) {
-    // Rotate text so it faces outward along -Y wall of the vessel
-    textGeo.rotateX(Math.PI / 2);
-    textGeo.translate(0, -(outerR + badgeDepth * 0.5 - 0.9), h * 0.54);
-    accentGeos.push(normalizeGeometry(textGeo));
-    textGeo.dispose();
+    if (textGeo) {
+      textGeo.rotateX(Math.PI / 2);
+      textGeo.translate(0, -(apothem - embedDepth), zCenter);
+      accentGeos.push(normalizeGeometry(textGeo));
+      textGeo.dispose();
+    }
+  } else {
+    // Wrap text smoothly around curved cylinder / fluted outer wall
+    const wrapRadius =
+      cfg.profile === 'fluted' ? outerR * 0.99 - embedDepth : outerR - embedDepth;
+    const maxArcW = Math.max(16, outerR * 1.45);
+
+    const flatTextGeo = createTextGeometry3D(font, labelText, {
+      fontSizeMm: cfg.fontSizeMm,
+      heightMm: totalTextDepth,
+      x: 0,
+      y: 0,
+      zBase: 0,
+      maxWidthMm: maxArcW,
+      letterSpacingMm: cfg.letterSpacingMm,
+      bevelMm: 0,
+    });
+
+    if (flatTextGeo) {
+      const wrapped = wrapTextGeometryOnCylinder(flatTextGeo, wrapRadius, zCenter);
+      accentGeos.push(normalizeGeometry(wrapped));
+      flatTextGeo.dispose();
+      wrapped.dispose();
+    }
   }
 
   const parts: MeshPart3D[] = [];

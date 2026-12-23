@@ -180,12 +180,12 @@ export async function buildMezuzah3DParts(cfg: Mezuzah3DConfig): Promise<MeshPar
   if (cfg.showShin) {
     const shinGeo = createTextGeometry3D(font, 'ש', {
       fontSizeMm: Math.min(outerW * 0.85, 16),
-      heightMm: 2.0,
+      heightMm: 1.4,
       x: 0,
       y: bodyLen * 0.24,
-      zBase: frontTopZ - 1.0,
+      zBase: frontTopZ - 0.5,
       maxWidthMm: outerW * 0.72,
-      bevelMm: 0.14,
+      bevelMm: 0,
     });
     if (shinGeo) {
       parts.push({ name: 'Mezuzah_Shin', geometry: normalizeGeometry(shinGeo), colorHex: cfg.accentColor });
@@ -197,12 +197,12 @@ export async function buildMezuzah3DParts(cfg: Mezuzah3DConfig): Promise<MeshPar
   if (cfg.bottomText.trim()) {
     const botGeo = createTextGeometry3D(font, cfg.bottomText.trim(), {
       fontSizeMm: Math.min(outerW * 0.36, 7.2),
-      heightMm: 1.8,
+      heightMm: 1.4,
       x: 0,
       y: -bodyLen * 0.28,
-      zBase: frontTopZ - 1.0,
+      zBase: frontTopZ - 0.5,
       maxWidthMm: outerW * 0.82,
-      bevelMm: 0.1,
+      bevelMm: 0,
     });
     if (botGeo) {
       parts.push({ name: 'Mezuzah_Name', geometry: normalizeGeometry(botGeo), colorHex: cfg.accentColor });

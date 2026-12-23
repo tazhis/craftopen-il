@@ -45,7 +45,7 @@ export function Viewport3D({
     lastSizeRef.current = maxDim;
 
     const dist = maxDim * 1.95;
-    cam.position.set(center.x + dist * 0.65, center.y + dist * 0.72, center.z + dist * 1.05);
+    cam.position.set(center.x + dist * 0.38, center.y + dist * 0.58, center.z + dist * 1.2);
     ctrl.target.copy(center);
     ctrl.update();
   };
@@ -102,6 +102,11 @@ export function Viewport3D({
     const fill = new THREE.DirectionalLight('#DBEAFE', 0.65);
     fill.position.set(-160, 90, -80);
     scene.add(fill);
+
+    // Front studio fill light so vertical embossed Hebrew text reads bright and crisp
+    const frontFill = new THREE.DirectionalLight('#FFFFFF', 0.95);
+    frontFill.position.set(15, 95, 220);
+    scene.add(frontFill);
 
     const back = new THREE.DirectionalLight('#FFE7B3', 0.0);
     back.position.set(0, 70, -180);
@@ -214,8 +219,8 @@ export function Viewport3D({
           })
         : new THREE.MeshStandardMaterial({
             color: part.colorHex,
-            roughness: 0.42,
-            metalness: part.colorHex.toUpperCase() === '#D4A438' ? 0.38 : 0.08,
+            roughness: 0.4,
+            metalness: part.colorHex.toUpperCase() === '#D4A438' ? 0.14 : 0.08,
             wireframe,
             side: THREE.DoubleSide,
           });
