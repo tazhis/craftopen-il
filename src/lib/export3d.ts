@@ -1,5 +1,6 @@
 import { zipSync, strToU8 } from 'fflate';
 import type * as THREE from 'three';
+import { joinedStlGeometry } from './solids.ts';
 
 export interface MeshPart3D {
   name: string;
@@ -20,6 +21,7 @@ export const FILAMENT_SWATCHES: FilamentSwatch[] = [
   { id: 'royal', label: 'כחול רויאל', hex: '#1D4ED8' },
   { id: 'burgundy', label: 'אדום בורדו', hex: '#9F1239' },
   { id: 'sage', label: 'ירוק מרווה', hex: '#059669' },
+  { id: 'eucalyptus', label: 'אקליפטוס', hex: '#8EA392' },
   { id: 'terracotta', label: 'טרקוטה', hex: '#C2410C' },
   { id: 'slate', label: 'אפור טיטניום', hex: '#64748B' },
   { id: 'pink', label: 'ורוד פסטל', hex: '#F472B6' },
@@ -146,6 +148,18 @@ export function computeMeshMetrics(parts: MeshPart3D[]): MeshMetrics3D {
  * in native Slicer Z-up millimeter coordinates.
  */
 export function exportBinaryStl(parts: MeshPart3D[]): ArrayBuffer {
+  const joined = joinedStlGeometry(parts);
+  if (joined) {
+    try {
+      return writeStl([{ ...parts[0], geometry: joined }]);
+    } finally {
+      joined.dispose();
+    }
+  }
+  return writeStl(parts);
+}
+
+function writeStl(parts: MeshPart3D[]): ArrayBuffer {
   let triCount = 0;
   for (const part of parts) {
     triCount += getTriangleCount(part.geometry);
@@ -221,10 +235,6 @@ function escapeXml(str: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function fmtCoord(n: number): string {
-  return (Math.round(n * 1000) / 1000).toString();
-}
-
 /**
  * Exports all parts into a standards-compliant multi-color 3MF (1.2.3) ZIP archive
  * compatible with Bambu Studio, OrcaSlicer, PrusaSlicer, and Cura (pre-colored AMS parts!).
@@ -243,7 +253,7 @@ export function exportMultiColor3mf(parts: MeshPart3D[], modelTitle = 'CraftOpen
   }
 
   const objectsXml: string[] = [];
-  const buildItemsXml: string[] = [];
+  const componentsXml: string[] = [];
   const v: [number, number, number, number, number, number, number, number, number] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0,
   ];
@@ -259,15 +269,16 @@ export function exportMultiColor3mf(parts: MeshPart3D[], modelTitle = 'CraftOpen
     const trisXml: string[] = [];
 
     const addVertex = (x: number, y: number, z: number): number => {
-      const fx = Number.isFinite(x) ? Math.round(x * 1000) / 1000 : 0;
-      const fy = Number.isFinite(y) ? Math.round(y * 1000) / 1000 : 0;
-      const fz = Number.isFinite(z) ? Math.round(z * 1000) / 1000 : 0;
+      // Keep intersections between curved faces and small glyphs distinct.
+      const fx = Number.isFinite(x) ? Math.round(x * 1e6) / 1e6 : 0;
+      const fy = Number.isFinite(y) ? Math.round(y * 1e6) / 1e6 : 0;
+      const fz = Number.isFinite(z) ? Math.round(z * 1e6) / 1e6 : 0;
       const key = `${fx},${fy},${fz}`;
       const existing = vertIndex.get(key);
       if (existing !== undefined) return existing;
       const id = vertsXml.length;
       vertIndex.set(key, id);
-      vertsXml.push(`        <vertex x="${fmtCoord(fx)}" y="${fmtCoord(fy)}" z="${fmtCoord(fz)}"/>`);
+      vertsXml.push(`        <vertex x="${fx}" y="${fy}" z="${fz}"/>`);
       return id;
     };
 
@@ -291,9 +302,11 @@ ${trisXml.join('\n')}
       </mesh>
     </object>`);
 
-    buildItemsXml.push(`    <item objectid="${objId}"/>`);
+    componentsXml.push(`        <component objectid="${objId}"/>`);
   });
 
+  // Keep accent parts in registration when slicers arrange build items on the bed.
+  const assemblyId = validParts.length + 2;
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="he-IL" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
   <metadata name="Title">${escapeXml(modelTitle)}</metadata>
@@ -303,9 +316,14 @@ ${trisXml.join('\n')}
 ${baseMaterialsXml.join('\n')}
     </basematerials>
 ${objectsXml.join('\n')}
+    <object id="${assemblyId}" type="model" name="${escapeXml(modelTitle)}">
+      <components>
+${componentsXml.join('\n')}
+      </components>
+    </object>
   </resources>
   <build>
-${buildItemsXml.join('\n')}
+    <item objectid="${assemblyId}"/>
   </build>
 </model>`;
 

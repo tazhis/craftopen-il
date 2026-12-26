@@ -222,6 +222,7 @@ console.log('PASS analytics.normalizeAnalyticsPath strips query/hash cleanly');
 const registry = await import(new URL('../src/tools/registry.ts', import.meta.url).href);
 assert.equal(registry.TOOL_COUNT, 18, `Expected 18 tools, got ${registry.TOOL_COUNT}`);
 assert.equal(registry.TOOL_3D_COUNT, 10, `Expected 10 3D tools, got ${registry.TOOL_3D_COUNT}`);
+assert.equal(registry.PRINTABLE_COUNT, 12, 'Ten dedicated studios plus printable boxes and batch tags');
 const routeSet = new Set(registry.TOOL_REGISTRY.map((t) => t.route));
 assert.equal(routeSet.size, registry.TOOL_COUNT, 'Duplicate tool routes detected');
 console.log(`PASS registry (${registry.TOOL_COUNT} tools total, ${registry.TOOL_3D_COUNT} 3D engines)`);

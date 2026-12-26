@@ -14,10 +14,9 @@ import {
   computeMeshMetrics,
   exportBinaryStl,
   exportMultiColor3mf,
-  type MeshPart3D,
 } from '../lib/export3d';
 import { getAllFonts, registerCustomFont, subscribeCustomFonts, type FontSpec } from '../lib/fontEngine';
-import { disposeParts } from '../lib/svgToThreeShapes';
+import { useModelParts } from '../components/useModelParts';
 import { downloadBinaryFile, slugifyFilename } from '../lib/download';
 import { trackDownload } from '../lib/analytics';
 
@@ -40,42 +39,11 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
     baseColor: '#1E293B',
     accentColor: '#D4A438',
   });
-  const [parts, setParts] = useState<MeshPart3D[]>([]);
+  const { parts, ready, error } = useModelParts(cfg, buildKeychain3DParts);
   const [toast, setToast] = useState<string | null>(null);
   const fontInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => subscribeCustomFonts(() => setFonts(getAllFonts())), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      buildKeychain3DParts(cfg)
-        .then((next) => {
-          if (cancelled) {
-            disposeParts(next);
-            return;
-          }
-          setParts((prev) => {
-            disposeParts(prev);
-            return next;
-          });
-        })
-        .catch((err) => console.error(err));
-    }, 80);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [cfg]);
-
-  useEffect(() => {
-    return () => {
-      setParts((prev) => {
-        disposeParts(prev);
-        return [];
-      });
-    };
-  }, []);
 
   const metrics = useMemo(() => computeMeshMetrics(parts), [parts]);
   const showToast = (msg: string) => {
@@ -112,6 +80,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
+      is3D
       title="מחזיק מפתחות תלת-ממד בעברית"
       subtitle="מודל מוכן להדפסה עם חור טבעת אמיתי, מסגרת היקפית וייצוא 3MF צבעוני ישירות ל-Bambu Studio / OrcaSlicer"
       badge="3MF צבעוני + STL"
@@ -120,7 +89,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
         <>
           <button
             type="button"
-            disabled={parts.length === 0}
+            disabled={!ready}
             onClick={handleExport3mf}
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
           >
@@ -128,7 +97,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
           </button>
           <button
             type="button"
-            disabled={parts.length === 0}
+            disabled={!ready}
             onClick={handleExportStl}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
           >
@@ -173,7 +142,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
                       ...p,
                       shape: s.id,
                       widthMm: s.id === 'star-of-david' || s.id === 'heart' || s.id === 'hamsa' ? 46 : 66,
-                      heightMm: s.id === 'star-of-david' || s.id === 'heart' ? 46 : s.id === 'hamsa' ? 54 : s.id === 'bubble' ? 24 : 26,
+                      heightMm: s.id === 'star-of-david' || s.id === 'heart' ? 46 : s.id === 'hamsa' ? 54 : s.id === 'cloud' ? 36 : s.id === 'bubble' ? 24 : 26,
                     }))
                   }
                   className={`rounded-lg border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
@@ -270,8 +239,8 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
         </div>
       }
       canvas={() => (
-        <div className="h-full w-full min-h-[480px]">
-          <Viewport3D parts={parts} bedSizeMm={180} />
+        <div className="h-[420px] w-full lg:h-full">
+          <Viewport3D emptyLabel={error} fitKey={cfg.shape} parts={parts} bedSizeMm={180} />
         </div>
       )}
     />

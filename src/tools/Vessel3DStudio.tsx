@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download, Layers } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import { Viewport3D } from '../components/Viewport3D';
@@ -6,6 +6,7 @@ import {
   buildVessel3DParts,
   type Vessel3DConfig,
   type VesselMode,
+  VESSEL_PRESETS,
   type VesselProfile,
 } from '../lib/vessel3d';
 import {
@@ -13,54 +14,31 @@ import {
   computeMeshMetrics,
   exportBinaryStl,
   exportMultiColor3mf,
-  type MeshPart3D,
 } from '../lib/export3d';
 import { getAllFonts } from '../lib/fontEngine';
-import { disposeParts } from '../lib/svgToThreeShapes';
+import { useModelParts } from '../components/useModelParts';
 import { downloadBinaryFile, slugifyFilename } from '../lib/download';
 import { trackDownload } from '../lib/analytics';
 
 export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
-  const [cfg, setCfg] = useState<Vessel3DConfig>({
-    mode: 'tzedakah',
-    profile: 'octagon',
-    outerDiameterMm: 80,
-    heightMm: 95,
-    wallThicknessMm: 3.0,
-    text: 'צדקה',
-    fontId: 'david-bold',
-    fontSizeMm: 16,
-    letterSpacingMm: 1.1,
-    baseColor: '#1E293B',
-    accentColor: '#D4A438',
-  });
-  const [parts, setParts] = useState<MeshPart3D[]>([]);
-  const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      buildVessel3DParts(cfg)
-        .then((next) => {
-          if (cancelled) {
-            disposeParts(next);
-            return;
-          }
-          setParts((prev) => {
-            disposeParts(prev);
-            return next;
-          });
-        })
-        .catch((err) => console.error(err));
-    }, 90);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
+  const [mode, setMode] = useState<VesselMode>('tzedakah');
+  const [designs, setDesigns] = useState(() => {
+    const make = (id: VesselMode, baseColor: string, accentColor: string): Vessel3DConfig => ({
+      mode: id, ...VESSEL_PRESETS[id], wallThicknessMm: 3, fontSizeMm: 16, letterSpacingMm: 1.1,
+      baseColor, accentColor,
+    });
+    return {
+      tzedakah: make('tzedakah', '#1E293B', '#D4A438'),
+      pencup: make('pencup', '#8EA392', '#F8FAFC'),
+      planter: make('planter', '#C2410C', '#F8FAFC'),
     };
-  }, [cfg]);
-
-  useEffect(() => () => setParts((prev) => { disposeParts(prev); return []; }), []);
+  });
+  const cfg = designs[mode];
+  const setCfg = (update: (current: Vessel3DConfig) => Vessel3DConfig) =>
+    setDesigns(previous => ({ ...previous, [mode]: update(previous[mode]) }));
+  const { parts, ready, error } = useModelParts(cfg, buildVessel3DParts);
+  const [toast, setToast] = useState<string | null>(null);
 
   const metrics = useMemo(() => computeMeshMetrics(parts), [parts]);
   const showToast = (msg: string) => {
@@ -70,6 +48,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
+      is3D
       title="קופת צדקה, כוס עטים ועציץ 3D עם הקדשה"
       subtitle="קופת צדקה עם מכסה נפרד וחריץ מטבעות, כוס עטים מעוצבת או עציץ סוקולנט עם חור ניקוז — ב-3MF צבעוני"
       badge="3MF צבעוני + STL"
@@ -78,7 +57,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
         <>
           <button
             type="button"
-            disabled={parts.length === 0}
+            disabled={!ready}
             onClick={() => {
               downloadBinaryFile(exportMultiColor3mf(parts, `Vessel ${cfg.mode}`), `${slugifyFilename(`vessel-${cfg.mode}-${cfg.text}`)}.3mf`, 'model/3mf');
               trackDownload('3d-vessel', '3mf');
@@ -90,7 +69,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
           </button>
           <button
             type="button"
-            disabled={parts.length === 0}
+            disabled={!ready}
             onClick={() => {
               downloadBinaryFile(exportBinaryStl(parts), `${slugifyFilename(`vessel-${cfg.mode}-${cfg.text}`)}.stl`, 'model/stl');
               trackDownload('3d-vessel', 'stl');
@@ -119,14 +98,8 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
                 <button
                   key={id}
                   type="button"
-                  onClick={() =>
-                    setCfg((p) => ({
-                      ...p,
-                      mode: id,
-                      fontId: id === 'pencup' ? 'secular' : 'david-bold',
-                      text: id === 'tzedakah' ? 'צדקה' : id === 'planter' ? 'צמיחה' : 'השולחן שלי',
-                    }))
-                  }
+                  onClick={() => setMode(id)}
+                  aria-pressed={mode === id}
                   className={`rounded-lg border py-1.5 text-[11px] font-bold cursor-pointer ${
                     cfg.mode === id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700'
                   }`}
@@ -140,7 +113,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
           <div>
             <label className="mb-1.5 block text-xs font-bold text-slate-700">פרופיל חתך</label>
             <div className="grid grid-cols-2 gap-1.5">
-              {([['circle', 'עגול חלק'], ['hexagon', 'משושה'], ['octagon', 'מתומן'], ['fluted', 'גלי מעוצב'], ['twist', 'ספירלה מעוצבת']] as Array<[VesselProfile, string]>).map(([id, label]) => (
+              {([['circle', 'עגול חלק'], ['hexagon', 'משושה'], ['octagon', 'מתומן'], ['fluted', 'גלי מעוצב'], ['ribbed', 'פסים אנכיים'], ['ribbed-square', 'ריבוע עם פסים'], ['twist', 'ספירלה מעוצבת']] as Array<[VesselProfile, string]>).map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
@@ -156,7 +129,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">טקסט / הקדשה בעברית</label>
+            <label className="mb-1 block text-xs font-bold text-slate-700">הקדשה בעברית (אפשר להשאיר ריק)</label>
             <input type="text" value={cfg.text} onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))} className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold" />
           </div>
 
@@ -175,7 +148,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
             </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">קוטר חיצוני (מ״מ)</span><span className="font-bold tabular-nums">{cfg.outerDiameterMm}</span></div>
-              <input type="range" min={55} max={120} step={2} value={cfg.outerDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, outerDiameterMm: Number(e.target.value) }))} className="w-full" />
+              <input type="range" min={55} max={120} step={1} value={cfg.outerDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, outerDiameterMm: Number(e.target.value) }))} className="w-full" />
             </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">גובה (מ״מ)</span><span className="font-bold tabular-nums">{cfg.heightMm}</span></div>
@@ -205,16 +178,17 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
               </div>
             </div>
           </div>
-          {cfg.mode === 'tzedakah' && (
-            <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] text-emerald-900">
-              המכסה ממוקם אוטומטית לצד הקופה על המשטח עם חריץ מטבעות מדויק (`28×3.2 מ״מ`) ושפת הידוק פנימית.
-            </p>
-          )}
+          <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-900">
+            {mode === 'tzedakah' ? 'מכסה נפרד עם חריץ למטבעות מונח לצד הקופה.'
+              : mode === 'planter' ? 'העציץ מתרחב כלפי מעלה וכולל חור ניקוז בתחתית.'
+              : 'לכוס העטים יש תחתית סגורה ופתח רחב ללא מכסה.'}
+            {' '}כל מוצר שומר את ההגדרות שלו בזמן המעבר בין המוצרים.
+          </p>
         </div>
       }
       canvas={() => (
-        <div className="h-full w-full min-h-[480px]">
-          <Viewport3D parts={parts} bedSizeMm={240} />
+        <div className="h-[420px] w-full lg:h-full">
+          <Viewport3D emptyLabel={error} fitKey={cfg.mode} parts={parts} bedSizeMm={240} />
         </div>
       )}
     />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Type } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import { Viewport3D } from '../components/Viewport3D';
@@ -15,9 +15,9 @@ import {
   type NameplateMode,
   type PlaqueEmblem,
 } from '../lib/nameplate3d';
-import { computeMeshMetrics, type MeshPart3D } from '../lib/export3d';
+import { computeMeshMetrics } from '../lib/export3d';
 import { getAllFonts } from '../lib/fontEngine';
-import { disposeParts } from '../lib/svgToThreeShapes';
+import { useModelParts } from '../components/useModelParts';
 
 const MODES: Array<{ id: NameplateMode; label: string; line1: string; line2: string; w: number; h: number; t: number }> = [
   { id: 'door-plaque', label: 'שלט דלת לבית', line1: 'משפחת כהן', line2: 'כאן גרים בכיף', w: 160, h: 92, t: 4.5 },
@@ -26,6 +26,7 @@ const MODES: Array<{ id: NameplateMode; label: string; line1: string; line2: str
 ];
 
 const PLAQUE_SHAPES: Array<{ id: DoorPlaqueShape; label: string }> = [
+  { id: 'ellipse', label: 'אליפסה' },
   { id: 'arch', label: 'קשת בוטיק' },
   { id: 'rounded-rect', label: 'מלבן מעוגל' },
   { id: 'hexagon', label: 'משושה' },
@@ -55,32 +56,8 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
     baseColor: '#1E293B',
     accentColor: '#D4A438',
   });
-  const [parts, setParts] = useState<MeshPart3D[]>([]);
+  const { parts, ready, error } = useModelParts(cfg, buildNameplate3DParts);
   const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      buildNameplate3DParts(cfg)
-        .then((next) => {
-          if (cancelled) {
-            disposeParts(next);
-            return;
-          }
-          setParts((prev) => {
-            disposeParts(prev);
-            return next;
-          });
-        })
-        .catch((err) => console.error(err));
-    }, 90);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [cfg]);
-
-  useEffect(() => () => setParts((prev) => { disposeParts(prev); return []; }), []);
 
   const metrics = useMemo(() => computeMeshMetrics(parts), [parts]);
   const showToast = (msg: string) => {
@@ -90,13 +67,14 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
+      is3D
       title="שלט דלת, שלט שולחני ואותיות עומדות 3D"
       subtitle="שלט כניסה לבית עם מסגרת וסמל, שלט מנהלים זוויתי לשולחן, או אותיות עבריות עבות עומדות על מעמד — ב-2 צבעי פילמנט"
       badge="3MF צבעוני + STL"
       onBack={onBack}
       exports={
         <Export3DButtons
-          parts={parts}
+          parts={ready ? parts : []}
           toolId="3d-nameplate"
           filePrefix={`sign3d-${cfg.mode}-${cfg.line1}`}
           modelTitle={`Sign3D ${cfg.line1}`}
@@ -163,7 +141,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">צורת שלט</label>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-2 gap-1.5">
                   {PLAQUE_SHAPES.map((s) => (
                     <button
                       key={s.id}
@@ -246,8 +224,8 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
         </div>
       }
       canvas={() => (
-        <div className="h-full w-full min-h-[480px]">
-          <Viewport3D parts={parts} bedSizeMm={250} />
+        <div className="h-[420px] w-full lg:h-full">
+          <Viewport3D emptyLabel={error} fitKey={cfg.mode} parts={parts} bedSizeMm={250} />
         </div>
       )}
     />

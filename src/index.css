@@ -129,6 +129,13 @@
   font-family: "Frank Ruhl Libre", "David Libre", Georgia, serif;
 }
 
+.laser-preview svg {
+  display: block;
+  margin-inline: auto;
+  width: 100%;
+  height: clamp(260px, calc(100vh - 390px), 68vh);
+}
+
 .svg-preview-box svg {
   max-width: 100%;
   max-height: 100%;

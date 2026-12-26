@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download, FileCode2, Sparkles } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import {
@@ -16,6 +16,17 @@ import {
 import { getAllFonts } from '../lib/fontEngine';
 import { downloadDxf, downloadSvg } from '../lib/download';
 import { trackDownload } from '../lib/analytics';
+import { Viewport3D } from '../components/Viewport3D';
+import { useModelParts } from '../components/useModelParts';
+import { PreviewModes, StlDownload } from '../components/PrintControls';
+import { buildBatch3DParts } from '../lib/batch3d';
+import { Slider3D } from '../components/Studio3DControls';
+
+function buildView({ result, thickness, raised, material }: {
+  result: BatchResult; thickness: number; raised: number; material: typeof PREVIEW_MATERIALS[number];
+}) {
+  return buildBatch3DParts(result, thickness, raised, material.base, material.engrave);
+}
 
 export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
@@ -35,13 +46,23 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
     motif: 'hamsa-eye',
     previewMaterial: 'birch',
   });
-  const [result, setResult] = useState<BatchResult | null>(null);
+  const [layout, setLayout] = useState<{ cfg: BatchConfig; result: BatchResult }>();
+  const result = layout?.cfg === cfg ? layout.result : null;
+  const [failed, setFailed] = useState(false);
+  const [view, setView] = useState<'laser' | 'print'>('laser');
+  const [thickness, setThickness] = useState(3);
+  const [raised, setRaised] = useState(0.8);
+  const material = PREVIEW_MATERIALS.find(m => m.id === cfg.previewMaterial) ?? PREVIEW_MATERIALS[0];
+  const input = useMemo(() => result ? { result, thickness, raised, material } : null,
+    [result, thickness, raised, material]);
+  const { parts, ready, error } = useModelParts(view === 'print' ? input : null, buildView);
 
   useEffect(() => {
     let cancelled = false;
+    setFailed(false);
     generateBatchKeychains(cfg).then((r) => {
-      if (!cancelled) setResult(r);
-    });
+      if (!cancelled) setLayout({ cfg, result: r });
+    }).catch(() => { if (!cancelled) setFailed(true); });
     return () => {
       cancelled = true;
     };
@@ -50,8 +71,16 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
   return (
     <ToolShell
       title="ייצור תגים ומחזיקי מפתחות בכמויות"
-      subtitle="פריסת Nesting אוטומטית על משטח הלייזר עם שמירת פרופורציות, בועת שם מותאמת אישית, עיטורים ותצוגת חומר ריאליסטית"
-      badge="Nesting + עיטורים"
+      subtitle="הדביקו רשימת שמות ובחרו צורה. אותה פריסה זמינה לחיתוך בלייזר ולהדפסה עם כיתוב בולט."
+      badge="SVG · DXF · STL"
+      is3D={view !== 'laser'}
+      toolbarExtras={
+        <>
+          <PreviewModes<'laser' | 'print'> value={view} onChange={setView}
+            options={[['laser', 'פריסת לייזר'], ['print', 'תצוגת הדפסה']]} />
+          {(failed || error) && <span role="alert" className="text-xs text-red-800">{failed ? 'יצירת הפריסה נכשלה. נסו גופן אחר.' : error}</span>}
+        </>
+      }
       onBack={onBack}
       exports={
         <>
@@ -79,6 +108,9 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
           >
             <FileCode2 className="h-3.5 w-3.5" /> DXF
           </button>
+          <StlDownload tool="batch" filename={`batch-keychains-${result?.count}`}
+            prepared={view === 'print' && ready ? parts : undefined}
+            build={input ? () => buildView(input) : null} />
         </>
       }
       metaBar={
@@ -126,7 +158,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">
-              רשימת שמות <span className="font-normal text-slate-500">(מספור אוטומטי מוסר אוטומטית)</span>
+              רשימת שמות <span className="font-normal text-slate-500">(מספור בתחילת שורה יוסר)</span>
             </label>
             <textarea
               rows={4}
@@ -162,6 +194,13 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="space-y-3 rounded-xl border border-teal-200 bg-teal-50/60 p-3">
+            <div className="text-xs font-bold text-teal-900">הדפסת תלת־ממד</div>
+            <Slider3D label="עובי התג" min={2} max={6} step={0.2} value={thickness} unit="מ״מ" onChange={setThickness} />
+            <Slider3D label="גובה הכיתוב והעיטורים" min={0.4} max={2} step={0.2} value={raised} unit="מ״מ" onChange={setRaised} />
+            <p className="text-xs leading-5 text-teal-950">קובץ STL אחד לכל הרשימה, ללא צבעים. התאימו את רוחב המשטח למדפסת לפני ההורדה.</p>
           </div>
 
           {/* Material Preview Swatches */}
@@ -243,11 +282,11 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-xs text-slate-600">רוחב משטח לייזר</label>
+              <label className="mb-1 block text-xs text-slate-600">רוחב משטח (מ״מ)</label>
               <input type="number" min={100} max={1200} value={cfg.bedWidthMm} onChange={(e) => setCfg((p) => ({ ...p, bedWidthMm: Number(e.target.value) || 300 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-600">גובה משטח לייזר</label>
+              <label className="mb-1 block text-xs text-slate-600">גובה משטח (מ״מ)</label>
               <input type="number" min={100} max={900} value={cfg.bedHeightMm} onChange={(e) => setCfg((p) => ({ ...p, bedHeightMm: Number(e.target.value) || 200 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
           </div>
@@ -266,13 +305,18 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
           />
         </div>
       }
-      canvas={(zoom) => (
+      canvas={(zoom) => view !== 'laser' ? (
+        <div className="h-[420px] min-h-0 lg:h-full">
+          <Viewport3D parts={parts} emptyLabel={error ?? undefined} fitKey={cfg.shape}
+            bedSizeMm={Math.max(180, result?.totalWidthMm ?? 0, result?.totalHeightMm ?? 0)} />
+        </div>
+      ) : (
         <div
-          className="rounded-2xl bg-white p-4 shadow-md transition-transform duration-150"
+          className="my-auto w-full rounded-2xl bg-white p-3 shadow-md transition-transform duration-150"
           style={{ transform: `scale(${zoom})` }}
         >
           {result && (
-            <div className="svg-preview-box max-h-[65vh]" dangerouslySetInnerHTML={{ __html: result.svgPreview }} />
+            <div className="laser-preview" dangerouslySetInnerHTML={{ __html: result.svgPreview }} />
           )}
         </div>
       )}

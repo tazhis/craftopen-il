@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { ZoomIn, ZoomOut, Maximize2, ArrowRight } from 'lucide-react';
+import { useRef, useState, type ReactNode } from 'react';
+import { ZoomIn, ZoomOut, Maximize2, ArrowRight, Eye, SlidersHorizontal } from 'lucide-react';
 
 interface ToolShellProps {
   title: string;
@@ -8,6 +8,7 @@ interface ToolShellProps {
   onBack?: () => void;
   sidebar: ReactNode;
   toolbarExtras?: ReactNode;
+  is3D?: boolean;
   exports?: ReactNode;
   metaBar?: ReactNode;
   canvas: (zoom: number) => ReactNode;
@@ -20,11 +21,15 @@ export function ToolShell({
   onBack,
   sidebar,
   toolbarExtras,
+  is3D,
   exports,
   metaBar,
   canvas,
 }: ToolShellProps) {
   const [zoom, setZoom] = useState(1);
+  const previewRef = useRef<HTMLElement>(null);
+  const editorRef = useRef<HTMLElement>(null);
+  const hasModel = is3D !== undefined;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
@@ -56,22 +61,35 @@ export function ToolShell({
             <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{subtitle}</p>
           </div>
         </div>
-        {exports && <div className="flex flex-wrap items-center gap-2">{exports}</div>}
+        {exports && <div className="flex flex-wrap items-center gap-2 max-sm:[&_button]:px-2.5">{exports}</div>}
       </div>
 
+      {hasModel && (
+        <nav aria-label="ניווט בעורך" className="sticky top-16 z-30 mb-2 flex gap-2 bg-[#FAF9F6] py-2 lg:hidden">
+          <button type="button" onClick={() => previewRef.current?.scrollIntoView({ block: 'start' })}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800">
+            <Eye className="h-4 w-4" /> תצוגה מקדימה
+          </button>
+          <button type="button" onClick={() => editorRef.current?.scrollIntoView({ block: 'start' })}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 text-sm font-semibold text-white">
+            <SlidersHorizontal className="h-4 w-4" /> עריכת העיצוב
+          </button>
+        </nav>
+      )}
+
       {/* Main Split Workbench (RTL: sidebar appears on RIGHT, canvas on LEFT) */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_1fr] xl:grid-cols-[410px_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]">
         {/* Controls Sidebar (Right side in RTL) */}
-        <aside className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
+        <aside ref={editorRef} className="flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
           {sidebar}
         </aside>
 
         {/* Preview Stage (Left side in RTL) */}
-        <section className="flex min-h-[520px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100vh-140px)]">
+        <section ref={previewRef} className={`flex min-h-[460px] min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100vh-140px)] ${hasModel ? 'order-first lg:order-none' : ''}`}>
           {/* Canvas Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2">
+          {(!is3D || toolbarExtras) && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">{toolbarExtras}</div>
-            <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
+            {!is3D && <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.15) * 100) / 100))}
@@ -99,11 +117,11 @@ export function ToolShell({
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
-            </div>
-          </div>
+            </div>}
+          </div>}
 
           {/* Interactive Stage */}
-          <div className="canvas-grid relative flex flex-1 items-center justify-center overflow-auto p-5 sm:p-8">
+          <div className={is3D ? 'relative min-h-0 flex-1 p-2' : 'canvas-grid relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-5 sm:p-8'}>
             {canvas(zoom)}
           </div>
 

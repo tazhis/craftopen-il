@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download, Layers } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import { Viewport3D } from '../components/Viewport3D';
@@ -13,10 +13,9 @@ import {
   computeMeshMetrics,
   exportBinaryStl,
   exportMultiColor3mf,
-  type MeshPart3D,
 } from '../lib/export3d';
 import { getAllFonts } from '../lib/fontEngine';
-import { disposeParts } from '../lib/svgToThreeShapes';
+import { useModelParts } from '../components/useModelParts';
 import { downloadBinaryFile, slugifyFilename } from '../lib/download';
 import { trackDownload } from '../lib/analytics';
 
@@ -42,32 +41,8 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
     baseColor: '#F8FAFC',
     accentColor: '#D4A438',
   });
-  const [parts, setParts] = useState<MeshPart3D[]>([]);
+  const { parts, ready, error } = useModelParts(cfg, buildMezuzah3DParts);
   const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      buildMezuzah3DParts(cfg)
-        .then((next) => {
-          if (cancelled) {
-            disposeParts(next);
-            return;
-          }
-          setParts((prev) => {
-            disposeParts(prev);
-            return next;
-          });
-        })
-        .catch((err) => console.error(err));
-    }, 90);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [cfg]);
-
-  useEffect(() => () => setParts((prev) => { disposeParts(prev); return []; }), []);
 
   const metrics = useMemo(() => computeMeshMetrics(parts), [parts]);
   const showToast = (msg: string) => {
@@ -77,15 +52,16 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
+      is3D
       title="בית מזוזה תלת-ממד לפי גודל קלף"
-      subtitle="חלל פנימי חלול ומדויק לגודל הקלף, מודפס שטוח ללא תמיכות, עם לשוניות בורג ואות ש׳ בולטת ב-3MF צבעוני"
+      subtitle="התאימו את חלל הקלף, הוסיפו לשוניות ברגים ועטרו את החזית באות ש׳ ובפסים העוקבים אחרי הקימור."
       badge="3MF צבעוני + STL"
       onBack={onBack}
       exports={
         <>
           <button
             type="button"
-            disabled={parts.length === 0}
+            disabled={!ready}
             onClick={() => {
               const data = exportMultiColor3mf(parts, `Mezuzah ${cfg.klafLengthMm}mm`);
               downloadBinaryFile(data, `${slugifyFilename(`mezuzah-${cfg.klafLengthMm}mm`)}.3mf`, 'model/3mf');
@@ -98,7 +74,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
           </button>
           <button
             type="button"
-            disabled={parts.length === 0}
+            disabled={!ready}
             onClick={() => {
               downloadBinaryFile(exportBinaryStl(parts), `${slugifyFilename(`mezuzah-${cfg.klafLengthMm}mm`)}.stl`, 'model/stl');
               trackDownload('3d-mezuzah', 'stl');
@@ -187,7 +163,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
               <input type="checkbox" checked={cfg.addScrewTabs} onChange={(e) => setCfg((p) => ({ ...p, addScrewTabs: e.target.checked }))} className="accent-amber-600" />
             </label>
             <label className="flex cursor-pointer items-center justify-between">
-              <span>פסי עיטור זהב עליון/תחתון</span>
+              <span>פסי עיטור צמודים לחזית</span>
               <input type="checkbox" checked={Boolean(cfg.addTrimBands)} onChange={(e) => setCfg((p) => ({ ...p, addTrimBands: e.target.checked }))} className="accent-amber-600" />
             </label>
           </div>
@@ -221,13 +197,13 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
           </div>
 
           <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-950">
-            הדפסה מומלצת: <strong>ללא תמיכות</strong> עם גב המזוזה על המשטח, שכבה 0.16–0.20 מ״מ ו-3 קירות.
+            הניחו את גב המזוזה על המשטח ובדקו בתוכנת החיתוך אם נדרשות תמיכות מעל התעלה.
           </p>
         </div>
       }
       canvas={() => (
-        <div className="h-full w-full min-h-[480px]">
-          <Viewport3D parts={parts} bedSizeMm={220} />
+        <div className="h-[420px] w-full lg:h-full">
+          <Viewport3D emptyLabel={error} fitKey={cfg.style} parts={parts} bedSizeMm={220} />
         </div>
       )}
     />

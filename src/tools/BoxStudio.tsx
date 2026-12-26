@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download, FileCode2 } from 'lucide-react';
 import { ToolShell } from '../components/ToolShell';
 import { generateBox, type BoxConfig, type BoxResult, type BoxStyle } from '../lib/boxGenerator';
 import { getAllFonts } from '../lib/fontEngine';
 import { downloadDxf, downloadSvg } from '../lib/download';
 import { trackDownload } from '../lib/analytics';
+import { Viewport3D } from '../components/Viewport3D';
+import { useModelParts } from '../components/useModelParts';
+import { PreviewModes, StlDownload } from '../components/PrintControls';
+import { assemblePanels, buildBox3DParts } from '../lib/box3d';
 
 const STYLES: Array<{ id: BoxStyle; label: string }> = [
   { id: 'closed', label: 'סגורה (6 פאות)' },
@@ -13,10 +17,15 @@ const STYLES: Array<{ id: BoxStyle; label: string }> = [
   { id: 'organizer', label: 'אורגנייזר עם מחיצות' },
 ];
 
+type BoxView = 'assembled' | 'laser' | 'print';
+function buildView({ result, cfg, view, lifted }: { result: BoxResult; cfg: BoxConfig; view: BoxView; lifted: boolean }) {
+  return view === 'print' ? buildBox3DParts(result, cfg) : assemblePanels(result, cfg, lifted);
+}
+
 export function BoxStudio({ onBack }: { onBack: () => void }) {
   const fonts = getAllFonts();
   const [cfg, setCfg] = useState<BoxConfig>({
-    style: 'open-top',
+    style: 'lift-lid',
     innerWidthMm: 100,
     innerDepthMm: 80,
     innerHeightMm: 50,
@@ -29,13 +38,22 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
     labelFontId: 'frank-bold',
     labelSizeMm: 12,
   });
-  const [result, setResult] = useState<BoxResult | null>(null);
+  const [layout, setLayout] = useState<{ cfg: BoxConfig; result: BoxResult }>();
+  const result = layout?.cfg === cfg ? layout.result : null;
+  const [failed, setFailed] = useState(false);
+  const [view, setView] = useState<BoxView>('assembled');
+  const [lifted, setLifted] = useState(true);
+  const hasLid = cfg.style === 'closed' || cfg.style === 'lift-lid';
+  const input = useMemo(() => result && view !== 'laser' ? { result, cfg, view, lifted } : null,
+    [result, cfg, view, lifted]);
+  const { parts, ready, error } = useModelParts(input, buildView);
 
   useEffect(() => {
     let cancelled = false;
+    setFailed(false);
     generateBox(cfg).then((res) => {
-      if (!cancelled) setResult(res);
-    });
+      if (!cancelled) setLayout({ cfg, result: res });
+    }).catch(() => { if (!cancelled) setFailed(true); });
     return () => {
       cancelled = true;
     };
@@ -43,9 +61,23 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
-      title="מחולל קופסאות אצבעות עם קיזוז קרף"
-      subtitle="חישוב חיבורי אצבעות סימטריים, קיזוז קרן לייזר (Kerf), סידור אוטומטי על לוח והקדשה בעברית"
-      badge="SVG + DXF"
+      title="קופסאות ללייזר ולהדפסה בתלת־ממד"
+      subtitle="סובבו את הקופסה ובדקו את המכסה. ללייזר הורידו פריסת פאות, ולהדפסה הורידו גוף עם דפנות רציפות."
+      badge="SVG · DXF · STL"
+      is3D={view !== 'laser'}
+      toolbarExtras={
+        <>
+          <PreviewModes<BoxView> value={view} onChange={setView}
+            options={[['assembled', 'קופסה מורכבת'], ['laser', 'פריסת לייזר'], ['print', 'תצוגת הדפסה']]} />
+          {view === 'assembled' && hasLid && (
+            <label className="inline-flex cursor-pointer items-center gap-2 px-2 text-xs font-bold text-teal-900">
+              <input type="checkbox" className="accent-teal-700" checked={lifted} onChange={e => setLifted(e.target.checked)} />
+              הרמת מכסה
+            </label>
+          )}
+          {(failed || error) && <span role="alert" className="text-xs text-red-800">{failed ? 'יצירת הפריסה נכשלה. נסו גופן אחר.' : error}</span>}
+        </>
+      }
       onBack={onBack}
       exports={
         <>
@@ -73,6 +105,9 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
           >
             <FileCode2 className="h-3.5 w-3.5" /> הורד DXF
           </button>
+          <StlDownload tool="box" filename={`box-${cfg.style}-${cfg.innerWidthMm}x${cfg.innerDepthMm}x${cfg.innerHeightMm}`}
+            prepared={view === 'print' && ready ? parts : undefined}
+            build={result ? () => buildBox3DParts(result, cfg) : null} />
         </>
       }
       metaBar={
@@ -157,18 +192,26 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
               <input type="number" min={5} max={40} value={cfg.labelSizeMm} onChange={(e) => setCfg((p) => ({ ...p, labelSizeMm: Number(e.target.value) || 12 }))} className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
             </div>
           </div>
-          <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 border border-amber-200">
-            טיפ קרף: לרוב מכונות הדיודה (10W–20W) בדיקט 3 מ״מ השתמשו ב-<strong>0.12–0.18 מ״מ</strong> לחיבור הדוק ללא דבק.
+          <p className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs leading-5 text-teal-950">
+            ב־STL עובי החומר קובע את עובי הדפנות והתחתית. הכיתוב בולט ב־0.9 מ״מ.
+            {hasLid && ' המכסה מודפס בנפרד לצד הקופסה.'}
+            {cfg.style === 'organizer' && ' המחיצות מחוברות לתחתית.'}
+            {' '}רוחב האצבע וקיזוז הקרף משפיעים על חיתוך הלייזר בלבד.
           </p>
         </div>
       }
-      canvas={(zoom) => (
+      canvas={(zoom) => view !== 'laser' ? (
+        <div className="h-[420px] min-h-0 lg:h-full">
+          <Viewport3D parts={parts} emptyLabel={error ?? undefined} fitKey={view + cfg.style}
+            bedSizeMm={Math.max(220, (cfg.innerWidthMm + 30) * (view === 'print' && hasLid ? 2 : 1), cfg.innerDepthMm + 50)} />
+        </div>
+      ) : (
         <div
-          className="rounded-xl bg-white p-4 shadow-md transition-transform duration-150"
+          className="my-auto w-full rounded-xl bg-white p-3 shadow-md transition-transform duration-150"
           style={{ transform: `scale(${zoom})` }}
         >
           {result ? (
-            <div className="svg-preview-box max-h-[65vh]" dangerouslySetInnerHTML={{ __html: result.svgPreview }} />
+            <div className="laser-preview" dangerouslySetInnerHTML={{ __html: result.svgPreview }} />
           ) : (
             <span className="text-sm text-slate-500">מחשב פריסת פאות...</span>
           )}

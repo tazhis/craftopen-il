@@ -1,7 +1,6 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { CrossSection, Manifold, Vec2 } from 'manifold-3d';
 import { loadFont } from './fontEngine';
-import { createTextGeometry3D, normalizeGeometry } from './svgToThreeShapes';
+import { lettering, solidPart, withSolids } from './solids';
 import type { MeshPart3D } from './export3d';
 
 export type MezuzahStyle = 'arched' | 'modern' | 'fluted' | 'jerusalem';
@@ -36,221 +35,86 @@ export interface Mezuzah3DConfig {
   accentColor: string;
 }
 
-/** Draws the outer front curve of a Mezuzah cross-section (true sculpted wave for `fluted`!). */
-function traceOuterArch(
-  target: THREE.Shape,
-  style: MezuzahStyle,
-  hw: number,
-  totalH: number
-): void {
+function arch(radius: number, spring: number, style: MezuzahStyle): Vec2[] {
+  const top = spring + radius;
   if (style === 'modern') {
-    target.lineTo(hw, totalH - 1.2);
-    target.lineTo(hw - 1.2, totalH);
-    target.lineTo(-hw + 1.2, totalH);
-    target.lineTo(-hw, totalH - 1.2);
-    return;
+    return [[radius, top - 1.5], [radius - 1.5, top], [1.5 - radius, top], [-radius, top - 1.5]];
   }
   if (style === 'jerusalem') {
-    // Stepped architectural gate silhouette with proud flat front center face
-    target.lineTo(hw, totalH * 0.72);
-    target.lineTo(hw - 1.8, totalH * 0.84);
-    target.lineTo(hw * 0.62, totalH);
-    target.lineTo(-hw * 0.62, totalH);
-    target.lineTo(-hw + 1.8, totalH * 0.84);
-    target.lineTo(-hw, totalH * 0.72);
-    return;
+    return [[radius, spring], [radius * 0.92, spring + radius * 0.55],
+      [radius * 0.68, top], [-radius * 0.68, top],
+      [-radius * 0.92, spring + radius * 0.55], [-radius, spring]];
   }
-  if (style === 'fluted') {
-    // Sculpted continuous 5-wave sinusoidal front profile (no floating cylinders!)
-    const segs = 64;
-    const baseZ = totalH * 0.56;
-    target.lineTo(hw, baseZ);
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs; // 0 (right) -> 1 (left)
-      const angle = t * Math.PI;
-      const wave = 1 + 0.08 * Math.cos(t * Math.PI * 10);
-      const px = Math.cos(angle) * hw * wave;
-      const pz = baseZ + Math.sin(angle) * (totalH * 0.54) * wave;
-      target.lineTo(px, pz);
-    }
-    return;
-  }
-  // Classic arched front
-  target.lineTo(hw, totalH * 0.55);
-  target.quadraticCurveTo(hw, totalH * 1.06, 0, totalH * 1.06);
-  target.quadraticCurveTo(-hw, totalH * 1.06, -hw, totalH * 0.55);
+  return Array.from({ length: 97 }, (_, i) => {
+    const a = Math.PI * i / 96;
+    const relief = style === 'fluted' ? 0.55 * (1 - Math.cos(10 * a)) : 0;
+    return [radius * Math.cos(a), spring + (radius + relief) * Math.sin(a)];
+  });
 }
 
-/**
- * Builds a support-free printable Mezuzah case resting flat on its back (Z=0),
- * with a true hollow inner U-channel sized from the actual Klaf length & diameter,
- * top & bottom closed caps, sculpted fluted wave or Jerusalem Gate twin pillars,
- * optional screw mounting tabs, and raised Hebrew ש.
- */
 export async function buildMezuzah3DParts(cfg: Mezuzah3DConfig): Promise<MeshPart3D[]> {
   const font = await loadFont(cfg.fontId);
-  const klafLen = Math.max(70, Math.min(220, cfg.klafLengthMm));
-  const innerD = Math.max(10, Math.min(22, cfg.scrollDiameterMm));
-  const wall = Math.max(2.0, Math.min(4.5, cfg.wallThicknessMm));
+  const length = Math.max(70, Math.min(220, cfg.klafLengthMm));
+  const iw = Math.max(10, Math.min(22, cfg.scrollDiameterMm)) / 2;
+  const wall = Math.max(2, Math.min(4.5, cfg.wallThicknessMm));
+  const hw = iw + wall;
+  const bodyLen = length + wall * 2 + 8;
+  const spring = iw + 0.4;
 
-  const outerW = innerD + wall * 2;
-  const bodyLen = klafLen + wall * 2 + 8;
-  const channelH = innerD * 0.85;
-  const totalH = channelH + wall;
+  return withSolids((api, keep) => {
+    const { CrossSection: C, Manifold: M } = api;
+    const outside = keep(new C([[-hw, 0], [hw, 0], ...arch(hw, spring, cfg.style)]));
+    const inside = keep(new C([[-iw, -1], [iw, -1], ...arch(iw, spring, 'arched')]));
+    // XZ profile, extruded along -Y. Removing a shorter channel leaves solid end caps.
+    const alongY = (section: CrossSection, span: number, y = 0) =>
+      keep(keep(keep(section.extrude(span)).rotate(90, 0, 0)).translate(0, y + span / 2, 0));
+    let body = keep(alongY(outside, bodyLen).subtract(alongY(inside, length + 5.6)));
 
-  const hw = outerW / 2;
-  const iw = innerD / 2;
+    if (cfg.addScrewTabs) {
+      const r = Math.min(hw * 0.72, 6);
+      const tab = keep(keep(C.square([r * 2, 6])).translate(-r, -1));
+      const round = keep(keep(C.circle(r, 48)).translate(0, 5));
+      const bore = keep(keep(C.circle(1.65, 40)).translate(0, 5));
+      const ear = keep(keep(keep(tab.add(round)).subtract(bore)).extrude(2.6));
+      const upper = keep(ear.translate(0, bodyLen / 2, 0));
+      body = keep(M.union([body, upper, keep(upper.mirror([0, 1, 0]))]));
+    }
 
-  const crossSection = new THREE.Shape();
-  crossSection.moveTo(-hw, 0);
-  crossSection.lineTo(-iw, 0);
-  crossSection.lineTo(-iw, channelH * 0.72);
-  crossSection.absarc(0, channelH * 0.72, iw, Math.PI, 0, true);
-  crossSection.lineTo(iw, 0);
-  crossSection.lineTo(hw, 0);
-  traceOuterArch(crossSection, cfg.style, hw, totalH);
-  crossSection.closePath();
-
-  const bodyGeos: THREE.BufferGeometry[] = [];
-  const accentGeos: THREE.BufferGeometry[] = [];
-
-  const mainTube = new THREE.ExtrudeGeometry(crossSection, {
-    depth: bodyLen,
-    bevelEnabled: false,
-    curveSegments: 24,
-  });
-  mainTube.rotateX(Math.PI / 2);
-  mainTube.translate(0, bodyLen / 2, 0);
-  mainTube.computeBoundingBox();
-  mainTube.translate(0, 0, -mainTube.boundingBox!.min.z);
-  bodyGeos.push(normalizeGeometry(mainTube));
-  mainTube.dispose();
-
-  // Solid closed top & bottom end caps
-  const capShape = new THREE.Shape();
-  capShape.moveTo(-hw, 0);
-  capShape.lineTo(hw, 0);
-  traceOuterArch(capShape, cfg.style, hw, totalH);
-  capShape.closePath();
-
-  const capThick = wall + 1.2;
-  for (const yPos of [bodyLen / 2, -bodyLen / 2 + capThick]) {
-    const cap = new THREE.ExtrudeGeometry(capShape, { depth: capThick, bevelEnabled: false, curveSegments: 24 });
-    cap.rotateX(Math.PI / 2);
-    cap.translate(0, yPos, 0);
-    bodyGeos.push(normalizeGeometry(cap));
-    cap.dispose();
-  }
-
-  // Optional top & bottom screw mounting tabs with 3.3 mm holes
-  if (cfg.addScrewTabs) {
-    const tabLen = 10;
-    const tabThick = 2.6;
-    const tabW = outerW * 0.72;
-    const makeTab = (sign: 1 | -1) => {
-      const ts = new THREE.Shape();
-      const r = Math.min(tabW / 2, 6);
-      ts.moveTo(-tabW / 2, 0);
-      ts.lineTo(tabW / 2, 0);
-      ts.lineTo(tabW / 2, sign * (tabLen - r));
-      ts.quadraticCurveTo(tabW / 2, sign * tabLen, tabW / 2 - r, sign * tabLen);
-      ts.lineTo(-tabW / 2 + r, sign * tabLen);
-      ts.quadraticCurveTo(-tabW / 2, sign * tabLen, -tabW / 2, sign * (tabLen - r));
-      ts.closePath();
-
-      const hole = new THREE.Path();
-      hole.absarc(0, sign * (tabLen * 0.54), 1.65, 0, Math.PI * 2, true);
-      ts.holes.push(hole);
-
-      const tg = new THREE.ExtrudeGeometry(ts, { depth: tabThick, bevelEnabled: false, curveSegments: 16 });
-      tg.translate(0, sign * (bodyLen / 2 - 1), 0);
-      const norm = normalizeGeometry(tg);
-      tg.dispose();
-      return norm;
+    // The relief is cut from a skin following the SAME front profile as the case.
+    // Projecting outlines onto this skin keeps even the ends of each band attached.
+    const reliefs: Manifold[] = [];
+    const skin = (height: number) => keep(keep(outside.translate(0, height)).subtract(keep(outside.translate(0, -0.18))));
+    const bandSkin = skin(0.85);
+    if (cfg.addTrimBands ?? cfg.style === 'jerusalem') {
+      const limit = keep(keep(C.square([hw * 1.84, 40])).translate(-hw * 0.92, 0));
+      const band = keep(bandSkin.intersect(limit));
+      for (const side of [-1, 1]) reliefs.push(alongY(band, 2.8, side * bodyLen * 0.44));
+    }
+    const letters = alongY(skin(1.15), bodyLen);
+    const project = (shape: CrossSection, x: number, y: number) => {
+      if (shape.isEmpty()) return;
+      const mask = keep(keep(shape.extrude(40)).translate(x, y, 0));
+      reliefs.push(keep(mask.intersect(letters)));
     };
-    bodyGeos.push(makeTab(1), makeTab(-1));
-  }
-
-  const mergedBody = mergeGeometries(bodyGeos, false);
-  for (const g of bodyGeos) g.dispose();
-  if (!mergedBody) throw new Error('Failed building Mezuzah body geometry');
-
-  mergedBody.computeBoundingBox();
-  const frontTopZ = mergedBody.boundingBox!.max.z;
-
-  // Architectural trim bands & Jerusalem Gate twin accent pillars
-  const showTrim = cfg.addTrimBands ?? (cfg.style === 'jerusalem');
-  if (cfg.style === 'jerusalem') {
-    const pillarW = Math.max(1.8, outerW * 0.12);
-    const pillarH = bodyLen * 0.76;
-    for (const side of [-1, 1]) {
-      const pGeo = new THREE.BoxGeometry(pillarW, pillarH, 1.35);
-      pGeo.translate(side * (hw * 0.56), 0, frontTopZ + 0.12);
-      accentGeos.push(normalizeGeometry(pGeo));
-      pGeo.dispose();
+    const gate = cfg.style === 'jerusalem';
+    if (gate) {
+      const pillarW = Math.max(1.8, hw * 0.24);
+      const pillarH = bodyLen * 0.76;
+      const pillar = keep(C.square([pillarW, pillarH], true));
+      for (const side of [-1, 1]) project(pillar, side * hw * 0.61, 0);
+      project(keep(C.square([hw * 1.22 + pillarW, 2.6], true)), 0, pillarH / 2 + 1);
     }
-    // Arched gate lintel above the Shin
-    const lintelW = hw * 1.12 + pillarW;
-    const lintelGeo = new THREE.BoxGeometry(lintelW, 2.6, 1.5);
-    lintelGeo.translate(0, pillarH / 2 + 1.0, frontTopZ + 0.16);
-    accentGeos.push(normalizeGeometry(lintelGeo));
-    lintelGeo.dispose();
-  }
-
-  if (showTrim) {
-    for (const yPos of [bodyLen * 0.44, -bodyLen * 0.44]) {
-      const band = new THREE.BoxGeometry(outerW * 0.88, 2.8, 1.25);
-      band.translate(0, yPos, frontTopZ - 0.15);
-      accentGeos.push(normalizeGeometry(band));
-      band.dispose();
+    if (cfg.showShin) {
+      project(lettering(api, keep, font, 'ש', Math.min(hw * 1.6, 15), hw * (gate ? 0.9 : 1.4), 16),
+        0, bodyLen * (gate ? 0.18 : 0.24));
     }
-  }
-
-  // Raised Hebrew Shin (ש) in accent filament color
-  if (cfg.showShin) {
-    const shinGeo = createTextGeometry3D(font, 'ש', {
-      fontSizeMm: Math.min(outerW * 0.80, 15),
-      heightMm: 1.5,
-      x: 0,
-      y: cfg.style === 'jerusalem' ? bodyLen * 0.18 : bodyLen * 0.24,
-      zBase: frontTopZ - 0.55,
-      maxWidthMm: cfg.style === 'jerusalem' ? outerW * 0.48 : outerW * 0.70,
-      bevelMm: 0,
-    });
-    if (shinGeo) {
-      accentGeos.push(normalizeGeometry(shinGeo));
-      shinGeo.dispose();
+    if (cfg.bottomText.trim()) {
+      project(lettering(api, keep, font, cfg.bottomText.trim(), 6.8, hw * (gate ? 0.9 : 1.6), 10),
+        0, -bodyLen * 0.24);
     }
-  }
-
-  // Optional bottom Hebrew text (e.g. family name)
-  if (cfg.bottomText.trim()) {
-    const botGeo = createTextGeometry3D(font, cfg.bottomText.trim(), {
-      fontSizeMm: Math.min(outerW * 0.34, 6.8),
-      heightMm: 1.45,
-      x: 0,
-      y: -bodyLen * 0.24,
-      zBase: frontTopZ - 0.55,
-      maxWidthMm: cfg.style === 'jerusalem' ? outerW * 0.50 : outerW * 0.80,
-      bevelMm: 0,
-    });
-    if (botGeo) {
-      accentGeos.push(normalizeGeometry(botGeo));
-      botGeo.dispose();
-    }
-  }
-
-  const parts: MeshPart3D[] = [
-    { name: 'Mezuzah_Body', geometry: mergedBody, colorHex: cfg.baseColor },
-  ];
-
-  if (accentGeos.length > 0) {
-    const mergedAccent = mergeGeometries(accentGeos, false);
-    for (const g of accentGeos) g.dispose();
-    if (mergedAccent) {
-      parts.push({ name: 'Mezuzah_Accent', geometry: mergedAccent, colorHex: cfg.accentColor });
-    }
-  }
-
-  return parts;
+    const accent = reliefs.length ? keep(M.union(reliefs)) : null;
+    const parts = [solidPart('Mezuzah_Body', accent ? keep(body.subtract(accent)) : body, cfg.baseColor)];
+    if (accent) parts.push(solidPart('Mezuzah_Accent', accent, cfg.accentColor));
+    return parts;
+  });
 }

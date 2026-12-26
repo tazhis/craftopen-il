@@ -11,6 +11,7 @@ interface Viewport3DProps {
   emptyLabel?: string;
   compact?: boolean;
   autoRefit?: boolean;
+  fitKey?: string;
 }
 
 type CameraAngle = 'iso' | 'front' | 'top';
@@ -92,6 +93,7 @@ export function Viewport3D({
   emptyLabel = 'בונה מודל תלת-ממד...',
   compact = false,
   autoRefit = false,
+  fitKey,
 }: Viewport3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [wireframe, setWireframe] = useState(false);
@@ -107,6 +109,8 @@ export function Viewport3D({
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const hasCenteredOnceRef = useRef(false);
+  const lastSizeRef = useRef(new THREE.Vector3());
+  const angleRef = useRef<CameraAngle>('iso');
 
   const moveCameraTo = (angle: CameraAngle) => {
     const cam = cameraRef.current;
@@ -119,16 +123,26 @@ export function Viewport3D({
 
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z, 25);
-    const dist = maxDim * (compact ? 2.25 : 1.92);
-
-    if (angle === 'front') {
-      cam.position.set(center.x, center.y + dist * 0.16, center.z + dist * 1.38);
-    } else if (angle === 'top') {
-      cam.position.set(center.x, center.y + dist * 1.48, center.z + 0.01);
-    } else {
-      cam.position.set(center.x + dist * 0.36, center.y + dist * 0.56, center.z + dist * 1.22);
+    angleRef.current = angle;
+    lastSizeRef.current.copy(size);
+    const flat = size.y < Math.min(size.x, size.z) * 0.38;
+    const direction = (angle === 'front' ? new THREE.Vector3(0, 0.07, 1)
+      : angle === 'top' ? new THREE.Vector3(0, 1, 0.001)
+      : flat ? new THREE.Vector3(0.12, 1, 0.44) : new THREE.Vector3(0.5, 0.62, 1)).normalize();
+    const right = new THREE.Vector3().crossVectors(cam.up, direction).normalize();
+    const up = new THREE.Vector3().crossVectors(direction, right);
+    const tangent = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    let dist = 20;
+    // Fit every projected corner, including the near side of tall models on narrow screens.
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
+      const point = new THREE.Vector3(x, y, z).multiply(size).multiplyScalar(0.5);
+      const span = Math.max(Math.abs(point.dot(up)), Math.abs(point.dot(right)) / cam.aspect);
+      dist = Math.max(dist, point.dot(direction) + span * (compact ? 1.28 : 1.23) / tangent);
     }
+    ctrl.maxDistance = Math.max(760, dist * 3);
+    cam.far = Math.max(2500, ctrl.maxDistance * 2);
+    cam.updateProjectionMatrix();
+    cam.position.copy(center).addScaledVector(direction, dist);
     ctrl.target.copy(center);
     ctrl.update();
   };
@@ -165,7 +179,7 @@ export function Viewport3D({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     el.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
@@ -241,11 +255,18 @@ export function Viewport3D({
     scene.add(modelGroup);
     modelGroupRef.current = modelGroup;
 
+    hasCenteredOnceRef.current = false;
     let rafId = 0;
+    let dirty = true;
+    const invalidate = () => { dirty = true; };
+    controls.addEventListener('change', invalidate);
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       controls.update();
-      renderer.render(scene, camera);
+      if (dirty) {
+        renderer.render(scene, camera);
+        dirty = false;
+      }
     };
     animate();
 
@@ -255,12 +276,15 @@ export function Viewport3D({
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (hasCenteredOnceRef.current) moveCameraTo(angleRef.current);
+      invalidate();
     });
     ro.observe(el);
 
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      controls.removeEventListener('change', invalidate);
       controls.dispose();
       modelGroup.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
@@ -272,6 +296,7 @@ export function Viewport3D({
       sideMat.dispose();
       topMat.dispose();
       peiTexture.dispose();
+      key.shadow.dispose();
       renderer.dispose();
       rendererRef.current = null;
       if (renderer.domElement.parentNode === el) {
@@ -284,7 +309,7 @@ export function Viewport3D({
     if (controlsRef.current) {
       controlsRef.current.autoRotate = autoRotate;
     }
-  }, [autoRotate]);
+  }, [autoRotate, bedSizeMm]);
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -304,14 +329,21 @@ export function Viewport3D({
       key.intensity = 1.55;
       back.intensity = 0.0;
     }
-  }, [backlightMode, nightStudio]);
+    controlsRef.current?.dispatchEvent({ type: 'change' });
+  }, [backlightMode, nightStudio, bedSizeMm]);
+
+  useEffect(() => {
+    angleRef.current = 'iso';
+    hasCenteredOnceRef.current = false;
+  }, [fitKey]);
 
   useEffect(() => {
     const grp = modelGroupRef.current;
     if (!grp) return;
 
     while (grp.children.length > 0) {
-      const child = grp.children.pop()!;
+      const child = grp.children[0];
+      grp.remove(child);
       if (child instanceof THREE.Mesh) {
         if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
         else child.material.dispose();
@@ -347,11 +379,19 @@ export function Viewport3D({
       grp.add(mesh);
     }
 
-    if (parts.length > 0 && (autoRefit || !hasCenteredOnceRef.current)) {
+    // Center the displayed plate without changing the exported part coordinates.
+    grp.position.set(0, 0, 0);
+    const box = new THREE.Box3().setFromObject(grp);
+    const center = box.getCenter(new THREE.Vector3());
+    grp.position.set(-center.x, 0, -center.z);
+    const size = box.getSize(new THREE.Vector3());
+    const changed = size.distanceTo(lastSizeRef.current) > lastSizeRef.current.length() * 0.18;
+    if (parts.length > 0 && (autoRefit || !hasCenteredOnceRef.current || changed)) {
       hasCenteredOnceRef.current = true;
-      moveCameraTo('iso');
+      moveCameraTo(angleRef.current);
     }
-  }, [parts, wireframe, backlightMode, autoRefit]);
+    controlsRef.current?.dispatchEvent({ type: 'change' });
+  }, [parts, wireframe, backlightMode, autoRefit, bedSizeMm, fitKey]);
 
   if (webglError) {
     return (
@@ -364,7 +404,7 @@ export function Viewport3D({
   return (
     <div
       className={`relative h-full w-full ${
-        compact ? 'min-h-[340px]' : 'min-h-[460px]'
+        compact ? 'min-h-[340px]' : 'min-h-[310px]'
       } overflow-hidden rounded-xl border border-slate-200 bg-[#ECEAE4]`}
     >
       <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
@@ -378,7 +418,7 @@ export function Viewport3D({
       )}
 
       {/* Top-left camera presets & tools */}
-      <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1">
+      <div className="absolute left-2.5 right-2.5 top-2.5 flex flex-wrap items-center justify-end gap-1">
         <button
           type="button"
           onClick={() => moveCameraTo('iso')}
@@ -466,7 +506,8 @@ export function Viewport3D({
       )}
 
       <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-lg bg-white/85 px-2.5 py-1 text-[10px] font-medium text-slate-700 backdrop-blur-xs shadow-xs">
-        גרירה לסיבוב · גלגלת לזום · קליק ימני להזזה
+        <span className="hidden sm:inline">גרירה לסיבוב · גלגלת לזום · קליק ימני להזזה</span>
+        <span className="sm:hidden">גרירה לסיבוב · שתי אצבעות להגדלה והזזה</span>
       </div>
     </div>
   );

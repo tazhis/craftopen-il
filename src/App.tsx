@@ -92,6 +92,7 @@ export function App() {
         return <CatalogPage key="all" navigate={navigate} initialCategory="הכל" />;
       case '/tools/3d':
         return <CatalogPage key="3d" navigate={navigate} initialCategory="הדפסת תלת-ממד" />;
+      case '/3d-keycha':
       case '/3d-keychain':
         return <Keychain3DStudio onBack={() => navigate('/tools/3d')} />;
       case '/3d-mezuzah':

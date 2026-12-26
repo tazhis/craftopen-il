@@ -65,6 +65,11 @@ export function LicensePage() {
         </div>
       </div>
 
+      <p className="mt-5 text-sm text-slate-600">
+        חיבור הגופים ויצירת הפתחים במודלים להדפסה נעשים בדפדפן בעזרת{' '}
+        <a className="font-semibold text-teal-800 underline" href="./manifold-LICENSE.txt">Manifold 3D (Apache 2.0)</a>.
+      </p>
+
       {/* Contributor Architecture */}
       <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-900 p-6 text-slate-100">
         <h2 className="flex items-center gap-2 text-lg font-bold text-white">

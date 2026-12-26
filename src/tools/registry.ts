@@ -101,7 +101,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'שלט דלת, שלט שולחני ואותיות עומדות',
     shortTitle: 'שלטי 3D ואותיות',
     description:
-      'שלט כניסה לבית עם מסגרת וסמל, שלט מנהלים זוויתי לשולחן, או אותיות עבריות עבות עומדות על מעמד ב-2 צבעי פילמנט.',
+      'שלט כניסה בארבע צורות כולל אליפסה, שלט שולחני זוויתי או אותיות עומדות על בסיס עם הקדשה.',
     category: 'הדפסת תלת-ממד',
     icon: 'nameplate3d',
     formats: ['3MF צבעוני', 'Binary STL'],
@@ -149,7 +149,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'בית מזוזה תלת-ממד לפי גודל קלף',
     shortTitle: 'בית מזוזה 3D',
     description:
-      'חלל פנימי מדויק לקלפי 10/12/15/20 ס״מ, 4 סגנונות כולל שער ירושלים וגלי מפוסל, לשוניות הברגה ואות ש׳ בולטת ללא תמיכות.',
+      'מידות לקלפי 10/12/15/20 ס״מ, ארבעה סגנונות, לשוניות הברגה, אות ש׳ ופסי עיטור צמודים לקימור.',
     category: 'הדפסת תלת-ממד',
     icon: 'mezuzah3d',
     formats: ['3MF צבעוני', 'Binary STL'],
@@ -173,7 +173,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'קופת צדקה, כוס עטים ועציץ 3D',
     shortTitle: 'כלי שולחן 3D',
     description:
-      '5 פרופילים כולל ספירלה מעוצבת (Twist), מכסה צדקה עם חריץ מטבעות ועיטור כוכב, כוס עטים או עציץ סוקולנט והקדשה עברית צמודה.',
+      'שבעה פרופילים כולל פסים אנכיים וספירלה. קופה עם מכסה וחריץ מטבעות, כוס עטים או עציץ מתרחב עם חור ניקוז.',
     category: 'הדפסת תלת-ממד',
     icon: 'vessel3d',
     formats: ['3MF צבעוני', 'Binary STL'],
@@ -182,13 +182,13 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
   {
     id: 'box',
     route: '/box',
-    title: 'מחולל קופסאות אצבעות עם קיזוז קרף',
-    shortTitle: 'קופסאות לייזר',
+    title: 'קופסאות ללייזר ולהדפסה בתלת־ממד',
+    shortTitle: 'קופסאות ללייזר ולהדפסה',
     description:
-      'קופסה סגורה, פתוחה, מכסה נשלף ואורגנייזר עם חוצצים. קיזוז קרן לייזר מדויק (Kerf), סידור אוטומטי על לוח והקדשה בעברית.',
+      'קופסה סגורה, פתוחה, מכסה נשלף או ארגונית עם מחיצות. תצוגה מורכבת, חיבורי אצבעות עם קיזוז קרף ללייזר ומודל להדפסה.',
     category: 'חיתוך לייזר',
     icon: 'box',
-    formats: ['SVG Cut', 'DXF'],
+    formats: ['SVG Cut', 'DXF', 'STL'],
   },
   {
     id: 'batch',
@@ -196,10 +196,10 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'ייצור תגים ומחזיקי מפתחות בכמויות',
     shortTitle: 'תגים מרשימה',
     description:
-      'פריסת Nesting אוטומטית עם שמירת פרופורציות, בועת שם צמודה, עיטורים, תצוגת עץ/אקריליק/עור והסרת מספור אוטומטית.',
+      'הופכים רשימת שמות לתגים עם כיתוב ממורכז ועיטורים. פריסה אוטומטית ללייזר או להדפסה בתלת־ממד.',
     category: 'חיתוך לייזר',
     icon: 'tags',
-    formats: ['SVG Cut/Engrave', 'DXF'],
+    formats: ['SVG Cut/Engrave', 'DXF', 'STL'],
   },
   {
     id: 'stencil',
@@ -260,3 +260,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
 
 export const TOOL_COUNT = TOOL_REGISTRY.length;
 export const TOOL_3D_COUNT = TOOL_REGISTRY.filter((t) => t.category === 'הדפסת תלת-ממד').length;
+export function supportsPrinting(tool: ToolRegistryEntry) {
+  return tool.formats.some(format => format.includes('STL'));
+}
+export const PRINTABLE_COUNT = TOOL_REGISTRY.filter(supportsPrinting).length;

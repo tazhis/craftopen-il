@@ -1,11 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Search, ArrowLeft } from 'lucide-react';
-import { TOOL_CATEGORIES, TOOL_REGISTRY, TOOL_COUNT, type ToolCategory } from '../tools/registry';
+import { TOOL_CATEGORIES, TOOL_REGISTRY, TOOL_COUNT, supportsPrinting, type ToolCategory, type ToolRegistryEntry } from '../tools/registry';
 import { ToolCardArt } from '../components/ToolCardArt';
 
 interface CatalogPageProps {
   navigate: (route: string) => void;
   initialCategory?: 'הכל' | ToolCategory;
+}
+
+function matchesCategory(tool: ToolRegistryEntry, category: 'הכל' | ToolCategory) {
+  return category === 'הכל' || tool.category === category ||
+    (category === 'הדפסת תלת-ממד' && supportsPrinting(tool));
 }
 
 export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPageProps) {
@@ -15,7 +20,7 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return TOOL_REGISTRY.filter((t) => {
-      if (category !== 'הכל' && t.category !== category) return false;
+      if (!matchesCategory(t, category)) return false;
       if (!q) return true;
       return (
         t.title.toLowerCase().includes(q) ||
@@ -31,7 +36,7 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-semibold text-emerald-800">
-            {TOOL_COUNT} מתוך {TOOL_COUNT} כלים חינמיים ופתוחים ללא הרשמה
+            {filtered.length} מתוך {TOOL_COUNT} כלים חינמיים ופתוחים ללא הרשמה
           </span>
           <h1 className="mt-2 font-serif-he text-3xl font-bold text-slate-900 sm:text-4xl">
             קטלוג הכלים של CraftOpen
@@ -56,7 +61,7 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
       {/* Category Pills */}
       <div className="mb-6 flex flex-wrap gap-2">
         {TOOL_CATEGORIES.map((cat) => {
-          const count = cat === 'הכל' ? TOOL_COUNT : TOOL_REGISTRY.filter((t) => t.category === cat).length;
+          const count = TOOL_REGISTRY.filter(t => matchesCategory(t, cat)).length;
           const active = category === cat;
           return (
             <button

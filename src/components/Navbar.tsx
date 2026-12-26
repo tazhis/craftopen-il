@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X, Sparkles, ShieldCheck } from 'lucide-react';
-import { TOOL_COUNT, TOOL_3D_COUNT } from '../tools/registry';
+import { TOOL_COUNT, PRINTABLE_COUNT } from '../tools/registry';
 
 interface NavbarProps {
   currentRoute: string;
@@ -10,7 +10,7 @@ interface NavbarProps {
 const NAV_ITEMS = [
   { route: '/', label: 'דף הבית' },
   { route: '/siddur', label: 'סידורים' },
-  { route: '/tools/3d', label: `תלת-ממד (${TOOL_3D_COUNT})` },
+  { route: '/tools/3d', label: `תלת-ממד (${PRINTABLE_COUNT})` },
   { route: '/tools', label: `כל הכלים (${TOOL_COUNT})` },
   { route: '/license', label: 'קוד פתוח' },
 ];

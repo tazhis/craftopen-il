@@ -2,6 +2,7 @@ import { DxfWriter } from './dxfExport';
 import { loadFont, textToSvgPath } from './fontEngine';
 
 export type KeychainShape =
+  | 'cloud'
   | 'pill'
   | 'rounded-rect'
   | 'hamsa'
@@ -36,6 +37,7 @@ export const KEYCHAIN_SHAPES: KeychainShapeSpec[] = [
   { id: 'pill', label: 'כמוסה', defaultWidthMm: 64, defaultHeightMm: 22, isHorizontal: true },
   { id: 'rounded-rect', label: 'מלבן מעוגל', defaultWidthMm: 62, defaultHeightMm: 24, isHorizontal: true },
   { id: 'name-bubble', label: 'בועת שם', defaultWidthMm: 62, defaultHeightMm: 24, isHorizontal: true },
+  { id: 'cloud', label: 'ענן', defaultWidthMm: 64, defaultHeightMm: 36, isHorizontal: true },
   { id: 'hamsa', label: 'חמסה', defaultWidthMm: 42, defaultHeightMm: 54, aspectRatio: 42 / 54, isHorizontal: false },
   { id: 'star-of-david', label: 'מגן דוד', defaultWidthMm: 46, defaultHeightMm: 46, aspectRatio: 1, isHorizontal: false },
   { id: 'heart', label: 'לב', defaultWidthMm: 44, defaultHeightMm: 40, aspectRatio: 44 / 40, isHorizontal: false },
@@ -170,7 +172,15 @@ export interface BatchConfig {
   previewMaterial?: PreviewMaterialId;
 }
 
+export interface BatchTag {
+  outline: string;
+  hole?: { cx: number; cy: number; r: number };
+  fills: string[];
+  strokes: string[];
+}
+
 export interface BatchResult {
+  tags: BatchTag[];
   count: number;
   sheetsNeeded: number;
   utilizationPct: number;
@@ -229,32 +239,36 @@ function buildTagOutlineRaw(
 ): string {
   const cx = x + w / 2;
   const cy = y + h / 2;
+  const pt = (u: number, v: number) => `${n(x + u * w)} ${n(y + v * h)}`;
   switch (shape) {
     case 'pill': {
       const r = Math.min(w, h) / 2;
-      return `M ${n(x + r)} ${n(y)} L ${n(x + w - r)} ${n(y)} A ${n(r)} ${n(r)} 0 0 1 ${n(x + w - r)} ${n(y + h)} L ${n(x + r)} ${n(y + h)} A ${n(r)} ${n(r)} 0 0 1 ${n(x + r)} ${n(y)} Z`;
+      return `M ${n(x + r)} ${n(y)} L ${n(x + w - r)} ${n(y)} A ${n(r)} ${n(h/2)} 0 0 1 ${n(x + w - r)} ${n(y + h)} L ${n(x + r)} ${n(y + h)} A ${n(r)} ${n(h/2)} 0 0 1 ${n(x + r)} ${n(y)} Z`;
     }
     case 'rounded-rect': {
       const r = Math.min(w, h) * 0.22;
       return `M ${n(x + r)} ${n(y)} L ${n(x + w - r)} ${n(y)} Q ${n(x + w)} ${n(y)} ${n(x + w)} ${n(y + r)} L ${n(x + w)} ${n(y + h - r)} Q ${n(x + w)} ${n(y + h)} ${n(x + w - r)} ${n(y + h)} L ${n(x + r)} ${n(y + h)} Q ${n(x)} ${n(y + h)} ${n(x)} ${n(y + h - r)} L ${n(x)} ${n(y + r)} Q ${n(x)} ${n(y)} ${n(x + r)} ${n(y)} Z`;
     }
     case 'name-bubble': {
-      // Sleek organic rounded pill contour with integrated right hanging ear
-      const bodyR = h * 0.44;
-      const bodyRight = x + w - h * 0.30;
-      const earCy = y + h / 2;
-      const earR = h * 0.28;
-      const bodyLeft = x + h * 0.04;
+      const r = Math.min(h * 0.28, w * 0.18);
+      const left = Math.min(h / 2, w * 0.35);
+      const right = x + w - r;
       return [
-        `M ${n(bodyLeft + bodyR)} ${n(y + h * 0.06)}`,
-        `L ${n(bodyRight - bodyR * 0.8)} ${n(y + h * 0.06)}`,
-        `Q ${n(bodyRight)} ${n(y + h * 0.06)} ${n(bodyRight)} ${n(earCy - earR * 0.85)}`,
-        `A ${n(earR)} ${n(earR)} 0 0 1 ${n(bodyRight)} ${n(earCy + earR * 0.85)}`,
-        `Q ${n(bodyRight)} ${n(y + h * 0.94)} ${n(bodyRight - bodyR * 0.8)} ${n(y + h * 0.94)}`,
-        `L ${n(bodyLeft + bodyR)} ${n(y + h * 0.94)}`,
-        `A ${n(bodyR)} ${n(bodyR)} 0 0 1 ${n(bodyLeft + bodyR)} ${n(y + h * 0.06)} Z`,
+        `M ${n(x + left)} ${n(y)} L ${n(right - left * 0.8)} ${n(y)}`,
+        `Q ${n(right)} ${n(y)} ${n(right)} ${n(cy - r)}`,
+        `A ${n(r)} ${n(r)} 0 0 1 ${n(right)} ${n(cy + r)}`,
+        `Q ${n(right)} ${n(y + h)} ${n(right - left * 0.8)} ${n(y + h)}`,
+        `L ${n(x + left)} ${n(y + h)} A ${n(left)} ${n(h / 2)} 0 0 1 ${n(x + left)} ${n(y)} Z`,
       ].join(' ');
     }
+    case 'cloud':
+      return [
+        `M ${pt(0.18, 1)} C ${pt(-0.06, 1)} ${pt(-0.06, 0.38)} ${pt(0.16, 0.37)}`,
+        `C ${pt(0.18, 0.18)} ${pt(0.27, 0.1)} ${pt(0.36, 0.17)}`,
+        `C ${pt(0.46, -0.12)} ${pt(0.68, -0.02)} ${pt(0.7, 0.25)}`,
+        `C ${pt(0.81, 0.16)} ${pt(0.9, 0.31)} ${pt(0.89, 0.43)}`,
+        `C ${pt(1.06, 0.5)} ${pt(1.03, 1)} ${pt(0.84, 1)} Z`,
+      ].join(' ');
     case 'star-of-david': {
       const r = Math.min(w, h) * 0.49;
       const pts: string[] = [];
@@ -265,31 +279,19 @@ function buildTagOutlineRaw(
       }
       return `${pts.join(' ')} Z`;
     }
-    case 'hamsa': {
-      // Symmetrical 5-finger Hamsa drawn inside aspect-locked box
-      const rx = w * 0.48;
-      const ry = h * 0.49;
+    case 'hamsa':
+      // Three rounded fingers, symmetric thumbs and a wide, continuous palm.
       return [
-        `M ${n(cx)} ${n(cy + ry)}`,
-        `C ${n(cx + rx * 0.44)} ${n(cy + ry)}, ${n(cx + rx * 0.68)} ${n(cy + ry * 0.72)}, ${n(cx + rx * 0.68)} ${n(cy + ry * 0.34)}`,
-        `C ${n(cx + rx * 0.98)} ${n(cy + ry * 0.22)}, ${n(cx + rx * 1.04)} ${n(cy - ry * 0.08)}, ${n(cx + rx * 0.90)} ${n(cy - ry * 0.16)}`,
-        `C ${n(cx + rx * 0.78)} ${n(cy - ry * 0.22)}, ${n(cx + rx * 0.68)} ${n(cy - ry * 0.06)}, ${n(cx + rx * 0.60)} ${n(cy + ry * 0.02)}`,
-        `L ${n(cx + rx * 0.58)} ${n(cy - ry * 0.52)}`,
-        `C ${n(cx + rx * 0.58)} ${n(cy - ry * 0.74)}, ${n(cx + rx * 0.34)} ${n(cy - ry * 0.74)}, ${n(cx + rx * 0.34)} ${n(cy - ry * 0.52)}`,
-        `L ${n(cx + rx * 0.34)} ${n(cy - ry * 0.30)}`,
-        `L ${n(cx + rx * 0.22)} ${n(cy - ry * 0.30)}`,
-        `L ${n(cx + rx * 0.20)} ${n(cy - ry * 0.80)}`,
-        `C ${n(cx + rx * 0.20)} ${n(cy - ry * 1.04)}, ${n(cx - rx * 0.20)} ${n(cy - ry * 1.04)}, ${n(cx - rx * 0.20)} ${n(cy - ry * 0.80)}`,
-        `L ${n(cx - rx * 0.22)} ${n(cy - ry * 0.30)}`,
-        `L ${n(cx - rx * 0.34)} ${n(cy - ry * 0.30)}`,
-        `L ${n(cx - rx * 0.34)} ${n(cy - ry * 0.52)}`,
-        `C ${n(cx - rx * 0.34)} ${n(cy - ry * 0.74)}, ${n(cx - rx * 0.58)} ${n(cy - ry * 0.74)}, ${n(cx - rx * 0.58)} ${n(cy - ry * 0.52)}`,
-        `L ${n(cx - rx * 0.60)} ${n(cy + ry * 0.02)}`,
-        `C ${n(cx - rx * 0.68)} ${n(cy - ry * 0.06)}, ${n(cx - rx * 0.78)} ${n(cy - ry * 0.22)}, ${n(cx - rx * 0.90)} ${n(cy - ry * 0.16)}`,
-        `C ${n(cx - rx * 1.04)} ${n(cy - ry * 0.08)}, ${n(cx - rx * 0.98)} ${n(cy + ry * 0.22)}, ${n(cx - rx * 0.68)} ${n(cy + ry * 0.34)}`,
-        `C ${n(cx - rx * 0.68)} ${n(cy + ry * 0.72)}, ${n(cx - rx * 0.44)} ${n(cy + ry)}, ${n(cx)} ${n(cy + ry)} Z`,
+        `M ${pt(0.5, 1)} C ${pt(0.29, 1)} ${pt(0.21, 0.91)} ${pt(0.15, 0.75)}`,
+        `L ${pt(0.015, 0.5)} C ${pt(-0.05, 0.37)} ${pt(0.09, 0.31)} ${pt(0.17, 0.44)}`,
+        `L ${pt(0.17, 0.19)} C ${pt(0.17, 0.08)} ${pt(0.35, 0.08)} ${pt(0.35, 0.19)}`,
+        `L ${pt(0.35, 0.31)} Q ${pt(0.375, 0.36)} ${pt(0.4, 0.31)} L ${pt(0.4, 0.085)}`,
+        `C ${pt(0.4, -0.028)} ${pt(0.6, -0.028)} ${pt(0.6, 0.085)}`,
+        `L ${pt(0.6, 0.31)} Q ${pt(0.625, 0.36)} ${pt(0.65, 0.31)} L ${pt(0.65, 0.19)}`,
+        `C ${pt(0.65, 0.08)} ${pt(0.83, 0.08)} ${pt(0.83, 0.19)} L ${pt(0.83, 0.44)}`,
+        `C ${pt(0.91, 0.31)} ${pt(1.05, 0.37)} ${pt(0.985, 0.5)} L ${pt(0.85, 0.75)}`,
+        `C ${pt(0.79, 0.91)} ${pt(0.71, 1)} ${pt(0.5, 1)} Z`,
       ].join(' ');
-    }
     case 'heart': {
       return [
         `M ${n(cx)} ${n(y + h * 0.95)}`,
@@ -329,13 +331,13 @@ function buildInnerBorderPath(shape: KeychainShape, x: number, y: number, w: num
   const f = fitAspectBox(shape, x, y, w, h);
   const cx = f.bx + f.bw / 2;
   const cy = f.by + f.bh / 2;
-  if (shape === 'pill' || shape === 'rounded-rect' || shape === 'name-bubble') {
+  if (shape === 'pill' || shape === 'rounded-rect' || shape === 'name-bubble' || shape === 'cloud') {
     const pad = 1.9;
     return buildTagOutlineRaw(
-      shape === 'name-bubble' ? 'pill' : shape,
+      shape,
       f.bx + pad,
       f.by + pad,
-      Math.max(8, f.bw - (shape === 'name-bubble' ? h * 0.34 : pad * 2)),
+      Math.max(8, f.bw - pad * 2),
       Math.max(6, f.bh - pad * 2)
     );
   }
@@ -451,6 +453,7 @@ export async function generateBatchKeychains(config: BatchConfig): Promise<Batch
   const matId: PreviewMaterialId = config.previewMaterial ?? 'birch';
   const mat = PREVIEW_MATERIALS.find((m) => m.id === matId) ?? PREVIEW_MATERIALS[0];
 
+  const tags: BatchTag[] = [];
   const cutPaths: string[] = [];
   const innerBorders: string[] = [];
   const holes: Array<{ cx: number; cy: number; r: number }> = [];
@@ -466,9 +469,11 @@ export async function generateBatchKeychains(config: BatchConfig): Promise<Batch
       y: 0,
       align: 'center',
     });
-    const extraMotif = motif !== 'none' ? 8 : 0;
-    const earSpace = holeR > 0 ? holeR * 2 + 10 : 8;
-    return Math.max(38, Math.min(bedW - gap * 2, m.widthMm + earSpace + extraMotif + 12));
+    const subtitleWidth = config.subtitle?.trim() ? textToSvgPath(font, config.subtitle.trim(), {
+      fontSizeMm: config.fontSizeMm * 0.44, x: 0, y: 0,
+    }).widthMm : 0;
+    const margin = Math.max(10, baseTh * 0.35, holeR * 2 + 4, motif === 'none' ? 0 : 12);
+    return Math.max(38, Math.min(bedW - gap * 2, Math.max(m.widthMm, subtitleWidth) + margin * 2 + 3));
   });
 
   // Simple row-packing nesting (handles variable widths for `name-bubble` too!)
@@ -486,89 +491,78 @@ export async function generateBatchKeychains(config: BatchConfig): Promise<Batch
     }
 
     const f = fitAspectBox(config.shape, curX, curY, cellW, cellH);
-    cutPaths.push(buildTagOutlineRaw(config.shape, f.bx, f.by, f.bw, f.bh));
+    const outline = buildTagOutlineRaw(config.shape, f.bx, f.by, f.bw, f.bh);
+    const tag: BatchTag = { outline, fills: [], strokes: [] };
+    tags.push(tag);
+    cutPaths.push(outline);
     if (showBorder) {
-      innerBorders.push(buildInnerBorderPath(config.shape, curX, curY, cellW, cellH));
+      const border = buildInnerBorderPath(config.shape, curX, curY, cellW, cellH);
+      innerBorders.push(border);
+      tag.strokes.push(border);
     }
 
-    const isHorizontal = spec.isHorizontal;
-    const hx =
-      config.shape === 'name-bubble'
-        ? f.bx + f.bw - Math.max(4.4, holeR + 2.4)
-        : isHorizontal
-        ? f.bx + f.bw - Math.max(4.8, holeR + 2.8)
-        : f.bx + f.bw / 2;
-    const hy = isHorizontal
-      ? f.by + f.bh / 2
-      : config.shape === 'hamsa'
-      ? f.by + f.bh * 0.12
-      : config.shape === 'star-of-david'
-      ? f.by + f.bh * 0.15
-      : config.shape === 'pomegranate'
-      ? f.by + f.bh * 0.19
-      : f.by + Math.max(5.0, holeR + 2.8);
-    if (holeR > 0.4) holes.push({ cx: hx, cy: hy, r: holeR });
+    const { bx, by, bw, bh } = f;
+    const cx = bx + bw / 2;
+    const horizontal = spec.isHorizontal;
+    const cloud = config.shape === 'cloud';
+    const hamsa = config.shape === 'hamsa';
+    const heart = config.shape === 'heart';
+    const star = config.shape === 'star-of-david';
+    const pomegranate = config.shape === 'pomegranate';
+    const bubble = config.shape === 'name-bubble';
+    const radius = Math.max(0, Math.min(holeR, hamsa ? bw * 0.1 - 1.1 : star ? bh * 0.085 - 1 : Math.min(bw, bh) * 0.15));
+    const edgeGap = Math.max(radius + 3, bubble ? Math.min(bh * 0.28, bw * 0.18) : cloud ? bw * 0.11 : 5.2);
+    const axisY = by + bh * (cloud ? 0.66 : 0.5);
+    if (radius > 0.4) {
+      tag.hole = {
+        cx: horizontal ? bx + bw - edgeGap : cx,
+        cy: horizontal ? axisY : by + (hamsa ? bh * 0.105 : star ? bh * 0.18 :
+          heart ? bh * 0.383 : pomegranate ? bh * 0.31 : Math.max(5, radius + 3)),
+        r: radius,
+      };
+      holes.push(tag.hole);
+    }
 
-    const motifSpace = motif !== 'none' && isHorizontal ? 7.5 : 0;
-    const rightReserve = holeR > 0 ? holeR * 2 + (config.shape === 'name-bubble' ? 8 : 6.5) : 4;
-    const textCx = isHorizontal
-      ? f.bx + (f.bw - rightReserve + motifSpace * 0.4) / 2
-      : f.bx + f.bw / 2;
-    const textCy = isHorizontal
-      ? config.subtitle?.trim()
-        ? f.by + f.bh * 0.42
-        : f.by + f.bh / 2
-      : config.shape === 'hamsa'
-      ? f.by + f.bh * 0.65
-      : config.shape === 'pomegranate'
-      ? f.by + f.bh * 0.60
-      : config.shape === 'heart'
-      ? f.by + f.bh * 0.50
-      : f.by + f.bh * 0.54;
-    const maxTextW = isHorizontal
-      ? Math.max(12, f.bw - rightReserve - motifSpace - 8)
-      : f.bw * (config.shape === 'hamsa' ? 0.50 : config.shape === 'star-of-david' ? 0.48 : 0.66);
-
-    const tp = textToSvgPath(font, name, {
-      fontSizeMm: isHorizontal ? config.fontSizeMm : Math.min(config.fontSizeMm, f.bw * 0.21),
-      x: textCx,
-      y: textCy,
-      align: 'center',
-      verticalAlign: 'middle',
-      maxWidthMm: maxTextW,
-    });
-    if (tp.d) engraveFillPaths.push(tp.d);
-
-    if (config.subtitle?.trim()) {
-      const sp = textToSvgPath(font, config.subtitle.trim(), {
-        fontSizeMm: Math.max(2.5, (isHorizontal ? config.fontSizeMm : f.bw * 0.16) * 0.44),
-        x: textCx,
-        y: isHorizontal
-          ? f.by + f.bh * 0.72
-          : config.shape === 'hamsa'
-          ? f.by + f.bh * 0.80
-          : f.by + f.bh * 0.74,
-        align: 'center',
-        verticalAlign: 'middle',
-        maxWidthMm: Math.max(10, maxTextW * 0.92),
+    const motifSize = horizontal ? Math.min(7.2, bh * 0.32, bw * 0.13) : Math.min(6.4, bw * 0.14);
+    const motifX = bx + Math.max(motifSize / 2 + 3.2, cloud ? bw * 0.135 : 6.8);
+    // Reserve the larger of the two side margins on BOTH sides. Center the
+    // visible ink, including fonts with asymmetric Hebrew side bearings.
+    const padding = Math.max(3.5, tag.hole ? edgeGap + radius + 1 : 0,
+      motif === 'none' ? 0 : motifX - bx + motifSize / 2 + 1);
+    const maxW = horizontal ? Math.max(3, bw - padding * 2)
+      : bw * (hamsa ? 0.42 : star ? 0.38 : heart ? 0.49 : pomegranate ? 0.45 : 0.7);
+    const subtitle = config.subtitle?.trim();
+    const textY = horizontal ? axisY - (subtitle ? bh * (cloud ? 0.06 : 0.09) : 0)
+      : by + bh * (hamsa ? (subtitle ? 0.64 : 0.68) : star ? 0.525 : heart ? 0.607 : pomegranate ? 0.61 : 0.54);
+    const addLine = (text: string, size: number, y: number, width: number, height: number) => {
+      const opts = { x: 0, y: 0, fontSizeMm: size, maxWidthMm: width };
+      const run = textToSvgPath(font, text, opts);
+      const scale = Math.min(1, height / (run.heightMm || 1), width / (run.widthMm || 1));
+      const { x1, x2, y1, y2 } = run.bbox;
+      const line = textToSvgPath(font, text, {
+        x: cx - (x1 + x2) * scale / 2, y: y - (y1 + y2) * scale / 2,
+        fontSizeMm: run.effectiveFontSizeMm * scale,
       });
-      if (sp.d) engraveFillPaths.push(sp.d);
+      if (line.d) tag.fills.push(line.d);
+    };
+    const maxH = horizontal ? bh * (cloud ? (subtitle ? 0.19 : 0.31) : (subtitle ? 0.32 : 0.55))
+      : bh * (star || heart ? 0.1 : 0.14);
+    addLine(name, config.fontSizeMm, textY, maxW, maxH);
+    if (subtitle) {
+      const subY = horizontal ? axisY + bh * (cloud ? 0.12 : 0.2)
+        : by + bh * (hamsa ? 0.778 : star ? 0.635 : heart ? 0.716 : 0.735);
+      addLine(subtitle, Math.max(2.5, config.fontSizeMm * 0.44), subY,
+        maxW * (horizontal ? 0.95 : heart ? 0.58 : 0.78), bh * (horizontal ? (cloud ? 0.1 : 0.16) : 0.066));
     }
 
     if (motif !== 'none') {
-      const mx = isHorizontal ? f.bx + (config.shape === 'name-bubble' ? 6.2 : 6.8) : f.bx + f.bw / 2;
-      const my = isHorizontal
-        ? f.by + f.bh / 2
-        : config.shape === 'hamsa'
-        ? f.by + f.bh * 0.44
-        : config.shape === 'pomegranate'
-        ? f.by + f.bh * 0.42
-        : f.by + f.bh * 0.34;
-      const mSize = isHorizontal ? Math.min(7.2, f.bh * 0.32) : Math.min(6.4, f.bw * 0.16);
-      const mp = buildMotifPath(motif, mx, my, mSize);
-      engraveFillPaths.push(...mp.fill);
+      const my = horizontal ? axisY : by + bh * (hamsa ? 0.43 : heart ? 0.505 : pomegranate ? 0.45 : star ? 0.37 : 0.33);
+      const mp = buildMotifPath(motif, horizontal ? motifX : cx, my, heart ? motifSize * 0.65 : motifSize);
+      tag.fills.push(...mp.fill);
+      tag.strokes.push(...mp.stroke);
       engraveStrokePaths.push(...mp.stroke);
     }
+    engraveFillPaths.push(...tag.fills);
 
     totalArea += f.bw * f.bh;
     curX += cellW + gap;
@@ -641,6 +635,7 @@ export async function generateBatchKeychains(config: BatchConfig): Promise<Batch
   };
 
   return {
+    tags,
     count: safeNames.length,
     sheetsNeeded,
     utilizationPct,

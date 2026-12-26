@@ -4,14 +4,14 @@ import { createTextGeometry3D } from './svgToThreeShapes';
 import {
   makeDecorativeShape2D,
   mergeNormalized,
-  offsetClosedShape,
-  makeWallFromLoops,
   type DecorativeShape2D,
 } from './geo3dHelpers';
+import type { CrossSection, Manifold, Vec2 } from 'manifold-3d';
+import { lettering, solidPart, withSolids } from './solids';
 import type { MeshPart3D } from './export3d';
 
 export type NameplateMode = 'door-plaque' | 'desk-wedge' | 'standing-script';
-export type DoorPlaqueShape = 'arch' | 'rounded-rect' | 'hexagon';
+export type DoorPlaqueShape = 'ellipse' | 'arch' | 'rounded-rect' | 'hexagon';
 export type PlaqueEmblem = 'none' | 'hamsa' | 'star-of-david' | 'heart' | 'crown';
 
 export interface Nameplate3DConfig {
@@ -33,6 +33,10 @@ function makeDoorPlaqueShape(shape: DoorPlaqueShape, w: number, h: number): THRE
   const s = new THREE.Shape();
   const hw = w / 2;
   const hh = h / 2;
+  if (shape === 'ellipse') {
+    s.absellipse(0, 0, hw, hh, 0, Math.PI * 2, false, 0);
+    return s;
+  }
   if (shape === 'rounded-rect') {
     const r = Math.min(hw, hh) * 0.22;
     s.moveTo(-hw + r, -hh);
@@ -88,79 +92,54 @@ export async function buildNameplate3DParts(cfg: Nameplate3DConfig): Promise<Mes
   const line2 = cfg.line2.trim();
 
   if (cfg.mode === 'door-plaque') {
-    const baseT = Math.max(3.4, Math.min(8, t));
-    const plaque = makeDoorPlaqueShape(cfg.plaqueShape, w, h);
-
-    if (cfg.addMountHoles) {
-      for (const side of [-1, 1]) {
-        const hole = new THREE.Path();
-        hole.absarc(side * (w / 2 - 9), 0, 2.0, 0, Math.PI * 2, true);
-        plaque.holes.push(hole);
+    return withSolids((api, keep) => {
+      const { CrossSection: C } = api;
+      const toSection = (s: THREE.Shape) => keep(C.evenOdd(s.getPoints(80).map(p => [p.x, p.y] as Vec2)));
+      const outline = toSection(makeDoorPlaqueShape(cfg.plaqueShape, w, h));
+      const baseT = Math.max(3.4, Math.min(8, t));
+      const inset = Math.min(h * 0.048, 2.4);
+      let base = outline;
+      let face = keep(outline.offset(-2 * inset - 1));
+      if (cfg.addMountHoles) {
+        const edge = cfg.plaqueShape === 'hexagon' ? Math.max(10, w * 0.08) : 9;
+        for (const side of [-1, 1]) {
+          const hole = keep(keep(C.circle(2, 48)).translate(side * (w / 2 - edge), 0));
+          base = keep(base.subtract(hole));
+          face = keep(face.subtract(keep(hole.offset(1))));
+        }
       }
-    }
-
-    const baseGeo = new THREE.ExtrudeGeometry(plaque, {
-      depth: baseT,
-      bevelEnabled: true,
-      bevelThickness: 0.5,
-      bevelSize: 0.45,
-      bevelSegments: 2,
-      curveSegments: 28,
+      const frame = keep(keep(outline.offset(-inset)).subtract(keep(outline.offset(-2 * inset))));
+      const accents: Manifold[] = [];
+      const addDetail = (section: CrossSection, y: number, height: number) => {
+        if (section.isEmpty()) return;
+        let shape = keep(section.translate(0, y));
+        // Fit even long lines inside the curved shoulders and away from the holes.
+        for (let i = 0; i < 24 && !keep(shape.subtract(face)).isEmpty(); i++) {
+          shape = keep(keep(section.scale(0.92 ** (i + 1))).translate(0, y));
+        }
+        accents.push(keep(shape.extrude(height)));
+      };
+      const emblem = cfg.emblem !== 'none';
+      if (emblem) {
+        const icon = makeDecorativeShape2D(cfg.emblem as DecorativeShape2D, Math.min(11, h * 0.12));
+        addDetail(toSection(icon), h * 0.265, 1.55);
+      }
+      const maxW = w - (cfg.addMountHoles ? 30 : 14);
+      const y1 = emblem ? (line2 ? -0.02 : -0.08) : (line2 ? 0.13 : 0);
+      const title = lettering(api, keep, font, line1, Math.min(22, h * (line2 ? 0.24 : 0.30)),
+        maxW, h * (line2 ? 0.19 : 0.28), 0.85);
+      addDetail(title, h * y1, 1.65);
+      if (line2) {
+        const subtitle = lettering(api, keep, font, line2, Math.min(14, h * 0.16), maxW * 0.92, h * 0.13);
+        addDetail(subtitle, h * (emblem ? -0.24 : -0.16), 1.45);
+      }
+      const rim = keep(keep(frame.intersect(base)).extrude(1.35));
+      const details = keep(keep(api.Manifold.union([rim, ...accents])).translate(0, 0, baseT));
+      return [
+        solidPart('Nameplate_Base', keep(base.extrude(baseT)), cfg.baseColor),
+        solidPart('Nameplate_Text', details, cfg.accentColor),
+      ];
     });
-    baseGeo.computeBoundingBox();
-    baseGeo.translate(0, 0, -baseGeo.boundingBox!.min.z);
-    const topZ = baseGeo.boundingBox!.max.z - baseGeo.boundingBox!.min.z;
-    bodyGeos.push(baseGeo);
-
-    // Raised accent decorative frame inset inside edge
-    const rawShape = makeDoorPlaqueShape(cfg.plaqueShape, w, h);
-    const frameOut = offsetClosedShape(rawShape, -2.4, 96);
-    const frameIn = offsetClosedShape(rawShape, -4.8, 96);
-    accentGeos.push(makeWallFromLoops(frameOut, frameIn, 1.5, topZ - 0.15));
-
-    // Optional emblem near top center
-    const hasEmblem = cfg.emblem !== 'none';
-    if (hasEmblem) {
-      const embR = Math.min(11, h * 0.14);
-      const embShape = makeDecorativeShape2D(cfg.emblem as DecorativeShape2D, embR);
-      const embGeo = new THREE.ExtrudeGeometry(embShape, {
-        depth: 1.7,
-        bevelEnabled: false,
-        curveSegments: 20,
-      });
-      embGeo.translate(0, h * 0.28, topZ - 0.15);
-      accentGeos.push(embGeo);
-    }
-
-    const maxW = w - (cfg.addMountHoles ? 32 : 20);
-    const y1 = hasEmblem ? (line2 ? -h * 0.02 : -h * 0.08) : line2 ? h * 0.13 : 0;
-    const y2 = hasEmblem ? -h * 0.24 : -h * 0.16;
-
-    const g1 = createTextGeometry3D(font, line1, {
-      fontSizeMm: Math.min(22, h * (line2 ? 0.24 : 0.30)),
-      heightMm: 1.8,
-      x: 0,
-      y: y1,
-      zBase: topZ - 0.15,
-      maxWidthMm: maxW,
-      letterSpacingMm: 0.85,
-      bevelMm: 0,
-    });
-    if (g1) accentGeos.push(g1);
-
-    if (line2) {
-      const g2 = createTextGeometry3D(font, line2, {
-        fontSizeMm: Math.min(14, h * 0.16),
-        heightMm: 1.6,
-        x: 0,
-        y: y2,
-        zBase: topZ - 0.15,
-        maxWidthMm: maxW * 0.92,
-        letterSpacingMm: 0.7,
-        bevelMm: 0,
-      });
-      if (g2) accentGeos.push(g2);
-    }
   } else if (cfg.mode === 'desk-wedge') {
     // Angled executive desk wedge resting flat on Z=0, front face sloping back at 64°
     const depth = Math.max(24, Math.min(48, h * 0.62));
@@ -245,71 +224,36 @@ export async function buildNameplate3DParts(cfg: Nameplate3DConfig): Promise<Mes
     }
     void slopeAngle;
   } else {
-    // Free-Standing Thick 3D Sculptural Hebrew Word fused onto a chamfered plinth base
-    const wordDepth = Math.max(10, Math.min(24, t));
-    const letterH = Math.max(24, Math.min(72, h));
-    const baseH = 6.5;
-    const baseD = wordDepth + 12;
-
-    const wordGeo = createTextGeometry3D(font, line1, {
-      fontSizeMm: letterH,
-      heightMm: wordDepth,
-      x: 0,
-      y: 0,
-      zBase: 0,
-      maxWidthMm: w - 14,
-      letterSpacingMm: 1.0,
-      bevelMm: 0,
-    });
-
-    let actualWordW = w - 16;
-    if (wordGeo) {
-      // Stand upright facing -Y: rotateX(PI/2) maps (x, y, z) -> (x, -z, y)
-      wordGeo.rotateX(Math.PI / 2);
-      wordGeo.computeBoundingBox();
-      const bb = wordGeo.boundingBox!;
-      actualWordW = bb.max.x - bb.min.x;
-      // Sink letters 1.4mm into top of plinth so every letter fuses into one solid printable unit!
-      wordGeo.translate(
-        -(bb.min.x + bb.max.x) / 2,
-        -(bb.min.y + bb.max.y) / 2,
-        baseH - 1.4 - bb.min.z
-      );
-      accentGeos.push(wordGeo);
-    }
-
-    const plinthW = Math.max(actualWordW + 22, 68);
-    const pShape = makeDoorPlaqueShape('rounded-rect', plinthW, baseD);
-    const plinthGeo = new THREE.ExtrudeGeometry(pShape, {
-      depth: baseH,
-      bevelEnabled: true,
-      bevelThickness: 0.8,
-      bevelSize: 0.8,
-      bevelSegments: 2,
-      curveSegments: 20,
-    });
-    plinthGeo.computeBoundingBox();
-    plinthGeo.translate(0, 0, -plinthGeo.boundingBox!.min.z);
-    bodyGeos.push(plinthGeo);
-
-    // Optional subtitle engraved on front edge of plinth
-    if (line2) {
-      const sub = createTextGeometry3D(font, line2, {
-        fontSizeMm: 4.4,
-        heightMm: 1.2,
-        x: 0,
-        y: 0,
-        zBase: 0,
-        maxWidthMm: plinthW - 14,
-        letterSpacingMm: 0.5,
-        bevelMm: 0,
-      });
-      if (sub) {
-        sub.rotateX(Math.PI / 2);
-        sub.translate(0, -baseD / 2 - 0.35, baseH * 0.52);
-        accentGeos.push(sub);
+    return withSolids((api, keep) => {
+      const { CrossSection: C, Manifold: M } = api;
+      const wordDepth = Math.max(10, t);
+      const baseH = 6.5;
+      const baseD = wordDepth + 12;
+      const word = lettering(api, keep, font, line1, h, w - 14, h, 1);
+      const bounds = word.bounds();
+      const plinthW = Math.max(bounds.max[0] - bounds.min[0] + 14, 68);
+      const core = keep(C.square([plinthW - 8, baseD - 8], true));
+      const plan = keep(core.offset(4, 'Round', 2, 48));
+      const base = keep(plan.extrude(baseH));
+      // The base is exactly baseH high. Seat each disconnected letter/leg on
+      // its real top surface, with just 0.18 mm of engagement for rounded feet.
+      const wordParts: Manifold[] = [];
+      for (const contour of word.decompose()) {
+        keep(contour);
+        const upright = keep(keep(contour.extrude(wordDepth)).rotate(90, 0, 0));
+        wordParts.push(keep(upright.translate(0, wordDepth / 2, baseH - contour.bounds().min[1] - 0.18)));
       }
-    }
+      if (line2) {
+        const sub = lettering(api, keep, font, line2, 4.4, plinthW - 14, baseH - 2, 0.5);
+        const label = keep(keep(sub.extrude(0.85)).rotate(90, 0, 0));
+        wordParts.push(keep(label.translate(0, -baseD / 2, baseH / 2)));
+      }
+      const letters = keep(M.union(wordParts));
+      return [
+        solidPart('Nameplate_Base', keep(base.subtract(letters)), cfg.baseColor),
+        solidPart('Nameplate_Text', letters, cfg.accentColor),
+      ];
+    });
   }
 
   const parts: MeshPart3D[] = [];

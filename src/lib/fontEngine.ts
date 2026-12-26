@@ -1,5 +1,5 @@
 import opentype from 'opentype.js';
-import { toVisualOrder, type VisualOrderOptions } from './hebrewBidi';
+import { toVisualOrder, type VisualOrderOptions } from './hebrewBidi.ts';
 
 export type FontCategory = 'קלאסי לסידורים' | 'חגיגי' | 'מודרני' | 'כתב יד' | 'גופן אישי';
 
