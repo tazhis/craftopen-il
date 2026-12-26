@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { studioIds } from './lib/collection';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -24,6 +25,8 @@ import { Dreidel3DStudio } from './tools/Dreidel3DStudio';
 import { CoasterStand3DStudio } from './tools/CoasterStand3DStudio';
 import { preloadDefaultFonts } from './lib/fontEngine';
 import { trackPageView } from './lib/analytics';
+
+const CollectionStudio = lazy(() => import('./tools/CollectionStudio'));
 
 function parseHashLocation(): { route: string; cfgParam: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
@@ -85,6 +88,13 @@ export function App() {
   };
 
   const renderPage = () => {
+    const studio = studioIds.find(kind => route === '/3d-' + kind);
+    if (studio) return (
+      <Suspense fallback={<div className="p-10 text-center" role="status">טוען את הסטודיו…</div>}>
+        <CollectionStudio key={route + (loc.cfgParam ?? '')} kind={studio}
+          shared={loc.cfgParam} onBack={() => navigate('/tools/3d')} />
+      </Suspense>
+    );
     switch (route) {
       case '/':
         return <HomePage navigate={navigate} onLaunchSiddurPreset={launchSiddurPreset} />;

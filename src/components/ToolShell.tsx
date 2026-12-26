@@ -80,12 +80,12 @@ export function ToolShell({
       {/* Main Split Workbench (RTL: sidebar appears on RIGHT, canvas on LEFT) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]">
         {/* Controls Sidebar (Right side in RTL) */}
-        <aside ref={editorRef} className="flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
+        <aside ref={editorRef} className="flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:max-h-[max(460px,calc(100dvh-180px))] lg:overflow-y-auto">
           {sidebar}
         </aside>
 
         {/* Preview Stage (Left side in RTL) */}
-        <section ref={previewRef} className={`flex min-h-[460px] min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100vh-140px)] ${hasModel ? 'order-first lg:order-none' : ''}`}>
+        <section ref={previewRef} className={`flex min-h-[460px] min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100dvh-180px)] ${hasModel ? 'order-first lg:order-none' : ''}`}>
           {/* Canvas Toolbar */}
           {(!is3D || toolbarExtras) && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">{toolbarExtras}</div>

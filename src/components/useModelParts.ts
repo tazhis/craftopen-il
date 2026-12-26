@@ -25,6 +25,7 @@ export function useModelParts<T>(input: T | null, build: (input: T) => Promise<M
   useEffect(() => () => { if (model) disposeParts(model.parts); }, [model]);
   const current = input !== null && model?.input === input;
   return {
+    builtFor: model?.input,
     parts: model?.parts ?? empty,
     ready: current && !!model?.parts.length,
     error: current ? model?.error : undefined,

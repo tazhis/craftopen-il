@@ -27,7 +27,9 @@ import {
   Type,
   Dices,
   Flower2,
+  Orbit, Cable, Clock3, Bookmark, Sprout, Hexagon,
 } from 'lucide-react';
+import { starter } from '../lib/collection';
 import { TOOL_REGISTRY, TOOL_COUNT, TOOL_3D_COUNT, type ToolRegistryEntry } from '../tools/registry';
 import { OCCASION_PRESETS, type OccasionPreset } from '../lib/siddurFrames';
 import { buildSiddurOutputs, type SiddurConfig } from '../lib/siddurSvg';
@@ -49,7 +51,7 @@ interface HomePageProps {
   onLaunchSiddurPreset: (presetId: string, customName: string) => void;
 }
 
-type Hero3DDemoId = 'vessel' | 'hanukkiah' | 'kiddush' | 'dreidel';
+type Hero3DDemoId = 'lantern' | 'vessel' | 'hanukkiah' | 'kiddush' | 'dreidel';
 
 const HERO_3D_DEMOS: Array<{
   id: Hero3DDemoId;
@@ -58,6 +60,7 @@ const HERO_3D_DEMOS: Array<{
   ctaLabel: string;
   bedSize: number;
 }> = [
+  { id: 'lantern', label: 'עששית LED', route: '/3d-lantern', ctaLabel: 'עיצוב עששית משלכם', bedSize: 180 },
   { id: 'vessel', label: 'ספירלת צדקה', route: '/3d-vessel', ctaLabel: 'פתיחת סטודיו קופת צדקה 3D', bedSize: 220 },
   { id: 'hanukkiah', label: 'חנוכיית ירושלים', route: '/3d-hanukkiah', ctaLabel: 'פתיחת מחולל החנוכיות 3D', bedSize: 260 },
   { id: 'kiddush', label: 'גביע קידוש', route: '/3d-kiddush', ctaLabel: 'פתיחת סטודיו Lathe קידוש ופמוטים', bedSize: 240 },
@@ -66,6 +69,14 @@ const HERO_3D_DEMOS: Array<{
 
 export function ToolIcon({ icon, className }: { icon: ToolRegistryEntry['icon']; className?: string }) {
   switch (icon) {
+    case 'lantern': return <Lamp className={className} />;
+    case 'gyro': return <Orbit className={className} />;
+    case 'qr-stand': return <QrCode className={className} />;
+    case 'honeycomb': return <Hexagon className={className} />;
+    case 'bookmark': return <Bookmark className={className} />;
+    case 'clock': return <Clock3 className={className} />;
+    case 'trellis': return <Sprout className={className} />;
+    case 'cables': return <Cable className={className} />;
     case 'book':
       return <BookOpen className={className} />;
     case 'box':
@@ -133,8 +144,8 @@ const PILLARS = [
 ];
 
 export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
-  const [heroTab, setHeroTab] = useState<'siddur' | '3d'>('siddur');
-  const [hero3dChoice, setHero3dChoice] = useState<Hero3DDemoId>('hanukkiah');
+  const [heroTab, setHeroTab] = useState<'siddur' | '3d'>('3d');
+  const [hero3dChoice, setHero3dChoice] = useState<Hero3DDemoId>('lantern');
   const [demoPresetId, setDemoPresetId] = useState<string>('bar-mitzvah');
   const [demoName, setDemoName] = useState<string>('יוסף כהן');
   const [demoSvg, setDemoSvg] = useState<string>('');
@@ -215,6 +226,9 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
     if (heroTab !== '3d') return;
     let cancelled = false;
     const build = (): Promise<MeshPart3D[]> => {
+      if (hero3dChoice === 'lantern') {
+        return import('../lib/collection3d').then(({ buildCollection }) => buildCollection(starter('lantern')));
+      }
       if (hero3dChoice === 'hanukkiah') {
         return buildHanukkiah3DParts({
           style: 'jerusalem-arches',
@@ -315,7 +329,7 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              קוד פתוח (MIT) · {TOOL_3D_COUNT} מנועי 3D + 8 כלי לייזר · 100% חינם
+              קוד פתוח (MIT) · {TOOL_COUNT} כלים ליצירה · 100% חינם
             </div>
 
             <h1 className="mt-5 font-serif-he text-4xl font-bold leading-[1.12] tracking-tight text-[#F8F6F1] sm:text-5xl lg:text-[3.55rem]">
@@ -327,9 +341,9 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              <strong className="text-white">{TOOL_3D_COUNT} מנועי הדפסת תלת-ממד</strong> (חנוכיות, גביעי קידוש ופמוטים,
-              חותכני עוגיות בעברית, שלטי דלת, סביבונים, מנדלות, מזוזות, ליטופן וכלים מפוסלים) +{' '}
-              <strong className="text-white">סטודיו סידורים ולייזר</strong> ב-<strong className="text-amber-300">SVG, DXF, STL ו-3MF צבעוני</strong>.
+              <strong className="text-white">{TOOL_3D_COUNT} מחוללים להדפסת תלת־ממד</strong> לעיצוב תאורה, שעוני קיר,
+              ארגוניות, מתנות ויודאיקה. לצד אלה מחכים לכם סטודיו לסידורים וכלי חיתוך וחריטה בלייזר.
+              מורידים ישירות מהדפדפן בקובצי <strong className="text-amber-300">SVG, DXF, STL ו־3MF צבעוני</strong>.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -535,29 +549,29 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <button
             type="button"
-            onClick={() => navigate('/3d-hanukkiah')}
+            onClick={() => navigate('/3d-gyro')}
             className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 transition group-hover:bg-slate-900 group-hover:text-amber-400">
-              <Flame className="h-5 w-5" />
+              <Orbit className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">חנוכייה מפוסלת 3D</div>
-              <div className="text-xs text-slate-500">שער ירושלים / גלים / מנורה</div>
+              <div className="text-sm font-bold text-slate-900">ספינר עם שם</div>
+              <div className="text-xs text-slate-500">טבעות נעות בהדפסה אחת</div>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => navigate('/3d-kiddush')}
+            onClick={() => navigate('/3d-qr-stand')}
             className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition group-hover:bg-slate-900 group-hover:text-amber-400">
-              <Wine className="h-5 w-5" />
+              <QrCode className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">גביע קידוש ופמוטים 3D</div>
-              <div className="text-xs text-slate-500">חריטה סיבובית ספירלית</div>
+              <div className="text-sm font-bold text-slate-900">מעמד QR לדלפק</div>
+              <div className="text-xs text-slate-500">קוד אישי עם בסיס נשלף</div>
             </div>
           </button>
 
@@ -634,7 +648,7 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
         </div>
       </section>
 
-      {/* Full 18-Tool Artisan Gallery */}
+      {/* Full tool gallery */}
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>

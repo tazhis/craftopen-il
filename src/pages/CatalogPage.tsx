@@ -10,7 +10,8 @@ interface CatalogPageProps {
 
 function matchesCategory(tool: ToolRegistryEntry, category: 'הכל' | ToolCategory) {
   return category === 'הכל' || tool.category === category ||
-    (category === 'הדפסת תלת-ממד' && supportsPrinting(tool));
+    (category === 'הדפסת תלת-ממד' && supportsPrinting(tool)) ||
+    (category === 'חיתוך לייזר' && tool.formats.includes('SVG לייזר'));
 }
 
 export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPageProps) {
@@ -23,7 +24,7 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
       if (!matchesCategory(t, category)) return false;
       if (!q) return true;
       return (
-        t.title.toLowerCase().includes(q) ||
+        t.title.toLowerCase().includes(q) || t.id.includes(q) || t.shortTitle.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q) ||
         t.category.toLowerCase().includes(q) ||
         t.formats.some((f) => f.toLowerCase().includes(q))

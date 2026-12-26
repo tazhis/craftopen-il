@@ -1,9 +1,27 @@
-/**
- * Bespoke miniature vector artwork banners for all 12 CraftOpen tools.
- * Zero external assets or network fetches — pure inline studio SVGs.
- */
+import { studioIds } from '../lib/collection';
+
+/** Use renders of the three printable starter designs where available. */
 export function ToolCardArt({ id, compact = false }: { id: string; compact?: boolean }) {
-  const heightClass = compact ? 'h-24' : 'h-28';
+  const heightClass = compact ? 'h-32' : 'h-40';
+  const studio = studioIds.find(kind => id === '3d-' + kind);
+  if (studio) {
+    const wide = studio === 'bookmark' || studio === 'cables';
+    return (
+      <div aria-hidden="true" dir="ltr"
+        className={`relative isolate flex w-full items-center justify-center overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-slate-100 via-[#f5f1e8] to-[#e3e9e9] ${heightClass}`}>
+        <div className="absolute inset-0 -z-10 opacity-30"
+          style={{ backgroundImage: 'radial-gradient(#94a3b8 0.65px, transparent 0.8px)', backgroundSize: '13px 13px' }} />
+        {wide ? [0, 1, 2].map(i => (
+          <img key={i} loading="lazy" src={'./samples/' + studio + '-' + i + '.webp'} alt=""
+            className="absolute h-[73%] w-[57%] object-contain transition-transform group-hover:scale-105"
+            style={{ left: (21.5 + (i-1)*20) + '%', top: (13.5 + (i-1)*23) + '%', transform: studio === 'bookmark' ? 'rotate(3deg)' : 'rotate(-2deg)' }} />
+        )) : [1, 0, 2].map((i, index) => (
+          <img key={i} loading="lazy" src={'./samples/' + studio + '-' + i + '.webp'} alt=""
+            className={`object-contain transition-transform duration-300 group-hover:scale-105 ${index === 1 ? 'z-10 -mx-[6%] h-[93%] w-[44%] drop-shadow-md' : 'h-[71%] w-[33%]'}`} />
+        ))}
+      </div>
+    );
+  }
 
   const renderScene = () => {
     switch (id) {

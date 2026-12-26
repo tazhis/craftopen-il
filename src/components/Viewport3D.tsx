@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RotateCcw, Grid3x3, Sun, Moon, Camera, RefreshCw } from 'lucide-react';
 import type { MeshPart3D } from '../lib/export3d';
+import { lightLantern } from '../lib/studioPreview';
 
 interface Viewport3DProps {
   parts: MeshPart3D[];
@@ -12,6 +13,7 @@ interface Viewport3DProps {
   compact?: boolean;
   autoRefit?: boolean;
   fitKey?: string;
+  ledDiameterMm?: number;
 }
 
 type CameraAngle = 'iso' | 'front' | 'top';
@@ -94,6 +96,7 @@ export function Viewport3D({
   compact = false,
   autoRefit = false,
   fitKey,
+  ledDiameterMm,
 }: Viewport3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [wireframe, setWireframe] = useState(false);
@@ -329,8 +332,10 @@ export function Viewport3D({
       key.intensity = 1.55;
       back.intensity = 0.0;
     }
+    const removeLight = ledDiameterMm && nightStudio ? lightLantern(scene, ledDiameterMm) : undefined;
     controlsRef.current?.dispatchEvent({ type: 'change' });
-  }, [backlightMode, nightStudio, bedSizeMm]);
+    return removeLight;
+  }, [backlightMode, nightStudio, bedSizeMm, ledDiameterMm]);
 
   useEffect(() => {
     angleRef.current = 'iso';
@@ -464,14 +469,15 @@ export function Viewport3D({
           <button
             type="button"
             onClick={() => setNightStudio((v) => !v)}
+            aria-pressed={nightStudio}
             className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
               nightStudio
                 ? 'border-amber-500 bg-slate-900 text-amber-300'
                 : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
             }`}
-            title="תאורת סטודיו לילה"
+            title={ledDiameterMm ? 'הדמיית תאורה בלבד, הנר לא ייכלל בהדפסה' : 'תאורת סטודיו לילה'}
           >
-            <Moon className="h-3 w-3" /> סטודיו כהה
+            <Moon className="h-3 w-3" /> {ledDiameterMm ? 'הדמיית LED' : 'סטודיו כהה'}
           </button>
         )}
         <button

@@ -1,3 +1,5 @@
+import { studioIds, studios, type StudioId } from '../lib/collection.ts';
+
 export type ToolCategory =
   | 'הדפסת תלת-ממד'
   | 'יודאיקה וחריטה'
@@ -13,6 +15,7 @@ export interface ToolRegistryEntry {
   description: string;
   category: ToolCategory;
   icon:
+    | StudioId
     | 'book'
     | 'box'
     | 'tags'
@@ -59,6 +62,15 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     featured: true,
     badge: 'כלי דגל',
   },
+  ...studioIds.map((kind): ToolRegistryEntry => {
+    const { title, shortTitle, description, laser } = studios[kind];
+    const id = '3d-' + kind;
+    return {
+      id, route: '/' + id, title, shortTitle, description, icon: kind,
+      category: 'הדפסת תלת-ממד', badge: 'חדש',
+      formats: ['3MF צבעוני', 'Binary STL', ...(laser ? ['SVG לייזר'] : [])],
+    };
+  }),
   {
     id: '3d-hanukkiah',
     route: '/3d-hanukkiah',
