@@ -41,6 +41,10 @@ function n(v: number): string {
   return (Math.round(v * 1000) / 1000).toString();
 }
 
+function wifiField(value:string) {
+  return value.replace(/[\\;:,"]/g, ch=>'\\'+ch);
+}
+
 export function buildQrPayload(cfg: QrConfig): string {
   switch (cfg.mode) {
     case 'url':
@@ -51,7 +55,7 @@ export function buildQrPayload(cfg: QrConfig): string {
       return `https://wa.me/${digits || '972500000000'}${msg}`;
     }
     case 'wifi':
-      return `WIFI:T:${cfg.wifiSecurity};S:${cfg.wifiSsid.trim() || 'MyWiFi'};P:${cfg.wifiPassword.trim()};;`;
+      return `WIFI:T:${cfg.wifiSecurity};S:${wifiField(cfg.wifiSsid || 'MyWiFi')};P:${cfg.wifiSecurity==='nopass'?'':wifiField(cfg.wifiPassword)};;`;
     case 'vcard':
       return [
         'BEGIN:VCARD',
@@ -73,7 +77,7 @@ export async function generateVectorQr(config: QrConfig): Promise<QrResult> {
   const qr = QRCode.create(payload, { errorCorrectionLevel: config.errorCorrection });
   const modules = qr.modules;
   const count = modules.size;
-  const qz = Math.max(1, Math.min(6, config.quietZoneModules));
+  const qz = Math.max(4, Math.min(6, config.quietZoneModules));
   const totalModules = count + qz * 2;
   const qrSize = Math.max(25, Math.min(200, config.sizeMm));
   const cell = qrSize / totalModules;
@@ -89,10 +93,11 @@ export async function generateVectorQr(config: QrConfig): Promise<QrResult> {
   const moduleShapes: string[] = [];
   const dxf = new DxfWriter();
 
-  if (config.addPlaqueCut) {
-    const r = Math.min(config.cornerRadiusMm, totalW * 0.2);
-    dxf.addRect(0, 0, totalW, totalH, 'CUT');
-    void r;
+  const r=Math.max(0,Math.min(config.cornerRadiusMm,totalW/2,totalH/2));
+  if(config.addPlaqueCut) {
+    const w=totalW,h=totalH;
+    if(!r) dxf.addRect(0,0,w,h,'CUT');
+    else dxf.addSvgPath(`M ${r} 0 L ${w-r} 0 A ${r} ${r} 0 0 1 ${w} ${r} L ${w} ${h-r} A ${r} ${r} 0 0 1 ${w-r} ${h} L ${r} ${h} A ${r} ${r} 0 0 1 0 ${h-r} L 0 ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`,'CUT',h,10);
   }
 
   for (let row = 0; row < count; row++) {
@@ -141,7 +146,7 @@ export async function generateVectorQr(config: QrConfig): Promise<QrResult> {
   <title>CraftOpen Vector QR (${n(totalW)}x${n(totalH)}mm)</title>
   <rect x="0" y="0" width="${n(totalW)}" height="${n(totalH)}" fill="#FFFFFF" ${
     config.addPlaqueCut
-      ? `rx="${n(config.cornerRadiusMm)}" stroke="#FF0000" stroke-width="${isLaser ? '0.2' : '0.55'}"`
+      ? `rx="${n(r)}" stroke="#FF0000" stroke-width="${isLaser ? '0.2' : '0.55'}"`
       : ''
   } />
   <g id="layer-engrave" fill="#000000" stroke="none">

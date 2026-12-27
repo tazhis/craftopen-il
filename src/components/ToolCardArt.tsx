@@ -373,6 +373,17 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
           </svg>
         );
 
+      case 'print-pricing':
+        return <svg viewBox="0 0 280 120" aria-hidden="true" className="h-full w-full bg-[#102438]" direction="ltr">
+          <circle cx="69" cy="60" r="36" fill="none" stroke="#40516a" strokeWidth="14"/>
+          <circle cx="69" cy="60" r="36" fill="none" stroke="#5eead4" strokeWidth="14" strokeDasharray="116 112" transform="rotate(-90 69 60)"/>
+          <circle cx="69" cy="60" r="36" fill="none" stroke="#fbbf24" strokeWidth="14" strokeDasharray="46 182" transform="rotate(100 69 60)"/>
+          <text x="69" y="69" fill="white" textAnchor="middle" fontSize="28">₪</text>
+          {['PLA','PETG','ABS'].map((m,i)=><g key={m} transform={'translate(135 '+(36+i*28)+')'}>
+            <text y="3" fontSize="10" fill="white">{m}</text>
+            <rect x="36" y="-5" width={79-i*19} height="9" rx="4" fill={['#5eead4','#fbbf24','#94a3b8'][i]}/>
+          </g>)}
+        </svg>;
       default:
         return (
           <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">

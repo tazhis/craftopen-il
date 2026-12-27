@@ -119,7 +119,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
           <div className="space-y-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">שורה ראשית</label>
-              <input
+              <input aria-label="שורה ראשית"
                 type="text"
                 value={cfg.line1}
                 onChange={(e) => setCfg((p) => ({ ...p, line1: e.target.value }))}
@@ -128,7 +128,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">שורה משנית (אופציונלי)</label>
-              <input
+              <input aria-label="שורה משנית (אופציונלי)"
                 type="text"
                 value={cfg.line2}
                 onChange={(e) => setCfg((p) => ({ ...p, line2: e.target.value }))}
@@ -191,7 +191,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
             </>
           )}
 
-          <select
+          <select aria-label="גופן"
             value={cfg.fontId}
             onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"

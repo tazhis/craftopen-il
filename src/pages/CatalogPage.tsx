@@ -49,7 +49,7 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
 
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
+          <input aria-label="חיפוש כלי או פורמט"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -81,6 +81,9 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
         })}
       </div>
 
+      {category==='הדפסת תלת-ממד' && <a href="#/print-pricing" className="mb-5 flex flex-wrap justify-between gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-bold text-white hover:bg-teal-900">
+        <span>כמה תעלה ההדפסה?</span><span>מחשבון תמחור הדפסות תלת־ממד ←</span>
+      </a>}
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">

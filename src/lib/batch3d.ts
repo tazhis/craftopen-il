@@ -1,11 +1,11 @@
 import type { CrossSection, Manifold, Vec2 } from 'manifold-3d';
-import type { BatchResult } from './batchKeychain';
+import type { BatchSheet } from './batchKeychain';
 import { svgPathToPolylines } from './dxfExport';
 import type { MeshPart3D } from './export3d';
 import { withSolids, solidPart } from './solids';
 
 /** Use the same placed cut, score and engraving paths as SVG and DXF. */
-export function buildBatch3DParts(batch: BatchResult, thickness: number, raised: number,
+export function buildBatch3DParts(batch: BatchSheet, thickness: number, raised: number,
   baseColor: string, accentColor: string): Promise<MeshPart3D[]> {
   return withSolids(({ CrossSection: C, Manifold: M }, keep) => {
     const bodies: Manifold[] = [];

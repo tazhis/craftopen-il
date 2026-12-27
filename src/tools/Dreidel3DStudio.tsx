@@ -158,7 +158,7 @@ export function Dreidel3DStudio({ onBack }: { onBack: () => void }) {
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {cfg.letters.map((ch, idx) => (
-                <input
+                <input aria-label="אות לפאת הסביבון"
                   key={idx}
                   type="text"
                   maxLength={2}
@@ -170,7 +170,7 @@ export function Dreidel3DStudio({ onBack }: { onBack: () => void }) {
             </div>
           </div>
 
-          <select
+          <select aria-label="גופן"
             value={cfg.fontId}
             onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"

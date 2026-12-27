@@ -155,6 +155,9 @@ export function Metrics3DBar({
         <strong>משולשים:</strong> {metrics.triangles.toLocaleString('en-US')}
       </span>
       {extra && <span className="text-slate-600">{extra}</span>}
+      {metrics.estGramsPla>0 && metrics.estMinutes>0 &&
+        <a className="font-bold text-teal-800 underline" target="_blank" rel="noopener"
+          href={'#/print-pricing?cfg='+metrics.estGramsPla+','+Math.round(metrics.estMinutes)}>תמחור לפי האומדן ↗</a>}
       {toast && (
         <span className="rounded-full bg-slate-900 px-3 py-0.5 text-xs font-semibold text-white">
           {toast}

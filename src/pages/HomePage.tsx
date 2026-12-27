@@ -457,7 +457,7 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
                 </div>
 
                 <div className="mb-3 flex gap-2">
-                  <input
+                  <input aria-label="שם להדגמת עיצוב"
                     type="text"
                     value={demoName}
                     onChange={(e) => setDemoName(e.target.value)}

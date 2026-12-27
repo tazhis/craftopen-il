@@ -1,5 +1,5 @@
 import opentype from 'opentype.js';
-import { toVisualOrder, type VisualOrderOptions } from './hebrewBidi.ts';
+import { splitGraphemes, toVisualOrder, type VisualOrderOptions } from './hebrewBidi.ts';
 
 export type FontCategory = 'קלאסי לסידורים' | 'חגיגי' | 'מודרני' | 'כתב יד' | 'גופן אישי';
 
@@ -139,6 +139,7 @@ export async function loadFont(fontId: string): Promise<opentype.Font> {
     }
     const buffer = await res.arrayBuffer();
     const font = opentype.parse(buffer);
+    await prepareShaping(font, buffer);
     loadedFonts.set(fontId, font);
     return font;
   })();
@@ -165,6 +166,7 @@ export async function registerCustomFont(file: File): Promise<FontSpec> {
   }
   const buffer = await file.arrayBuffer();
   const parsed = opentype.parse(buffer);
+  await prepareShaping(parsed, buffer);
   const baseName = file.name.replace(/\.(ttf|otf)$/i, '').trim() || 'Custom Font';
   const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const familyName = `CraftCustom_${id}`;
@@ -223,27 +225,44 @@ export interface TextToPathOptions {
   verticalAlign?: 'baseline' | 'middle';
 }
 
-function measureVisualAdvance(
-  font: opentype.Font,
-  visualText: string,
-  fontSizeMm: number,
-  letterSpacingMm: number
-): number {
-  const glyphs = font.stringToGlyphs(visualText);
-  if (glyphs.length === 0) return 0;
-  const scale = fontSizeMm / font.unitsPerEm;
-  let total = 0;
-  for (let i = 0; i < glyphs.length; i++) {
-    const g = glyphs[i];
-    const adv = (g.advanceWidth ?? 0) * scale;
-    total += adv;
-    if (i < glyphs.length - 1) {
-      total += letterSpacingMm;
-      const kern = font.getKerningValue(g, glyphs[i + 1]) * scale;
-      total += kern;
+type HB = typeof import('harfbuzzjs');
+const fonts = new WeakMap<opentype.Font, {hb:HB; face:InstanceType<HB['Font']>}>();
+async function prepareShaping(font:opentype.Font, bytes:ArrayBuffer) {
+  const hb=await import('harfbuzzjs');
+  const face=new hb.Font(new hb.Face(new hb.Blob(bytes)));
+  fonts.set(font,{hb,face});
+}
+
+// Shape Hebrew in logical order. HarfBuzz returns visual glyphs with GPOS
+// advances and offsets in font units. Spacing belongs between clusters only.
+function layout(font:opentype.Font, visual:string) {
+  const shaper=fonts.get(font);
+  const items:{glyph:opentype.Glyph; char:string; dx:number; dy:number; advance:number; end:boolean}[]=[];
+  const runs=shaper && /[\u0591-\u05C7]/.test(visual)
+    ? visual.split(/([\u0590-\u05FF]+)/).filter(Boolean) : [visual];
+  for(const run of runs) {
+    if(shaper && /[\u0591-\u05C7]/.test(run)) {
+      const logical=splitGraphemes(run).reverse().join('');
+      const buffer=new shaper.hb.Buffer();
+      buffer.addText(logical);
+      buffer.guessSegmentProperties();
+      shaper.hb.shape(shaper.face,buffer);
+      const glyphs=buffer.getGlyphInfosAndPositions();
+      glyphs.forEach((p,i)=>items.push({
+        glyph:font.glyphs.get(p.codepoint), char:logical[p.cluster],
+        dx:p.xOffset??0,dy:-(p.yOffset??0),advance:p.xAdvance??0,
+        end:p.cluster!==glyphs[i+1]?.cluster,
+      }));
+    } else {
+      const glyphs=font.stringToGlyphs(run);
+      glyphs.forEach((g,i)=>items.push({
+        glyph:g,char:run[i]??'',dx:0,dy:0,end:true,
+        advance:(g.advanceWidth??0)+(i+1<glyphs.length?font.getKerningValue(g,glyphs[i+1]):0),
+      }));
     }
   }
-  return total;
+  if(items.length) items[items.length-1].end=false;
+  return items;
 }
 
 /**
@@ -274,12 +293,13 @@ export function textToSvgPath(
   }
 
   let effectiveFontSize = opts.fontSizeMm;
-  let rawWidth = measureVisualAdvance(font, visualText, effectiveFontSize, letterSpacingMm);
+  const glyphObjs = layout(font, visualText);
+  let rawWidth = glyphObjs.reduce((sum,g)=>sum+g.advance*effectiveFontSize/font.unitsPerEm+(g.end?letterSpacingMm:0),0);
 
   if (opts.maxWidthMm && opts.maxWidthMm > 0 && rawWidth > opts.maxWidthMm) {
     const ratio = opts.maxWidthMm / rawWidth;
     effectiveFontSize *= ratio;
-    rawWidth = measureVisualAdvance(font, visualText, effectiveFontSize, letterSpacingMm * ratio);
+    rawWidth *= ratio;
   }
 
   const effSpacing =
@@ -298,7 +318,6 @@ export function textToSvgPath(
     baselineY = opts.y + capApprox / 2;
   }
 
-  const glyphObjs = font.stringToGlyphs(visualText);
   const combinedPath = new opentype.Path();
   const glyphsOut: GlyphRunItem[] = [];
 
@@ -308,11 +327,11 @@ export function textToSvgPath(
   let maxX = -Infinity;
   let maxY = -Infinity;
 
-  for (let i = 0; i < glyphObjs.length; i++) {
-    const g = glyphObjs[i];
-    const gPath = g.getPath(cursorX, baselineY, effectiveFontSize);
-    const bbox = gPath.getBoundingBox();
-    const adv = (g.advanceWidth ?? 0) * scale;
+  for (const item of glyphObjs) {
+    const x=cursorX+item.dx*scale;
+    const gPath=item.glyph.getPath(x,baselineY+item.dy*scale,effectiveFontSize);
+    const bbox=gPath.getBoundingBox();
+    const adv=item.advance*scale;
     if (gPath.commands.length > 0) {
       combinedPath.extend(gPath);
       if (bbox.x1 < minX) minX = bbox.x1;
@@ -321,17 +340,14 @@ export function textToSvgPath(
       if (bbox.y2 > maxY) maxY = bbox.y2;
     }
     glyphsOut.push({
-      char: visualText[i] ?? '',
+      char: item.char,
       path: gPath,
-      x: cursorX,
+      x,
       width: adv,
       bbox,
     });
     cursorX += adv;
-    if (i < glyphObjs.length - 1) {
-      cursorX += effSpacing;
-      cursorX += font.getKerningValue(g, glyphObjs[i + 1]) * scale;
-    }
+    if (item.end) cursorX += effSpacing;
   }
 
   const d = combinedPath.toPathData(3);

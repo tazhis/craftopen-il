@@ -141,7 +141,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">ברכה / הקדשה (תומך בריבוי שורות)</label>
-            <textarea
+            <textarea aria-label="ברכה / הקדשה (תומך בריבוי שורות)"
               rows={3}
               value={cfg.text}
               onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))}
@@ -196,19 +196,19 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
               <span className="text-slate-600">גודל צורה</span>
               <span className="font-bold tabular-nums">{cfg.sizeMm} מ״מ</span>
             </div>
-            <input type="range" min={50} max={280} step={5} value={cfg.sizeMm} onChange={(e) => setCfg((p) => ({ ...p, sizeMm: Number(e.target.value) }))} className="w-full" />
+            <input aria-label="גודל צורה" type="range" min={50} max={280} step={5} value={cfg.sizeMm} onChange={(e) => setCfg((p) => ({ ...p, sizeMm: Number(e.target.value) }))} className="w-full" />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="mb-1 block text-xs text-slate-600">גופן</label>
-              <select value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+              <select aria-label="גופן" value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
                 {fonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
               </select>
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-600">גודל גופן</label>
-              <input type="number" min={6} max={60} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) || 12 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
+              <input aria-label="גודל גופן" type="number" min={6} max={60} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) || 12 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
             </div>
           </div>
 
@@ -228,7 +228,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
             {cfg.addHole && (
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-slate-600">קוטר (מ״מ):</span>
-                <input type="number" step={0.5} min={2} max={12} value={cfg.holeDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, holeDiameterMm: Number(e.target.value) || 4 }))} className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 tabular-nums" />
+                <input aria-label="קוטר חור במ״מ" type="number" step={0.5} min={2} max={12} value={cfg.holeDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, holeDiameterMm: Number(e.target.value) || 4 }))} className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 tabular-nums" />
               </div>
             )}
           </div>

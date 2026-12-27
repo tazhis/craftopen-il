@@ -48,6 +48,7 @@ export interface SiddurConfig {
 
 export interface SiddurBuildResult {
   svgLaser: string;
+  svgEngrave: string;
   svgPreview: string;
   dxf: string;
   totalWidthMm: number;
@@ -234,8 +235,8 @@ export async function buildSiddurOutputs(
 
   // Helper to serialize layer groups
   const strokeW = Math.max(0.18, config.frameStrokeMm);
-  const buildSvgDoc = (mode: 'laser' | 'preview'): string => {
-    const isLaser = mode === 'laser';
+  const buildSvgDoc = (mode: 'laser' | 'preview' | 'engrave'): string => {
+    const isLaser = mode !== 'preview';
     const isWire = Boolean(options?.wireframe && mode === 'preview');
     const hexUpper = material.engraveHex.toUpperCase();
     const isGoldFoil =
@@ -345,7 +346,7 @@ export async function buildSiddurOutputs(
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(totalW)}mm" height="${n(totalH)}mm" viewBox="0 0 ${n(totalW)} ${n(totalH)}">
   <title>${escapeXml(`${config.bookType} - ${config.nameText} (CraftOpen)`)}</title>
   ${bgBlock}
-  ${cutJigLayer}
+  ${mode==='engrave'?'':cutJigLayer}
   <g id="layer-engrave">
     ${framePathsGlobal.map((d) => `<path d="${d}" ${frameStrokeAttrs} />`).join('\n    ')}
     ${frameFillsGlobal.map((d) => `<path d="${d}" ${frameFillAttrs} />`).join('\n    ')}
@@ -361,6 +362,7 @@ export async function buildSiddurOutputs(
 
   return {
     svgLaser: buildSvgDoc('laser'),
+    svgEngrave: buildSvgDoc('engrave'),
     svgPreview: buildSvgDoc('preview'),
     dxf: dxf.toString(),
     totalWidthMm: totalW,

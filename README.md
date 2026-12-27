@@ -3,7 +3,13 @@
 פלטפורמת קוד פתוח (**MIT**) וחינמית לחלוטין ליוצרי **לייזר, חריטה והדפסת תלת-ממד** בישראל.  
 עיבוד הקבצים מתבצע מקומית בדפדפן. לשימוש במפות ובתכנים חיצוניים יש לבדוק את תנאי המקור.
 
-## מה כלול (28 כלים, מתוכם 22 עם ייצוא להדפסה בתלת־ממד)
+## מה כלול (29 כלים, מתוכם 22 עם ייצוא להדפסה בתלת־ממד)
+
+### [מחשבון תמחור הדפסות](https://tazhis.github.io/craftopen-il/#/print-pricing)
+
+מזינים משקל בגרמים ומחיר לק״ג לכל חומר, שעות ודקות ליחידה, עלויות חשמל ומכונה, עבודה, אריזה, משלוח, כמות, תוספת לעלות ומע״מ. ההכנה והמשלוח נספרים פעם אחת להזמנה. תעריפי הפתיחה הם דוגמאות. המחיר ליחידה מעוגל כלפי מעלה לאגורה ומוכפל בכמות. אפשר להעתיק ללקוח הצעה שאינה כוללת את פירוט העלויות והרווח.
+
+ממחוללים עם אומדן PLA אפשר לפתוח את המחשבון בלשונית חדשה עם אומדן המשקל והזמן. לפני הצעת מחיר מומלץ להחליף אותם בערכים מהסלייסר.
 
 ### [ממפה לתבליט תלת־ממדי](https://tazhis.github.io/craftopen-il/#/3d-terrain)
 
@@ -42,8 +48,8 @@
 ### לייזר, יודאיקה ועזרי סדנה (SVG Paths + DXF + PNG)
 19. **סטודיו סידורים בחריטה אישית (`#/siddur`)** — 10 מידות ספר אמיתיות, 10 מסגרות וקטוריות, 8 עיטורים, המרת דיוקן, תאריך עברי בגימטריה, שדרה, ג׳יג יישור, קישורי שיתוף (`#/siddur?cfg=...`) והדמיית גלופת זהב לווטסאפ.
 20. **מחולל קופסאות אצבעות עם קיזוז קרף (`#/box`)** — תצוגת הרכבה עם מכסה שניתן להרים, פריסה לחיתוך בלייזר וייצוא STL עם דפנות רציפות. המכסה מודפס בנפרד והמחיצות מחוברות לגוף.
-21. **ייצור תגים ומחזיקי מפתחות בכמויות (`#/batch`)** — שמות ממורכזים, שורה משנית ועיטורים. הורידו SVG או DXF ללייזר, או STL לכל הרשימה עם עובי תג וגובה כיתוב לבחירה.
-22. **סטנסיל עברי וטקסט מחובר (`#/stencil`)** — גשרים אוטומטיים לאיים סגורים (`ם ס ט ק ף`) או חיבור אותיות לפס בסיס.
+21. **ייצור תגים ומחזיקי מפתחות בכמויות (`#/batch`)** — שמות ממורכזים, שורה משנית ועיטורים. הורידו SVG או DXF לכל פלטה בארכיון ZIP כאשר יש כמה פלטות. STL זמין לפלטה הנבחרת או לכל הפלטות ב־ZIP.
+22. **סטנסיל עברי וטקסט מחובר (`#/stencil`)** — גשרים בנתיבי החיתוך של האיים הסגורים או איחוד האותיות ופס הבסיס במתאר משותף ב־SVG וב־DXF.
 23. **צורות יודאיקה וישראל — דו-שכבתי (`#/judaica`)** — פיליגרי עשיר, ברכות רב-שורתיות ומצב Shadow Frame דו-שכבתי.
 24. **מתקן עברית הפוכה RTL (`#/hebrew-fixer`)** — התאמה ל-LightBurn/xTool, Cricut, Silhouette ו-AutoCAD + SVG וקטורי.
 25. **מחולל QR וקטורי במילימטרים (`#/qr`)** — קישור, WhatsApp, Wi-Fi, vCard וטקסט עם 3 סגנונות מודולים.
@@ -56,7 +62,7 @@
 
 ## הרצה מקומית ובדיקות
 
-הבדיקות משתמשות ב־Node.js 24 ובגופנים המובנים. הן בודקות בין היתר את מידות הקבצים, סגירת המעטפת ומספר הגופים המחוברים ב־STL. לפני הדפסה כדאי לבדוק בתוכנת החיתוך את גודל המשטח, התמיכות והמרווח למכסה.
+תהליך הפרסום ב־GitHub Pages מריץ בדיקות לפני בניית האתר. הבדיקות משתמשות ב־Node.js 24 ובגופנים המובנים. הן בודקות בין היתר את מידות הקבצים, סגירת המעטפת ומספר הגופים המחוברים ב־STL. לפני הדפסה כדאי לבדוק בתוכנת החיתוך את גודל המשטח, התמיכות והמרווח למכסה.
 
 ```bash
 npm install
@@ -69,4 +75,4 @@ npm run build
 
 ## English Summary
 
-**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (28 tools including 20 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.
+**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (29 tools including 20 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, [HarfBuzz.js](public/harfbuzzjs-LICENSE.txt), and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.

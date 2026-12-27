@@ -5,27 +5,27 @@ import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { LicensePage } from './pages/LicensePage';
-import { SiddurStudio } from './tools/SiddurStudio';
-import { BoxStudio } from './tools/BoxStudio';
-import { BatchKeychainStudio } from './tools/BatchKeychainStudio';
-import { HebrewStencilStudio } from './tools/HebrewStencilStudio';
-import { JudaicaShapesStudio } from './tools/JudaicaShapesStudio';
-import { HebrewFixerTool } from './tools/HebrewFixerTool';
-import { QrVectorStudio } from './tools/QrVectorStudio';
-import { WorkshopCalcPage } from './tools/WorkshopCalcPage';
-import { Keychain3DStudio } from './tools/Keychain3DStudio';
-import { Mezuzah3DStudio } from './tools/Mezuzah3DStudio';
-import { Lithophane3DStudio } from './tools/Lithophane3DStudio';
-import { Vessel3DStudio } from './tools/Vessel3DStudio';
-import { Hanukkiah3DStudio } from './tools/Hanukkiah3DStudio';
-import { Lathe3DStudio } from './tools/Lathe3DStudio';
-import { CookieCutter3DStudio } from './tools/CookieCutter3DStudio';
-import { Nameplate3DStudio } from './tools/Nameplate3DStudio';
-import { Dreidel3DStudio } from './tools/Dreidel3DStudio';
-import { CoasterStand3DStudio } from './tools/CoasterStand3DStudio';
-import { preloadDefaultFonts } from './lib/fontEngine';
 import { trackPageView } from './lib/analytics';
 
+const SiddurStudio = lazy(() => import('./tools/SiddurStudio').then(m=>({default:m.SiddurStudio})));
+const BoxStudio = lazy(() => import('./tools/BoxStudio').then(m=>({default:m.BoxStudio})));
+const BatchKeychainStudio = lazy(() => import('./tools/BatchKeychainStudio').then(m=>({default:m.BatchKeychainStudio})));
+const HebrewStencilStudio = lazy(() => import('./tools/HebrewStencilStudio').then(m=>({default:m.HebrewStencilStudio})));
+const JudaicaShapesStudio = lazy(() => import('./tools/JudaicaShapesStudio').then(m=>({default:m.JudaicaShapesStudio})));
+const HebrewFixerTool = lazy(() => import('./tools/HebrewFixerTool').then(m=>({default:m.HebrewFixerTool})));
+const QrVectorStudio = lazy(() => import('./tools/QrVectorStudio').then(m=>({default:m.QrVectorStudio})));
+const WorkshopCalcPage = lazy(() => import('./tools/WorkshopCalcPage').then(m=>({default:m.WorkshopCalcPage})));
+const Keychain3DStudio = lazy(() => import('./tools/Keychain3DStudio').then(m=>({default:m.Keychain3DStudio})));
+const Mezuzah3DStudio = lazy(() => import('./tools/Mezuzah3DStudio').then(m=>({default:m.Mezuzah3DStudio})));
+const Lithophane3DStudio = lazy(() => import('./tools/Lithophane3DStudio').then(m=>({default:m.Lithophane3DStudio})));
+const Vessel3DStudio = lazy(() => import('./tools/Vessel3DStudio').then(m=>({default:m.Vessel3DStudio})));
+const Hanukkiah3DStudio = lazy(() => import('./tools/Hanukkiah3DStudio').then(m=>({default:m.Hanukkiah3DStudio})));
+const Lathe3DStudio = lazy(() => import('./tools/Lathe3DStudio').then(m=>({default:m.Lathe3DStudio})));
+const CookieCutter3DStudio = lazy(() => import('./tools/CookieCutter3DStudio').then(m=>({default:m.CookieCutter3DStudio})));
+const Nameplate3DStudio = lazy(() => import('./tools/Nameplate3DStudio').then(m=>({default:m.Nameplate3DStudio})));
+const Dreidel3DStudio = lazy(() => import('./tools/Dreidel3DStudio').then(m=>({default:m.Dreidel3DStudio})));
+const CoasterStand3DStudio = lazy(() => import('./tools/CoasterStand3DStudio').then(m=>({default:m.CoasterStand3DStudio})));
+const PrintPricing = lazy(()=>import('./tools/PrintPricing'));
 const CollectionStudio = lazy(() => import('./tools/CollectionStudio'));
 const TopologyStudio = lazy(() => import('./tools/TopologyStudio'));
 const TerrainStudio = lazy(() => import('./tools/TerrainStudio'));
@@ -45,25 +45,21 @@ export function App() {
   const [siddurSeed, setSiddurSeed] = useState<{
     presetId: string | null;
     name: string | null;
-    encodedCfg: string | null;
     nonce: number;
   }>(() => ({
     presetId: null,
     name: null,
-    encodedCfg: parseHashLocation().cfgParam,
     nonce: 0,
   }));
 
   useEffect(() => {
-    preloadDefaultFonts();
     const onHashChange = () => {
       const next = parseHashLocation();
       setLoc(next);
-      if (next.route === '/siddur' && next.cfgParam) {
+      if (next.route === '/siddur' && next.cfgParam!==null) {
         setSiddurSeed((prev) => ({
           presetId: null,
           name: null,
-          encodedCfg: next.cfgParam,
           nonce: prev.nonce + 1,
         }));
       }
@@ -85,7 +81,7 @@ export function App() {
   };
 
   const launchSiddurPreset = (presetId: string, customName: string) => {
-    setSiddurSeed((prev) => ({ presetId, name: customName, encodedCfg: null, nonce: prev.nonce + 1 }));
+    setSiddurSeed((prev) => ({ presetId, name: customName, nonce: prev.nonce + 1 }));
     navigate('/siddur');
   };
 
@@ -138,10 +134,10 @@ export function App() {
       case '/siddur':
         return (
           <SiddurStudio
-            key={siddurSeed.nonce}
+            key={siddurSeed.nonce + ':' + (loc.cfgParam ?? '')}
             initialPresetId={siddurSeed.presetId}
             initialName={siddurSeed.name}
-            initialEncodedConfig={siddurSeed.encodedCfg}
+            initialEncodedConfig={loc.cfgParam}
             onBack={() => navigate('/tools')}
           />
         );
@@ -157,6 +153,8 @@ export function App() {
         return <HebrewFixerTool onBack={() => navigate('/tools')} />;
       case '/qr':
         return <QrVectorStudio onBack={() => navigate('/tools')} />;
+      case '/print-pricing':
+        return <PrintPricing key={loc.cfgParam} shared={loc.cfgParam} onBack={() => navigate('/tools/3d')} />;
       case '/workshop':
         return <WorkshopCalcPage onBack={() => navigate('/tools')} />;
       default:
@@ -167,7 +165,7 @@ export function App() {
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#0F172A]">
       <Navbar currentRoute={route} navigate={navigate} />
-      <main className="flex-1">{renderPage()}</main>
+      <main className="flex-1"><Suspense fallback={<div className="p-10 text-center" role="status">טוען את הכלי…</div>}>{renderPage()}</Suspense></main>
       <Footer navigate={navigate} />
     </div>
   );

@@ -66,6 +66,9 @@ export function Footer({ navigate }: FooterProps) {
               <button type="button" onClick={() => navigate('/3d-vessel')} className="text-right hover:text-amber-700 cursor-pointer">
                 קופת צדקה / עציץ 3D
               </button>
+              <button type="button" onClick={() => navigate('/print-pricing')} className="text-right hover:text-amber-700 cursor-pointer">
+                תמחור הדפסות תלת־ממד
+              </button>
               <button type="button" onClick={() => navigate('/workshop')} className="text-right hover:text-amber-700 cursor-pointer">
                 מחשבון והגדרות
               </button>

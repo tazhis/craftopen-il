@@ -272,6 +272,13 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     formats: ['SVG Vector', 'DXF', 'PNG'],
   },
   {
+    id: 'print-pricing', route: '/print-pricing',
+    title: 'תמחור הדפסות תלת־ממד', shortTitle: 'תמחור הדפסות',
+    description: 'מחשבון ל־FDM ול־PLA לפי משקל וזמן מהסלייסר, צבעים, חשמל, בלאי, עבודה, רווח ומע״מ. כולל הצעת מחיר ללקוח.',
+    category: 'עזרי סדנה', icon: 'calculator', badge: 'חדש',
+    formats: ['חישוב חי', 'הצעת מחיר'],
+  },
+  {
     id: 'workshop',
     route: '/workshop',
     title: 'תמחור (מע״מ 18%), הגדרות ו-Rotary',

@@ -70,7 +70,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
 
         <div className="flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
           <button type="button" onClick={() => setTab('pricing')} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${tab === 'pricing' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}>
-            <Calculator className="h-3.5 w-3.5" /> מחשבון תמחור
+            <Calculator className="h-3.5 w-3.5" /> תמחור לייזר
           </button>
           <button type="button" onClick={() => setTab('materials')} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${tab === 'materials' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}>
             <Flame className="h-3.5 w-3.5" /> הגדרות חומרים
@@ -81,6 +81,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
+      <a href="#/print-pricing" className="mb-4 inline-flex rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white">מחשבון תמחור הדפסות תלת־ממד ←</a>
       {/* TAB 1: PRICING */}
       {tab === 'pricing' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -93,40 +94,40 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
             <NumInput label="עלות שעת מכונה (₪)" value={pricing.machineRatePerHourIls} onChange={(v) => setPricing((p) => ({ ...p, machineRatePerHourIls: v }))} />
             <NumInput label="זמן עבודה ועיצוב (דקות)" value={pricing.laborMinutes} onChange={(v) => setPricing((p) => ({ ...p, laborMinutes: v }))} />
             <NumInput label="תעריף עבודה לשעה (₪)" value={pricing.laborRatePerHourIls} onChange={(v) => setPricing((p) => ({ ...p, laborRatePerHourIls: v }))} />
-            <NumInput label="רווח רצוי (%)" value={pricing.profitMarginPct} onChange={(v) => setPricing((p) => ({ ...p, profitMarginPct: v }))} />
+            <NumInput label="תוספת לעלות לפני הנחה (%)" value={pricing.profitMarginPct} onChange={(v) => setPricing((p) => ({ ...p, profitMarginPct: v }))} />
             <NumInput label="מע״מ (%)" value={pricing.vatPct} onChange={(v) => setPricing((p) => ({ ...p, vatPct: v }))} />
-            <NumInput label="כמות בהזמנה (יחידות)" value={pricing.quantity} onChange={(v) => setPricing((p) => ({ ...p, quantity: Math.max(1, v) }))} />
+            <NumInput label="כמות בהזמנה (יחידות)" value={pricing.quantity} onChange={(v) => setPricing((p) => ({ ...p, quantity: Math.max(1, Math.round(v)) }))} />
           </div>
 
           <div className="flex flex-col gap-4">
             <div className="rounded-2xl bg-slate-900 p-6 text-white shadow-md">
-              <div className="text-xs font-semibold text-amber-400">מחיר מומלץ ליחידה (כולל מע״מ {pricing.vatPct}%)</div>
+              <div className="text-xs font-semibold text-amber-400">מחיר ליחידה אחרי {pOut.discountPct}% הנחה (כולל מע״מ {pricing.vatPct}%)</div>
               <div className="mt-1 text-4xl font-bold tabular-nums">
-                {pOut.priceWithVatUnit.toFixed(0)} ₪
+                {pOut.priceWithVatUnit.toFixed(2)} ₪
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-700 pt-4 text-xs">
                 <div>
                   <span className="text-slate-400">עלות ייצור ישירה:</span>
-                  <div className="font-bold tabular-nums text-white">{pOut.directCostUnit.toFixed(1)} ₪</div>
+                  <div className="font-bold tabular-nums text-white">{pOut.directCostUnit.toFixed(2)} ₪</div>
                 </div>
                 <div>
                   <span className="text-slate-400">מחיר לפני מע״מ:</span>
-                  <div className="font-bold tabular-nums text-white">{pOut.priceBeforeVatUnit.toFixed(1)} ₪</div>
+                  <div className="font-bold tabular-nums text-white">{pOut.priceBeforeVatUnit.toFixed(2)} ₪</div>
                 </div>
                 <div>
-                  <span className="text-slate-400">רווח נקי ליחידה:</span>
-                  <div className="font-bold tabular-nums text-emerald-400">{pOut.profitUnit.toFixed(1)} ₪</div>
+                  <span className="text-slate-400">רווח משוער ליחידה:</span>
+                  <div className="font-bold tabular-nums text-emerald-400">{pOut.profitUnit.toFixed(2)} ₪</div>
                 </div>
                 <div>
                   <span className="text-slate-400">סה״כ הזמנה ({pricing.quantity}):</span>
-                  <div className="font-bold tabular-nums text-amber-300">{pOut.totalOrderWithVat.toFixed(0)} ₪</div>
+                  <div className="font-bold tabular-nums text-amber-300">{pOut.totalOrderWithVat.toFixed(2)} ₪</div>
                 </div>
               </div>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
               <div className="border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700">
-                מדרגות תמחור מומלצות לכמויות
+                מדרגות כמות · ההנחה מוגבלת למחיר העלות
               </div>
               <table className="w-full text-right text-xs">
                 <thead className="text-slate-500">
@@ -142,8 +143,8 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
                     <tr key={t.qty}>
                       <td className="px-4 py-2 font-bold text-slate-900">{t.qty} יח׳</td>
                       <td className="px-4 py-2 text-emerald-700"><span dir="ltr" className="inline-block">{t.discountPct > 0 ? `-${t.discountPct}%` : '—'}</span></td>
-                      <td className="px-4 py-2">{t.unitPriceVat.toFixed(0)} ₪</td>
-                      <td className="px-4 py-2 font-semibold">{t.totalVat.toFixed(0)} ₪</td>
+                      <td className="px-4 py-2">{t.unitPriceVat.toFixed(2)} ₪</td>
+                      <td className="px-4 py-2 font-semibold">{t.totalVat.toFixed(2)} ₪</td>
                     </tr>
                   ))}
                 </tbody>
@@ -159,7 +160,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
           <div className="flex flex-wrap gap-3">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
+              <input aria-label="חיפוש חומר"
                 type="search"
                 value={matSearch}
                 onChange={(e) => setMatSearch(e.target.value)}
@@ -167,7 +168,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
                 className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm"
               />
             </div>
-            <select
+            <select aria-label="סינון לפי מכונה"
               value={machineFilter}
               onChange={(e) => setMachineFilter(e.target.value)}
               className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -280,9 +281,9 @@ function NumInput({ label, value, onChange }: { label: string; value: number; on
     <div>
       <label className="mb-1 block text-xs font-semibold text-slate-700">{label}</label>
       <input
-        type="number"
+        type="number" aria-label={label} min={0}
         value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+        onChange={(e) => onChange(Math.max(0,parseFloat(e.target.value) || 0))}
         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums outline-none focus:border-amber-600"
       />
     </div>

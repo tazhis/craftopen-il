@@ -35,7 +35,7 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
     vcardEmail: 'hello@example.com',
     freeText: 'CraftOpen',
     sizeMm: 60,
-    quietZoneModules: 3,
+    quietZoneModules: 4,
     dotStyle: 'rounded',
     errorCorrection: 'M',
     caption: 'סרקו לפתיחת ווטסאפ',
@@ -145,19 +145,19 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
           </div>
 
           {cfg.mode === 'url' && (
-            <input dir="ltr" type="url" value={cfg.url} onChange={(e) => setCfg((p) => ({ ...p, url: e.target.value }))} placeholder="https://..." className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input aria-label="כתובת אינטרנט" dir="ltr" type="url" value={cfg.url} onChange={(e) => setCfg((p) => ({ ...p, url: e.target.value }))} placeholder="https://..." className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
           )}
           {cfg.mode === 'whatsapp' && (
             <div className="space-y-2">
-              <input dir="ltr" type="text" value={cfg.waPhone} onChange={(e) => setCfg((p) => ({ ...p, waPhone: e.target.value }))} placeholder="050-1234567" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-              <textarea rows={2} value={cfg.waMessage} onChange={(e) => setCfg((p) => ({ ...p, waMessage: e.target.value }))} placeholder="הודעה מוכנה..." className="w-full rounded-lg border border-slate-300 p-2 text-xs" />
+              <input aria-label="מספר טלפון לוואטסאפ" dir="ltr" type="text" value={cfg.waPhone} onChange={(e) => setCfg((p) => ({ ...p, waPhone: e.target.value }))} placeholder="050-1234567" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              <textarea aria-label="הודעת וואטסאפ" rows={2} value={cfg.waMessage} onChange={(e) => setCfg((p) => ({ ...p, waMessage: e.target.value }))} placeholder="הודעה מוכנה..." className="w-full rounded-lg border border-slate-300 p-2 text-xs" />
             </div>
           )}
           {cfg.mode === 'wifi' && (
             <div className="space-y-2">
-              <input dir="ltr" type="text" value={cfg.wifiSsid} onChange={(e) => setCfg((p) => ({ ...p, wifiSsid: e.target.value }))} placeholder="שם רשת (SSID)" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-              <input dir="ltr" type="text" value={cfg.wifiPassword} onChange={(e) => setCfg((p) => ({ ...p, wifiPassword: e.target.value }))} placeholder="סיסמה" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-              <select value={cfg.wifiSecurity} onChange={(e) => setCfg((p) => ({ ...p, wifiSecurity: e.target.value as QrConfig['wifiSecurity'] }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+              <input aria-label="שם רשת Wi-Fi" dir="ltr" type="text" value={cfg.wifiSsid} onChange={(e) => setCfg((p) => ({ ...p, wifiSsid: e.target.value }))} placeholder="שם רשת (SSID)" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              {cfg.wifiSecurity!=='nopass' && <input aria-label="סיסמת רשת Wi-Fi" dir="ltr" type="password" autoComplete="off" value={cfg.wifiPassword} onChange={(e) => setCfg((p) => ({ ...p, wifiPassword: e.target.value }))} placeholder="סיסמה" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />}
+              <select aria-label="סוג אבטחת הרשת" value={cfg.wifiSecurity} onChange={(e) => setCfg((p) => ({ ...p, wifiSecurity: e.target.value as QrConfig['wifiSecurity'] }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
                 <option value="WPA">WPA / WPA2</option>
                 <option value="WEP">WEP</option>
                 <option value="nopass">ללא סיסמה</option>
@@ -166,23 +166,23 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
           )}
           {cfg.mode === 'vcard' && (
             <div className="space-y-2">
-              <input type="text" value={cfg.vcardName} onChange={(e) => setCfg((p) => ({ ...p, vcardName: e.target.value }))} placeholder="שם מלא" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-              <input dir="ltr" type="text" value={cfg.vcardPhone} onChange={(e) => setCfg((p) => ({ ...p, vcardPhone: e.target.value }))} placeholder="טלפון" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-              <input dir="ltr" type="email" value={cfg.vcardEmail} onChange={(e) => setCfg((p) => ({ ...p, vcardEmail: e.target.value }))} placeholder="אימייל" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              <input aria-label="שם איש קשר" type="text" value={cfg.vcardName} onChange={(e) => setCfg((p) => ({ ...p, vcardName: e.target.value }))} placeholder="שם מלא" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              <input aria-label="טלפון איש קשר" dir="ltr" type="text" value={cfg.vcardPhone} onChange={(e) => setCfg((p) => ({ ...p, vcardPhone: e.target.value }))} placeholder="טלפון" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              <input aria-label="דואר אלקטרוני" dir="ltr" type="email" value={cfg.vcardEmail} onChange={(e) => setCfg((p) => ({ ...p, vcardEmail: e.target.value }))} placeholder="אימייל" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
             </div>
           )}
           {cfg.mode === 'text' && (
-            <textarea rows={3} value={cfg.freeText} onChange={(e) => setCfg((p) => ({ ...p, freeText: e.target.value }))} className="w-full rounded-lg border border-slate-300 p-2 text-sm" />
+            <textarea aria-label="טקסט לקוד" rows={3} value={cfg.freeText} onChange={(e) => setCfg((p) => ({ ...p, freeText: e.target.value }))} className="w-full rounded-lg border border-slate-300 p-2 text-sm" />
           )}
 
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="mb-1 block text-xs text-slate-600">גודל QR (מ״מ)</label>
-              <input type="number" min={25} max={200} value={cfg.sizeMm} onChange={(e) => setCfg((p) => ({ ...p, sizeMm: Number(e.target.value) || 60 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="גודל QR (מ״מ)" type="number" min={25} max={200} value={cfg.sizeMm} onChange={(e) => setCfg((p) => ({ ...p, sizeMm: Number(e.target.value) || 60 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-600">תיקון שגיאות</label>
-              <select value={cfg.errorCorrection} onChange={(e) => setCfg((p) => ({ ...p, errorCorrection: e.target.value as QrConfig['errorCorrection'] }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+              <select aria-label="תיקון שגיאות" value={cfg.errorCorrection} onChange={(e) => setCfg((p) => ({ ...p, errorCorrection: e.target.value as QrConfig['errorCorrection'] }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
                 <option value="L">L (7%)</option>
                 <option value="M">M (15%)</option>
                 <option value="Q">Q (25%)</option>
@@ -204,9 +204,9 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">כיתוב עברי מתחת לקוד</label>
-            <input type="text" value={cfg.caption} onChange={(e) => setCfg((p) => ({ ...p, caption: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input aria-label="כיתוב עברי מתחת לקוד" type="text" value={cfg.caption} onChange={(e) => setCfg((p) => ({ ...p, caption: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
           </div>
-          <select value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+          <select aria-label="גופן" value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
             {fonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
 

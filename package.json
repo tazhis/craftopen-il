@@ -9,11 +9,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify-core.mjs && node scripts/verify-print.mjs && node scripts/verify-collection.mjs && node scripts/verify-topology.mjs && node scripts/verify-terrain.mjs",
+    "verify": "node scripts/verify-core.mjs && node scripts/verify-workshop.mjs && node scripts/verify-print.mjs && node scripts/verify-collection.mjs && node scripts/verify-topology.mjs && node scripts/verify-terrain.mjs",
     "zip": "powershell -NoProfile -Command \"Add-Type -AssemblyName System.IO.Compression.FileSystem; if (Test-Path craftopen-dist.zip) { Remove-Item craftopen-dist.zip -Force }; [System.IO.Compression.ZipFile]::CreateFromDirectory('dist', 'craftopen-dist.zip')\""
   },
   "dependencies": {
     "fflate": "^0.8.4",
+    "harfbuzzjs": "^1.6.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
     "manifold-3d": "4.0.0",
