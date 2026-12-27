@@ -37,6 +37,7 @@ export function LicensePage() {
           <ul className="mt-3 space-y-2 text-sm text-slate-700">
             <li>• 100% מהעיבוד מתבצע מקומית בדפדפן (Client-Side בלבד).</li>
             <li>• תמונות דיוקן, רשימות שמות וגופנים אישיים אינם מועלים לשום שרת.</li>
+            <li>• בחירת אזור במפה פונה ל־OpenStreetMap ול־AWS לפי האזור המוצג. תמונות מפה שהעליתם מעובדות במכשיר. <a className="underline" href="./terrain-sources.txt" target="_blank" rel="noreferrer">מקורות הגבהים ורישיונות</a></li>
             <li>• עיצובים שמורים נשמרים ב-<code>localStorage</code> של הדפדפן שלכם וניתנים לגיבוי כקובץ JSON.</li>
             <li>• אפס קוקיז ואפס פרסומות; סטטיסטיקת כניסות והורדות אנונימית בלבד (GoatCounter קוד פתוח) — ללא שמות, ללא תמונות וללא פרטי עיצוב.</li>
           </ul>

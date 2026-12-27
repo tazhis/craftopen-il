@@ -3,6 +3,11 @@ import { studioIds } from '../lib/collection';
 /** Use renders of the three printable starter designs where available. */
 export function ToolCardArt({ id, compact = false }: { id: string; compact?: boolean }) {
   const heightClass = compact ? 'h-32' : 'h-40';
+  if (id === '3d-terrain') return (
+    <div className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-[#102538] to-[#18565a] '+heightClass}>
+      <img src="./samples/terrainart-0.webp" alt="תבליט של מכתש רמון" className="h-full object-contain transition-transform group-hover:scale-105"/>
+    </div>
+  );
   if (id === '3d-topology') return (
     <div dir="ltr" className={`flex w-full items-center justify-center overflow-hidden bg-gradient-to-tr from-slate-950 via-[#153347] to-slate-800 ${heightClass}`}>
       {[1,0,4].map(i => <img key={i} src={'./samples/topology-'+i+'.webp'} alt=""

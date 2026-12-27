@@ -371,7 +371,8 @@ export function Viewport3D({
             side: THREE.DoubleSide,
           })
         : new THREE.MeshStandardMaterial({
-            color: part.colorHex,
+            color: part.geometry.hasAttribute('color') ? '#ffffff' : part.colorHex,
+            vertexColors: part.geometry.hasAttribute('color'),
             roughness: isGold ? 0.34 : 0.42,
             metalness: isGold ? 0.16 : 0.06,
             wireframe,

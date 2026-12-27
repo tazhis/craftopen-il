@@ -86,12 +86,14 @@ export function Export3DButtons({
   toolId,
   filePrefix,
   modelTitle,
+  singleColor = false,
   onToast,
 }: {
   parts: MeshPart3D[];
   toolId: string;
   filePrefix: string;
   modelTitle: string;
+  singleColor?: boolean;
   onToast: (msg: string) => void;
 }) {
   const disabled = parts.length === 0;
@@ -105,11 +107,11 @@ export function Export3DButtons({
           const bytes = exportMultiColor3mf(parts, modelTitle);
           downloadBinaryFile(bytes, `${slugifyFilename(filePrefix, toolId)}.3mf`, 'model/3mf');
           trackDownload(toolId, '3mf');
-          onToast('קובץ 3MF צבעוני ל-Bambu/Orca/Prusa ירד בהצלחה!');
+          onToast(singleColor ? 'קובץ 3MF ירד בהצלחה' : 'קובץ 3MF צבעוני ל-Bambu/Orca/Prusa ירד בהצלחה!');
         }}
         className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
       >
-        <Layers className="h-3.5 w-3.5" /> 3MF צבעוני
+        <Layers className="h-3.5 w-3.5" /> {singleColor ? '3MF' : '3MF צבעוני'}
       </button>
       <button
         type="button"

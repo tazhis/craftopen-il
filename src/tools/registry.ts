@@ -63,6 +63,13 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     badge: 'כלי דגל',
   },
   {
+    id: '3d-terrain', route: '/3d-terrain', icon: 'box',
+    title: 'ממפה לתבליט תלת־ממדי', shortTitle: 'מפות ותבליטים',
+    category: 'הדפסת תלת-ממד', badge: 'חדש · טופוגרפיה',
+    description: 'העלאת צילום מפה, חיתוך והבלטת קווים או בחירת אזור בעולם לפי נתוני גובה. הדפסת תבליט רציף או מדורג עם בסיס שטוח.',
+    formats: ['3MF', 'Binary STL'],
+  },
+  {
     id: '3d-topology', route: '/3d-topology', icon: 'box',
     title: 'מחולל טופולוגיה ומסבכים', shortTitle: 'טופולוגיה 3D',
     category: 'הדפסת תלת-ממד', badge: 'חדש · TPMS',

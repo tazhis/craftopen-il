@@ -28,6 +28,7 @@ import { trackPageView } from './lib/analytics';
 
 const CollectionStudio = lazy(() => import('./tools/CollectionStudio'));
 const TopologyStudio = lazy(() => import('./tools/TopologyStudio'));
+const TerrainStudio = lazy(() => import('./tools/TerrainStudio'));
 
 function parseHashLocation(): { route: string; cfgParam: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
@@ -97,6 +98,10 @@ export function App() {
       </Suspense>
     );
     switch (route) {
+      case '/3d-terrain':
+        return <Suspense fallback={<div role="status" className="p-10 text-center">טוען את מחולל המפות…</div>}>
+          <TerrainStudio onBack={() => navigate('/tools/3d')} />
+        </Suspense>;
       case '/3d-topology':
         return <Suspense fallback={<div className="p-10 text-center" role="status">טוען את מחולל הטופולוגיה…</div>}>
           <TopologyStudio key={loc.cfgParam} shared={loc.cfgParam} onBack={() => navigate('/tools/3d')} />

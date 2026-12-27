@@ -1,9 +1,15 @@
 # CraftOpen · יוצר פתוח
 
 פלטפורמת קוד פתוח (**MIT**) וחינמית לחלוטין ליוצרי **לייזר, חריטה והדפסת תלת-ממד** בישראל.  
-כל הכלים פועלים 100% בדפדפן בפרטיות מלאה, עם רישיון מסחרי חופשי לייצור ומכירה.
+עיבוד הקבצים מתבצע מקומית בדפדפן. לשימוש במפות ובתכנים חיצוניים יש לבדוק את תנאי המקור.
 
-## מה כלול (27 כלים, מתוכם 21 עם ייצוא להדפסה בתלת־ממד)
+## מה כלול (28 כלים, מתוכם 22 עם ייצוא להדפסה בתלת־ממד)
+
+### [ממפה לתבליט תלת־ממדי](https://tazhis.github.io/craftopen-il/#/3d-terrain)
+
+- העלו, גררו או הדביקו מפת PNG, JPG או WebP. גררו את הפינות לחיתוך ובחרו אם להגביה אזורים כהים או בהירים. סף בהירות מפריד בין קווים לרקע. תבליט מתמונה מבוסס על בהירות ואינו מסיק גבהים גאוגרפיים.
+- בחרו אזור במפה, הזינו קואורדינטות או נסו את דוגמת מכתש רמון המצורפת. המפה המקוונת טוענת אריחי תצוגה מ־OpenStreetMap ונתוני גובה של Mapzen מ־AWS לפי האזור שנבחר. [ייחוס ומקורות](public/terrain-sources.txt).
+- שנו את אורך הצלע הארוכה, עובי הבסיס וגובה התבליט, והדפיסו משטח רציף או מדורג. צבעי הגובה משמשים להמחשה. קובצי STL ו־3MF מכילים גוף סגור אחד בגוון אחד. קנה המידה והגבהים משוערים ואינם מיועדים למדידה.
 
 ### [מחולל טופולוגיה ומסבכים](https://tazhis.github.io/craftopen-il/#/3d-topology)
 
@@ -63,4 +69,4 @@ npm run build
 
 ## English Summary
 
-**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (27 tools including 19 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser with complete privacy.
+**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (28 tools including 20 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.
