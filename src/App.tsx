@@ -27,6 +27,7 @@ import { preloadDefaultFonts } from './lib/fontEngine';
 import { trackPageView } from './lib/analytics';
 
 const CollectionStudio = lazy(() => import('./tools/CollectionStudio'));
+const TopologyStudio = lazy(() => import('./tools/TopologyStudio'));
 
 function parseHashLocation(): { route: string; cfgParam: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
@@ -96,6 +97,10 @@ export function App() {
       </Suspense>
     );
     switch (route) {
+      case '/3d-topology':
+        return <Suspense fallback={<div className="p-10 text-center" role="status">טוען את מחולל הטופולוגיה…</div>}>
+          <TopologyStudio key={loc.cfgParam} shared={loc.cfgParam} onBack={() => navigate('/tools/3d')} />
+        </Suspense>;
       case '/':
         return <HomePage navigate={navigate} onLaunchSiddurPreset={launchSiddurPreset} />;
       case '/tools':

@@ -31,7 +31,7 @@ export function Slider3D({
       <div className="mb-0.5 flex justify-between text-xs">
         <span className="text-slate-600">{label}</span>
         <span className="font-bold tabular-nums text-slate-900">
-          {value}
+          <bdi dir="ltr">{value}</bdi>
           {unit ? ` ${unit}` : ''}
         </span>
       </div>

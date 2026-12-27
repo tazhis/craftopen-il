@@ -549,15 +549,15 @@ export function HomePage({ navigate, onLaunchSiddurPreset }: HomePageProps) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <button
             type="button"
-            onClick={() => navigate('/3d-gyro')}
+            onClick={() => navigate('/3d-topology')}
             className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md cursor-pointer"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 transition group-hover:bg-slate-900 group-hover:text-amber-400">
               <Orbit className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">ספינר עם שם</div>
-              <div className="text-xs text-slate-500">טבעות נעות בהדפסה אחת</div>
+              <div className="text-sm font-bold text-slate-900">מחולל טופולוגיה</div>
+              <div className="text-xs text-slate-500">מבנים נקבוביים ומסבכים</div>
             </div>
           </button>
 

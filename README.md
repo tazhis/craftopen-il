@@ -3,7 +3,13 @@
 פלטפורמת קוד פתוח (**MIT**) וחינמית לחלוטין ליוצרי **לייזר, חריטה והדפסת תלת-ממד** בישראל.  
 כל הכלים פועלים 100% בדפדפן בפרטיות מלאה, עם רישיון מסחרי חופשי לייצור ומכירה.
 
-## מה כלול (26 כלים, מתוכם 20 עם ייצוא להדפסה בתלת־ממד)
+## מה כלול (27 כלים, מתוכם 21 עם ייצוא להדפסה בתלת־ממד)
+
+### [מחולל טופולוגיה ומסבכים](https://tazhis.github.io/craftopen-il/#/3d-topology)
+
+- במצב **מבנה מחזורי** בוחרים Gyroid, Diamond, Schwarz P או I-WP ומשנים את הצורה החיצונית, מספר התאים, עוצמת המילוי, מפל הצפיפות והפיתול. החישוב שומר את הגוף המחובר הגדול ביותר. אחוז החומר מחושב מנפח המודל ביחס למעטפת המלאה.
+- במצב **מסבך לפי עומס** בוחרים שני עיגונים קבועים מתוך שלוש פריסות ולוחצים על נקודת כוח ברשת. החישוב משתמש בשיטת Ground Structure עם מוטות ציריים, כוח יחידה במישור וחלוקה איטרטיבית של חומר לפי הכוחות במוטות. פרופיל המסבך עובר סינון, עיגול והוספת חורי חיבור לפני הפיכתו לגוף תלת־ממדי. זהו כלי לחקר צורות. אין בו אימות חוזק לחלק המודפס.
+- **חתך שכבה** מציג את החומר בגובה הנבחר במודל הסופי. SVG מייצא את קווי החתך במילימטרים ללא קיזוז קרף. STL ו־3MF מייצאים את הגוף המלא. קישור השיתוף שומר את פרמטרי המבנה והצבע.
 
 ### הדפסת תלת-ממד (3MF צבעוני ל-AMS + Binary STL)
 1. **חנוכייה תלת-ממדית מפוסלת (`#/3d-hanukkiah`)** — 3 סגנונות אדריכליים (שער ירושלים, גלים מודרניים וקני מנורה קלאסיים), 8 קנים שווים + שמש מוגבה, התאמה לנרות/שמן/LED וכיתוב עברי בחזית.
@@ -57,4 +63,4 @@ npm run build
 
 ## English Summary
 
-**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (26 tools including 18 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser with complete privacy.
+**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (27 tools including 19 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser with complete privacy.

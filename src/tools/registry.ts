@@ -62,6 +62,13 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     featured: true,
     badge: 'כלי דגל',
   },
+  {
+    id: '3d-topology', route: '/3d-topology', icon: 'box',
+    title: 'מחולל טופולוגיה ומסבכים', shortTitle: 'טופולוגיה 3D',
+    category: 'הדפסת תלת-ממד', badge: 'חדש · TPMS',
+    description: 'מבנים נקבוביים מסוג Gyroid, Diamond, Schwarz P ו־I-WP או אופטימיזציה של מסבך לפי עיגונים וכיוון כוח. חתכים בגובה לבחירה.',
+    formats: ['3MF', 'Binary STL', 'SVG לייזר'],
+  },
   ...studioIds.map((kind): ToolRegistryEntry => {
     const { title, shortTitle, description, laser } = studios[kind];
     const id = '3d-' + kind;
