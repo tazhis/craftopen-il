@@ -1,3 +1,5 @@
+import { parseGpx, drawTrack } from './gpx';
+import { fullCrop } from './terrain';
 import { Color } from 'three';
 import { metersPerPixel, reliefColor, terrarium, tileWindow, type Raster } from './terrain';
 
@@ -72,4 +74,27 @@ export async function elevation(region:Region|null,signal:AbortSignal):Promise<S
   ctx.putImageData(pixels,0,0);
   return {w:side,h:side,data,preview:ctx.canvas,metersPerPixel:metersPerPixel(lat,zoom),
     label:region ? lat.toFixed(4)+', '+lon.toFixed(4) : 'מכתש רמון והסביבה'};
+}
+
+export async function gpxSource(file:File,signal:AbortSignal):Promise<Source> {
+  if(file.size>12*1024*1024) throw new Error('בחרו קובץ GPX עד 12 MB.');
+  const track=parseGpx(await file.text());
+  signal.throwIfAborted();
+  const {side,lat,zoom}=track.region;
+  let source:Source;
+  try {
+    source=await elevation(track.region,signal);
+  } catch {
+    signal.throwIfAborted();
+    track.offline=true;
+    source={w:side,h:side,metersPerPixel:metersPerPixel(lat,zoom),data:new Float32Array(side*side),
+      preview:canvas(side,side).canvas,label:file.name};
+  }
+  const ctx=canvas(512,512);
+  ctx.fillStyle='#dae7ed';
+  ctx.fillRect(0,0,512,512);
+  ctx.drawImage(source.preview,0,0,512,512);
+  drawTrack(ctx,track,fullCrop,9,'white');
+  drawTrack(ctx,track,fullCrop,5,'#ed1649');
+  return {...source,track,preview:ctx.canvas,label:file.name};
 }

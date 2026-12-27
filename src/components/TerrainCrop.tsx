@@ -36,7 +36,7 @@ export function TerrainCrop({src,crop,set}:{src:Source; crop:Crop; set:(v:Crop)=
           const bottom=d.handle.includes('s')?clamp(y+h+dy,y+.1,1):y+h;
           set({x:left,y:top,w:right-left,h:bottom-top});
         }}>
-        <canvas ref={preview} width={src.w} height={src.h} aria-label="מפת מקור לחיתוך" className="block w-full cursor-move"/>
+        <canvas ref={preview} width={src.preview.width} height={src.preview.height} aria-label="מפת מקור לחיתוך" className="block w-full cursor-move"/>
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute border-2 border-white outline-1 outline-teal-900"
             style={{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',boxShadow:'0 0 0 500px #0718289c'}}/>

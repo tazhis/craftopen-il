@@ -1,7 +1,8 @@
+import { trackMask, type Track } from './gpx.ts';
 import { BufferGeometry, Float32BufferAttribute, Color } from 'three';
 import type { MeshPart3D } from './export3d';
 
-export type Raster = { w:number; h:number; data:Float32Array; metersPerPixel?:number };
+export type Raster = { w:number; h:number; data:Float32Array; metersPerPixel?:number; track?:Track };
 export type Crop = { x:number; y:number; w:number; h:number };
 export const fullCrop:Crop = { x:0, y:0, w:1, h:1 };
 export const clamp = (n:number, min=0, max=1) => Math.min(max, Math.max(min,n));
@@ -28,6 +29,7 @@ export function tileWindow(lat:number,lon:number,zoom:number,side:number) {
 }
 
 export type Relief = {
+  trailWidth?:number; trailHeight?:number;
   src:Raster; crop:Crop; size:number; base:number; height:number; resolution:number;
   smooth:number; steps:number; invert:boolean; threshold:number; shaded:boolean;
 };
@@ -71,7 +73,8 @@ export function sampleRelief(c:Relief) {
     if (c.invert && max!==min) t=1-t;
     field[i]=c.steps ? Math.round(t*c.steps)/c.steps : t;
   }
-  return {field,cols,rows,width:c.size*w/length,depth:c.size*h/length,low,high,flat:max===min};
+  const trail=src.track ? trackMask(src.track,crop,cols,rows,(c.trailWidth??2)*(c.resolution-1)/c.size) : null;
+  return {trail,field,cols,rows,width:c.size*w/length,depth:c.size*h/length,low,high,flat:max===min};
 }
 
 const palette=['#174e63','#31a097','#aacc87','#e9c980','#b2754c','#fff8e7'].map(hex=>new Color(hex));
@@ -83,12 +86,14 @@ export function reliefColor(t:number, out:Color) {
 export function buildRelief(c:Relief, grid=sampleRelief(c)):MeshPart3D {
   const {field,cols,rows,width,depth}=grid;
   const vertices:number[]=[], faces:number[]=[], colors:number[]=[];
-  const color=new Color();
+  const color=new Color(),trailColor=new Color('#ed1649');
   for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
     const i=y*cols+x;
-    vertices.push(width*(x/(cols-1)-0.5), depth*(0.5-y/(rows-1)), c.base+c.height*field[i]);
+    const coverage=(grid.trail?.[i]??0)/255;
+    vertices.push(width*(x/(cols-1)-0.5), depth*(0.5-y/(rows-1)), c.base+c.height*field[i]+coverage*(c.trailHeight??1.6));
     if(c.shaded) {
       reliefColor(field[i],color);
+      if(coverage) color.lerp(trailColor,coverage);
       colors.push(color.r,color.g,color.b);
     }
     if (x+1<cols && y+1<rows) faces.push(i,i+cols,i+1, i+1,i+cols,i+cols+1);
