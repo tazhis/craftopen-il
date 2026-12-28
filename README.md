@@ -3,13 +3,17 @@
 פלטפורמת קוד פתוח (**MIT**) וחינמית לחלוטין ליוצרי **לייזר, חריטה והדפסת תלת-ממד** בישראל.  
 עיבוד הקבצים מתבצע מקומית בדפדפן. לשימוש במפות ובתכנים חיצוניים יש לבדוק את תנאי המקור.
 
-## מה כלול (29 כלים, מתוכם 22 עם ייצוא להדפסה בתלת־ממד)
+## מה כלול (30 כלים, מתוכם 23 עם ייצוא להדפסה בתלת־ממד)
 
 ### [מחשבון תמחור הדפסות](https://tazhis.github.io/craftopen-il/#/print-pricing)
 
 מזינים משקל בגרמים ומחיר לק״ג לכל חומר, שעות ודקות ליחידה, עלויות חשמל ומכונה, עבודה, אריזה, משלוח, כמות, תוספת לעלות ומע״מ. ההכנה והמשלוח נספרים פעם אחת להזמנה. תעריפי הפתיחה הם דוגמאות. המחיר ליחידה מעוגל כלפי מעלה לאגורה ומוכפל בכמות. אפשר להעתיק ללקוח הצעה שאינה כוללת את פירוט העלויות והרווח.
 
 ממחוללים עם אומדן PLA אפשר לפתוח את המחשבון בלשונית חדשה עם אומדן המשקל והזמן. לפני הצעת מחיר מומלץ להחליף אותם בערכים מהסלייסר.
+
+### [מקשים למקלדת · Keycaps](https://tazhis.github.io/craftopen-il/#/3d-keycaps)
+
+17 עיצובים עם חיות, סמלים, כיתוב ומקש חלק. רוחב 1u עד 1.75u, מתג מרכזי יחיד וחיבור צלב בסגנון MX. מידות החריצים מבוססות על [KeyV2](https://github.com/rsheldiii/KeyV2/blob/master/src/functions.scad). מומלץ להדפיס דוגמית לפני המקש המלא ולבדוק את המרווח וההתאמה. בייצוא 3MF הצבעים נפרדים וב־STL המקש מאוחד.
 
 ### [ממפה לתבליט תלת־ממדי](https://tazhis.github.io/craftopen-il/#/3d-terrain)
 
@@ -76,4 +80,4 @@ npm run build
 
 ## English Summary
 
-**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (29 tools including 20 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, [HarfBuzz.js](public/harfbuzzjs-LICENSE.txt), and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.
+**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (30 tools including 21 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, [HarfBuzz.js](public/harfbuzzjs-LICENSE.txt), and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.

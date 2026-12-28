@@ -3,6 +3,12 @@ import { studioIds } from '../lib/collection';
 /** Use renders of the three printable starter designs where available. */
 export function ToolCardArt({ id, compact = false }: { id: string; compact?: boolean }) {
   const heightClass = compact ? 'h-32' : 'h-40';
+  if (id === '3d-keycaps') return (
+    <div dir="ltr" className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-teal-100 via-slate-50 to-orange-100 '+heightClass}>
+      {[2,0,3].map(i => <img key={i} src={'./samples/capsart-'+i+'.webp'} alt=""
+        className={'shrink-0 object-contain transition-transform group-hover:scale-105 '+(i===0?'z-10 -mx-[13%] w-[53%]':'w-[41%]')} />)}
+    </div>
+  );
   if (id === '3d-terrain') return (
     <div className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-[#102538] to-[#18565a] '+heightClass}>
       <img src="./samples/terrainart-0.webp" alt="תבליט של מכתש רמון" className="h-full object-contain transition-transform group-hover:scale-105"/>

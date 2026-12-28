@@ -63,6 +63,13 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     badge: 'כלי דגל',
   },
   {
+    id: '3d-keycaps', route: '/3d-keycaps', icon: 'box',
+    title: 'מחולל מקשים למקלדת · Keycaps', shortTitle: 'מקשים למקלדת',
+    category: 'הדפסת תלת-ממד', badge: 'חדש · MX',
+    description: 'מקשים למקלדת מכנית עם חיות, סמלים וכיתוב אישי. בחירת מידות וצבעים והדפסת דוגמית לכיול חיבור הצלב.',
+    formats: ['3MF צבעוני', 'Binary STL'],
+  },
+  {
     id: '3d-terrain', route: '/3d-terrain', icon: 'box',
     title: 'ממפה לתבליט תלת־ממדי', shortTitle: 'מפות ותבליטים',
     category: 'הדפסת תלת-ממד', badge: 'חדש · טופוגרפיה',

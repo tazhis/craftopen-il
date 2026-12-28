@@ -28,6 +28,7 @@ const CoasterStand3DStudio = lazy(() => import('./tools/CoasterStand3DStudio').t
 const PrintPricing = lazy(()=>import('./tools/PrintPricing'));
 const CollectionStudio = lazy(() => import('./tools/CollectionStudio'));
 const TopologyStudio = lazy(() => import('./tools/TopologyStudio'));
+const KeycapStudio = lazy(() => import('./tools/KeycapStudio'));
 const TerrainStudio = lazy(() => import('./tools/TerrainStudio'));
 
 function parseHashLocation(): { route: string; cfgParam: string | null } {
@@ -94,6 +95,10 @@ export function App() {
       </Suspense>
     );
     switch (route) {
+      case '/3d-keycaps':
+        return <Suspense fallback={<div role="status" className="p-10 text-center">טוען את מחולל המקשים…</div>}>
+          <KeycapStudio onBack={() => navigate('/tools/3d')} />
+        </Suspense>;
       case '/3d-terrain':
         return <Suspense fallback={<div role="status" className="p-10 text-center">טוען את מחולל המפות…</div>}>
           <TerrainStudio onBack={() => navigate('/tools/3d')} />
