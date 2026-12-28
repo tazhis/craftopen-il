@@ -63,6 +63,15 @@ assert.equal(verdict({ sellingPrice: 150 }), 'caution');
 assert.equal(verdict({ marketLow: 0, marketHigh: 0 }), 'unchecked');
 assert.equal(verdict({ hasSaleRights: false }), 'unchecked');
 assert.equal(check({ marketLow: 10, marketHigh: 20 }, 'market'), 'bad');
+// One market price is only one end of the range
+assert.equal(check({ sellingPrice: 118, marketLow: 100, marketHigh: 0 }, 'market'), 'missing');
+assert.equal(verdict({ sellingPrice: 118, marketLow: 100, marketHigh: 0 }), 'unchecked');
+assert.equal(check({ sellingPrice: 118, marketLow: 130, marketHigh: 0 }, 'market'), 'good');
+assert.equal(check({ sellingPrice: 118, marketLow: 0, marketHigh: 160 }, 'market'), 'missing');
+assert.equal(check({ sellingPrice: 118, marketLow: 0, marketHigh: 110 }, 'market'), 'bad');
+// Both prices, in either order
+assert.equal(check({ sellingPrice: 118, marketLow: 160, marketHigh: 100 }, 'market'), 'good');
+assert.equal(check({ sellingPrice: 150, marketLow: 100, marketHigh: 160 }, 'market'), 'warn');
 assert.equal(check({ monthlyDemand: 500 }, 'volume'), 'warn');
 assert.equal(check({ fixedMonthlyCosts: 5000 }, 'volume'), 'bad');
 assert.equal(check({ minProfitPerPrintHour: 50 }, 'time'), 'warn');

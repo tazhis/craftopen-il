@@ -249,18 +249,29 @@ function marginCheck(input: PrintPricingInputs, outcome: PriceOutcome): Sellabil
 
 function marketCheck(input: PrintPricingInputs, breakEven: number | null): SellabilityCheck {
   const base = { id: 'market', title: 'מחיר מול השוק' } as const;
-  const known = [input.marketLow, input.marketHigh].filter((price) => price > 0);
-  if (!known.length) return { ...base, status: 'missing', detail: 'הזינו מחירים של מוצרים דומים כדי להשוות.' };
-  const low = Math.min(...known);
-  const high = Math.max(...known);
+  const { marketLow, marketHigh, sellingPrice } = input;
+  if (marketLow <= 0 && marketHigh <= 0) {
+    return { ...base, status: 'missing', detail: 'הזינו מחירים של מוצרים דומים כדי להשוות.' };
+  }
+  // One price is only one end of the range, so it can't stand in for the other end
+  if (marketHigh <= 0) {
+    return sellingPrice <= marketLow
+      ? { ...base, status: 'good', detail: 'המחיר לא גבוה מהמחיר הנמוך בשוק. אולי אפשר להעלות אותו.' }
+      : { ...base, status: 'missing', detail: 'המחיר מעל המחיר הנמוך בשוק. הזינו גם מחיר גבוה כדי להשלים את ההשוואה.' };
+  }
+  const low = marketLow > 0 ? Math.min(marketLow, marketHigh) : null;
+  const high = Math.max(marketLow, marketHigh);
   if (breakEven === null || breakEven > high) {
     return { ...base, status: 'bad', detail: 'גם מכירה ללא רווח תהיה יקרה מהמתחרים. צריך להוזיל את הייצור.' };
   }
-  if (input.sellingPrice > high) return { ...base, status: 'bad', detail: `המחיר גבוה מהמחיר הגבוה בשוק (${ils(high)}).` };
-  if (input.sellingPrice > (low + high) / 2) {
+  if (sellingPrice > high) return { ...base, status: 'bad', detail: `המחיר גבוה מהמחיר הגבוה בשוק (${ils(high)}).` };
+  if (low === null) {
+    return { ...base, status: 'missing', detail: 'המחיר לא עובר את המחיר הגבוה בשוק. הזינו גם מחיר נמוך כדי להשלים את ההשוואה.' };
+  }
+  if (sellingPrice > (low + high) / 2) {
     return { ...base, status: 'warn', detail: 'המחיר בחלק העליון של הטווח. צריך יתרון ברור על המתחרים.' };
   }
-  if (input.sellingPrice < low) return { ...base, status: 'good', detail: 'המחיר נמוך מהמתחרים. אולי אפשר להעלות אותו.' };
+  if (sellingPrice < low) return { ...base, status: 'good', detail: 'המחיר נמוך מהמתחרים. אולי אפשר להעלות אותו.' };
   return { ...base, status: 'good', detail: 'המחיר בחלק התחתון של טווח המתחרים.' };
 }
 
