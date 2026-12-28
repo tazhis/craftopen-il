@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Sparkles, ShieldCheck } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { LogoMark } from './LogoMark';
 import { TOOL_COUNT, PRINTABLE_COUNT } from '../tools/registry';
 
 interface NavbarProps {
@@ -42,7 +43,7 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#FAF9F6]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Brand */}
         <button
@@ -50,19 +51,11 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
           onClick={() => handleNav('/')}
           className="flex shrink-0 items-center gap-2.5 text-right whitespace-nowrap transition-opacity hover:opacity-85 cursor-pointer"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-amber-400 shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
-              CraftOpen
-              <span className="text-slate-400 font-normal text-sm">|</span>
-              <span className="font-serif-he text-amber-700">יוצר פתוח</span>
-            </span>
-          </span>
-          <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 xl:inline-flex">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            100% חינם · קוד פתוח
+          <LogoMark />
+          <span className="flex items-center gap-2.5 font-display text-base font-bold text-slate-900">
+            CraftOpen
+            <span aria-hidden="true" className="h-4 w-px bg-slate-300" />
+            יוצר פתוח
           </span>
         </button>
 
@@ -75,10 +68,10 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
                 key={item.route}
                 type="button"
                 onClick={() => handleNav(item.route)}
-                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-700 hover:bg-slate-200/60 hover:text-slate-950'
+                    ? 'bg-slate-100 text-slate-950'
+                    : 'text-slate-600 hover:text-slate-950'
                 }`}
               >
                 {item.label}
@@ -92,15 +85,16 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
           <button
             type="button"
             onClick={() => handleNav('/siddur')}
-            className="hidden shrink-0 whitespace-nowrap rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 sm:inline-flex cursor-pointer"
+            className="hidden shrink-0 whitespace-nowrap rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 sm:inline-flex cursor-pointer"
           >
             התחל לעצב בחינם
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden cursor-pointer"
-            aria-label="פתח תפריט"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-800 lg:hidden cursor-pointer"
+            aria-label={mobileOpen ? 'סגור תפריט' : 'פתח תפריט'}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -119,7 +113,7 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
                   type="button"
                   onClick={() => handleNav(item.route)}
                   className={`rounded-lg px-3 py-2.5 text-right text-sm font-medium cursor-pointer ${
-                    active ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+                    active ? 'bg-slate-100 text-slate-950' : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {item.label}
