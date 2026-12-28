@@ -63,7 +63,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
               trackDownload('3d-vessel', '3mf');
               showToast('קובץ 3MF צבעוני ירד בהצלחה!');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Layers className="h-3.5 w-3.5" /> 3MF צבעוני
           </button>
@@ -75,7 +75,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
               trackDownload('3d-vessel', 'stl');
               showToast('קובץ STL ירד בהצלחה!');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> STL
           </button>
@@ -119,7 +119,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
                   type="button"
                   onClick={() => setCfg((p) => ({ ...p, profile: id }))}
                   className={`rounded-lg border py-1.5 text-xs font-semibold cursor-pointer ${
-                    cfg.profile === id ? 'border-amber-600 bg-amber-50 text-amber-950' : 'border-slate-200 bg-white text-slate-700'
+                    cfg.profile === id ? 'border-brand-600 bg-brand-50 text-brand-950' : 'border-slate-200 bg-white text-slate-700'
                   } ${id === 'twist' ? 'col-span-2' : ''}`}
                 >
                   {label}
@@ -165,7 +165,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
               <div className="mb-1 text-[11px] font-bold text-slate-700">צבע גוף</div>
               <div className="flex flex-wrap gap-1.5">
                 {FILAMENT_SWATCHES.map((sw) => (
-                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, baseColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.baseColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-amber-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
+                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, baseColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.baseColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-brand-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
                 ))}
               </div>
             </div>
@@ -173,12 +173,12 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
               <div className="mb-1 text-[11px] font-bold text-slate-700">צבע טקסט, שפה ומכסה</div>
               <div className="flex flex-wrap gap-1.5">
                 {FILAMENT_SWATCHES.map((sw) => (
-                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, accentColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.accentColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-amber-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
+                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, accentColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.accentColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-brand-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
                 ))}
               </div>
             </div>
           </div>
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-900">
+          <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-xs leading-5 text-brand-900">
             {mode === 'tzedakah' ? 'מכסה נפרד עם חריץ למטבעות מונח לצד הקופה.'
               : mode === 'planter' ? 'העציץ מתרחב כלפי מעלה וכולל חור ניקוז בתחתית.'
               : 'לכוס העטים יש תחתית סגורה ופתח רחב ללא מכסה.'}

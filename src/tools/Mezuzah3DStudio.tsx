@@ -68,7 +68,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
               trackDownload('3d-mezuzah', '3mf');
               showToast('קובץ 3MF צבעוני ירד בהצלחה!');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Layers className="h-3.5 w-3.5" /> 3MF צבעוני
           </button>
@@ -80,7 +80,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
               trackDownload('3d-mezuzah', 'stl');
               showToast('קובץ STL ירד בהצלחה!');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> STL
           </button>
@@ -156,15 +156,15 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
           <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold text-slate-800">
             <label className="flex cursor-pointer items-center justify-between">
               <span>אות ש׳ בולטת למעלה</span>
-              <input type="checkbox" checked={cfg.showShin} onChange={(e) => setCfg((p) => ({ ...p, showShin: e.target.checked }))} className="accent-amber-600" />
+              <input type="checkbox" checked={cfg.showShin} onChange={(e) => setCfg((p) => ({ ...p, showShin: e.target.checked }))} className="accent-brand-600" />
             </label>
             <label className="flex cursor-pointer items-center justify-between">
               <span>לשוניות הברגה (חורי 3.3 מ״מ)</span>
-              <input type="checkbox" checked={cfg.addScrewTabs} onChange={(e) => setCfg((p) => ({ ...p, addScrewTabs: e.target.checked }))} className="accent-amber-600" />
+              <input type="checkbox" checked={cfg.addScrewTabs} onChange={(e) => setCfg((p) => ({ ...p, addScrewTabs: e.target.checked }))} className="accent-brand-600" />
             </label>
             <label className="flex cursor-pointer items-center justify-between">
               <span>פסי עיטור צמודים לחזית</span>
-              <input type="checkbox" checked={Boolean(cfg.addTrimBands)} onChange={(e) => setCfg((p) => ({ ...p, addTrimBands: e.target.checked }))} className="accent-amber-600" />
+              <input type="checkbox" checked={Boolean(cfg.addTrimBands)} onChange={(e) => setCfg((p) => ({ ...p, addTrimBands: e.target.checked }))} className="accent-brand-600" />
             </label>
           </div>
 
@@ -182,7 +182,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
               <div className="mb-1 text-[11px] font-bold text-slate-700">צבע גוף</div>
               <div className="flex flex-wrap gap-1.5">
                 {FILAMENT_SWATCHES.map((sw) => (
-                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, baseColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.baseColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-amber-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
+                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, baseColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.baseColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-brand-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
                 ))}
               </div>
             </div>
@@ -190,7 +190,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
               <div className="mb-1 text-[11px] font-bold text-slate-700">צבע ש׳ וטקסט</div>
               <div className="flex flex-wrap gap-1.5">
                 {FILAMENT_SWATCHES.map((sw) => (
-                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, accentColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.accentColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-amber-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
+                  <button key={sw.id} type="button" title={sw.label} onClick={() => setCfg((p) => ({ ...p, accentColor: sw.hex }))} className={`h-6 w-6 rounded-full border-2 cursor-pointer ${cfg.accentColor.toUpperCase() === sw.hex.toUpperCase() ? 'border-brand-600 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: sw.hex }} />
                 ))}
               </div>
             </div>

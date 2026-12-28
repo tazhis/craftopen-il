@@ -86,7 +86,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Type className="h-3.5 w-3.5 text-amber-600" /> סוג השלט
+              <Type className="h-3.5 w-3.5 text-brand-600" /> סוג השלט
             </label>
             <div className="grid grid-cols-1 gap-1.5">
               {MODES.map((m) => (
@@ -149,7 +149,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
                       onClick={() => setCfg((p) => ({ ...p, plaqueShape: s.id }))}
                       className={`rounded-lg border py-1.5 text-[11px] font-bold cursor-pointer ${
                         cfg.plaqueShape === s.id
-                          ? 'border-amber-600 bg-amber-50 text-amber-950'
+                          ? 'border-brand-600 bg-brand-50 text-brand-950'
                           : 'border-slate-200 bg-white text-slate-700'
                       }`}
                     >
@@ -185,7 +185,7 @@ export function Nameplate3DStudio({ onBack }: { onBack: () => void }) {
                   type="checkbox"
                   checked={cfg.addMountHoles}
                   onChange={(e) => setCfg((p) => ({ ...p, addMountHoles: e.target.checked }))}
-                  className="accent-amber-600"
+                  className="accent-brand-600"
                 />
               </label>
             </>

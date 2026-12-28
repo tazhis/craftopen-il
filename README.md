@@ -88,4 +88,6 @@ npm run build
 
 ## מפתחים ותורמים
 
+[Alexander Rudyak (@AlexRudyak)](https://github.com/AlexRudyak) עיצב את דף הבית, קטלוג הכלים, הניווט וממשקי המחוללים במסגרת [עדכון העיצוב](https://github.com/tazhis/craftopen-il/commit/16a8240d4cd6c08b8c09b225ec4cfa3f3cdea343).
+
 תודה ל־[Alexander Rudyak (@AlexRudyak)](https://github.com/AlexRudyak) על [תרומת מחשבון עלויות ההדפסה וכדאיות המכירה ובדיקותיו](https://github.com/tazhis/craftopen-il/pull/1). החישובים שולבו [במחשבון התמחור והצעות המחיר](https://tazhis.github.io/craftopen-il/#/print-pricing). [עמוד התורמים](https://tazhis.github.io/craftopen-il/#/contributors).

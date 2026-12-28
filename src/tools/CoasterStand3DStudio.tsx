@@ -100,7 +100,7 @@ export function CoasterStand3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Flower2 className="h-3.5 w-3.5 text-amber-600" /> מצב עבודה
+              <Flower2 className="h-3.5 w-3.5 text-brand-600" /> מצב עבודה
             </label>
             <div className="grid grid-cols-2 gap-1.5">
               {([['mandala-coaster', 'תחתית מנדלה'], ['phone-stand', 'מעמד טלפון 3D']] as Array<[CoasterStandMode, string]>).map(([id, label]) => (
@@ -138,7 +138,7 @@ export function CoasterStand3DStudio({ onBack }: { onBack: () => void }) {
                       onClick={() => setCfg((p) => ({ ...p, pattern: pt.id }))}
                       className={`rounded-lg border py-1.5 text-xs font-semibold cursor-pointer ${
                         cfg.pattern === pt.id
-                          ? 'border-amber-600 bg-amber-50 text-amber-950'
+                          ? 'border-brand-600 bg-brand-50 text-brand-950'
                           : 'border-slate-200 bg-white text-slate-700'
                       }`}
                     >
@@ -197,7 +197,7 @@ export function CoasterStand3DStudio({ onBack }: { onBack: () => void }) {
                   type="checkbox"
                   checked={cfg.includeHolder}
                   onChange={(e) => setCfg((p) => ({ ...p, includeHolder: e.target.checked }))}
-                  className="accent-amber-600"
+                  className="accent-brand-600"
                 />
               </label>
 

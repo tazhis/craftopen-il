@@ -34,7 +34,7 @@ export function StlDownload({ build, filename, tool, prepared }: {
   return (
     <>
       <button type="button" onClick={download} disabled={!build || busy} aria-busy={busy}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-800 disabled:opacity-60">
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Box className="h-4 w-4" />}
         {busy ? 'מכין STL…' : 'STL להדפסה'}
       </button>

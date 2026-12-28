@@ -98,7 +98,7 @@ export function Hanukkiah3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Flame className="h-3.5 w-3.5 text-amber-600" /> סגנון אדריכלי
+              <Flame className="h-3.5 w-3.5 text-brand-600" /> סגנון אדריכלי
             </label>
             <div className="grid grid-cols-1 gap-1.5">
               {STYLES.map((s) => (
@@ -134,7 +134,7 @@ export function Hanukkiah3DStudio({ onBack }: { onBack: () => void }) {
                   }
                   className={`rounded-lg border px-2.5 py-1.5 text-right text-xs font-semibold cursor-pointer ${
                     cfg.candleType === ct.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
@@ -158,7 +158,7 @@ export function Hanukkiah3DStudio({ onBack }: { onBack: () => void }) {
                   key={txt}
                   type="button"
                   onClick={() => setCfg((p) => ({ ...p, text: txt }))}
-                  className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  className="rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-900 hover:bg-brand-100 cursor-pointer"
                 >
                   {txt}
                 </button>

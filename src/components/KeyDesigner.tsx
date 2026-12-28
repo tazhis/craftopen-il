@@ -6,7 +6,7 @@ import { artFor, packs, traceImage, traceSymbol } from '../lib/keyArt';
 import { designs, styles, theme, type Cap } from '../lib/keycaps';
 
 export const option=(active=false)=>'cursor-pointer rounded-lg border py-2 px-2 text-xs font-bold transition disabled:opacity-50 disabled:cursor-default '+
-  (active?'border-slate-900 text-white bg-slate-900':'bg-white text-slate-700 border-slate-200 hover:border-teal-600');
+  (active?'border-slate-900 text-white bg-slate-900':'bg-white text-slate-700 border-slate-200 hover:border-brand-600');
 const groups=['חיות','סמלים','אישי',...packs.map(pack=>pack.title),'תמונה'];
 const colors={body:'גוף',face:'עיצוב',accent:'הדגשה',ink:'פרטים'};
 const groupOf=(index:number)=>index<9?0:index<15?1:2;
@@ -50,7 +50,7 @@ function Upload({update}:Pick<Props,'update'>){
         value={symbol} onChange={e=>setSymbol(e.target.value)} placeholder="סמל משלכם, למשל ♥" maxLength={12}/>
       <button className={option()} disabled={!symbol.trim()}>שימוש בסמל</button>
     </form>
-    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-teal-600 p-4 font-bold text-teal-800">
+    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-brand-600 p-4 font-bold text-brand-800">
       <ImagePlus size={18}/> {loading?'טוען…':'בחירת PNG, JPG או SVG'}
       <input type="file" className="sr-only" disabled={loading} accept="image/png,image/jpeg,image/svg+xml" onChange={e=>{
         const file=e.target.files?.[0];e.target.value='';if(file)void load(file);
@@ -75,12 +75,12 @@ export function KeyDesigner({p,update}:Props){
     const {body,face}=packs[index];
     update({art:artFor(name),body,face:name==='אוצר'?'#ff764c':face});
   }
-  const card=(active:boolean)=>'flex cursor-pointer flex-col items-center rounded-xl border py-1 text-[11px] font-bold hover:border-teal-600 '+
-    (active?'border-teal-700 bg-teal-50 text-teal-800 ring-1 ring-teal-700':'border-slate-200 bg-slate-50');
+  const card=(active:boolean)=>'flex cursor-pointer flex-col items-center rounded-xl border py-1 text-[11px] font-bold hover:border-brand-600 '+
+    (active?'border-brand-700 bg-brand-50 text-brand-800 ring-1 ring-brand-700':'border-slate-200 bg-slate-50');
   return <>
     <div className="flex items-center justify-between">
       <strong className="text-sm">עיצוב המקש</strong>
-      <button className="flex cursor-pointer items-center gap-1 font-bold text-teal-700" onClick={()=>{
+      <button className="flex cursor-pointer items-center gap-1 font-bold text-brand-700" onClick={()=>{
         const n=Math.floor(Math.random()*33);
         if(n<15) select(n);
         else {const name=packs.flatMap(pack=>pack.names)[n-15];icon(packs.findIndex(pack=>pack.names.includes(name)),name);}

@@ -164,6 +164,7 @@ export function App() {
           <p className="my-4">CraftOpen נבנה בקוד פתוח. תודה למי שמפתחים, בודקים ומשתפים רעיונות.</p>
           <article className="my-6 rounded-2xl border border-teal-200 bg-teal-50 p-6">
             <a href="https://github.com/AlexRudyak" className="text-xl font-bold underline">Alexander Rudyak · @AlexRudyak</a>
+            <p className="my-3">עיצוב דף הבית, קטלוג הכלים, הניווט וממשקי המחוללים. <a className="underline" href="https://github.com/tazhis/craftopen-il/commit/16a8240d4cd6c08b8c09b225ec4cfa3f3cdea343">לשינויי העיצוב</a></p>
             <p className="my-3">פיתוח חישובי עלויות ההדפסה וכדאיות המכירה, השוואת מחירי השוק, כושר הייצור והרווח החודשי, כולל בדיקות אוטומטיות.</p>
             <a className="underline" href="https://github.com/tazhis/craftopen-il/pull/1">לתרומה ב־GitHub</a> · <a className="underline" href="#/print-pricing">למחשבון המאוחד</a>
           </article>
@@ -180,7 +181,7 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#0F172A]">
+    <div className="flex min-h-screen flex-col bg-canvas text-slate-900">
       <Navbar currentRoute={route} navigate={navigate} />
       <main className="flex-1"><Suspense fallback={<div className="p-10 text-center" role="status">טוען את הכלי…</div>}>{renderPage()}</Suspense></main>
       <Footer navigate={navigate} />

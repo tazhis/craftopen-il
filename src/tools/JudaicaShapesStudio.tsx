@@ -58,7 +58,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
               downloadSvg(result.svgLaser, `judaica-${cfg.shape}.svg`);
               trackDownload('judaica', 'svg');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> הורד SVG
           </button>
@@ -90,7 +90,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-3.5 text-sm">
           {/* 1-click blessing presets */}
           <div>
-            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-amber-800">
+            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-brand-800">
               <Sparkles className="h-3.5 w-3.5" /> ברכות מוכנות בקליק
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -105,7 +105,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
                       text: b.text,
                     }))
                   }
-                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-900 hover:bg-brand-100 cursor-pointer"
                 >
                   {b.label}
                 </button>
@@ -129,7 +129,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
                   }
                   className={`rounded-xl border px-3 py-2 text-right text-xs font-bold cursor-pointer ${
                     cfg.shape === s.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -177,7 +177,7 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
                   onClick={() => setCfg((p) => ({ ...p, previewMaterial: m.id as JudaicaMaterialId }))}
                   className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold cursor-pointer ${
                     (cfg.previewMaterial ?? 'walnut-gold') === m.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
@@ -215,15 +215,15 @@ export function JudaicaShapesStudio({ onBack }: { onBack: () => void }) {
           <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800">
               <span>מצב דו-שכבתי (גב חרוט + מסגרת קדמית)</span>
-              <input type="checkbox" checked={Boolean(cfg.twoLayerMode)} onChange={(e) => setCfg((p) => ({ ...p, twoLayerMode: e.target.checked }))} className="accent-amber-600" />
+              <input type="checkbox" checked={Boolean(cfg.twoLayerMode)} onChange={(e) => setCfg((p) => ({ ...p, twoLayerMode: e.target.checked }))} className="accent-brand-600" />
             </label>
             <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800 pt-1">
               <span>עיטורים ומסגרת חריטה פנימית</span>
-              <input type="checkbox" checked={cfg.addInnerBorder} onChange={(e) => setCfg((p) => ({ ...p, addInnerBorder: e.target.checked }))} className="accent-amber-600" />
+              <input type="checkbox" checked={cfg.addInnerBorder} onChange={(e) => setCfg((p) => ({ ...p, addInnerBorder: e.target.checked }))} className="accent-brand-600" />
             </label>
             <label className="flex cursor-pointer items-center justify-between text-xs font-bold text-slate-800 pt-1">
               <span>חור תלייה</span>
-              <input type="checkbox" checked={cfg.addHole} onChange={(e) => setCfg((p) => ({ ...p, addHole: e.target.checked }))} className="accent-amber-600" />
+              <input type="checkbox" checked={cfg.addHole} onChange={(e) => setCfg((p) => ({ ...p, addHole: e.target.checked }))} className="accent-brand-600" />
             </label>
             {cfg.addHole && (
               <div className="flex items-center gap-2 text-xs">

@@ -55,7 +55,7 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
               downloadSvg(result.svgLaser, `hebrew-${cfg.mode}.svg`);
               trackDownload('stencil', 'svg');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> SVG ללייזר
           </button>
@@ -78,7 +78,7 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
           <div className="flex flex-wrap gap-4 tabular-nums">
             <span><strong>מידות:</strong> {result.widthMm}×{result.heightMm} מ״מ</span>
             {cfg.mode === 'stencil' && (
-              <span className="text-emerald-700 font-semibold">
+              <span className="text-brand-700 font-semibold">
                 <strong>גשרים אוטומטיים לאיים:</strong> {result.detectedIslands}
               </span>
             )}
@@ -162,14 +162,14 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
                 <input aria-label="גובה פס בסיס" type="range" min={2} max={14} step={0.5} value={cfg.barHeightMm} onChange={(e) => setCfg((p) => ({ ...p, barHeightMm: Number(e.target.value) }))} className="w-full" />
               </div>
               <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
-                <input type="checkbox" checked={cfg.addScoreJoints} onChange={(e) => setCfg((p) => ({ ...p, addScoreJoints: e.target.checked }))} className="accent-amber-600" />
+                <input type="checkbox" checked={cfg.addScoreJoints} onChange={(e) => setCfg((p) => ({ ...p, addScoreJoints: e.target.checked }))} className="accent-brand-600" />
                 קווי חריטה כחולים בנקודות חיבור
               </label>
             </>
           )}
 
           <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
-            <input type="checkbox" checked={cfg.addOuterFrame} onChange={(e) => setCfg((p) => ({ ...p, addOuterFrame: e.target.checked }))} className="accent-amber-600" />
+            <input type="checkbox" checked={cfg.addOuterFrame} onChange={(e) => setCfg((p) => ({ ...p, addOuterFrame: e.target.checked }))} className="accent-brand-600" />
             מסגרת חיתוך חיצונית
           </label>
         </div>

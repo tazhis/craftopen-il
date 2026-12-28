@@ -136,7 +136,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
               downloadSheets(result,'svg');
               trackDownload('batch', 'svg');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> הורד SVG {result && result.sheetsNeeded>1 && "(ZIP)"}
           </button>
@@ -156,7 +156,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
             prepared={view === 'print' && ready ? parts : undefined}
             build={input ? () => buildView(input) : null} />
           {result && result.sheetsNeeded>1 && <button disabled={!!packing} onClick={allPlates}
-            className="rounded-xl border border-emerald-700 px-3 py-2 text-xs font-bold text-emerald-800 cursor-pointer disabled:opacity-60">
+            className="rounded-xl border border-brand-700 px-3 py-2 text-xs font-bold text-brand-800 cursor-pointer disabled:opacity-60">
             {packing?'מכין פלטה '+packing+'…':'כל הפלטות · STL (ZIP)'}
           </button>}
         </>
@@ -175,7 +175,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-3.5 text-sm">
           {/* Quick Israeli list presets */}
           <div>
-            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-amber-800">
+            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-brand-800">
               <Sparkles className="h-3.5 w-3.5" /> ערכות מוכנות בקליק
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -196,7 +196,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
                       previewMaterial: preset.material,
                     }));
                   }}
-                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-900 hover:bg-brand-100 cursor-pointer"
                 >
                   {preset.label}
                 </button>
@@ -244,11 +244,11 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
             </div>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-teal-200 bg-teal-50/60 p-3">
-            <div className="text-xs font-bold text-teal-900">הדפסת תלת־ממד</div>
+          <div className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/60 p-3">
+            <div className="text-xs font-bold text-brand-900">הדפסת תלת־ממד</div>
             <Slider3D label="עובי התג" min={2} max={6} step={0.2} value={thickness} unit="מ״מ" onChange={setThickness} />
             <Slider3D label="גובה הכיתוב והעיטורים" min={0.4} max={2} step={0.2} value={raised} unit="מ״מ" onChange={setRaised} />
-            <p className="text-xs leading-5 text-teal-950">קובץ STL אחד לכל הרשימה, ללא צבעים. התאימו את רוחב המשטח למדפסת לפני ההורדה.</p>
+            <p className="text-xs leading-5 text-brand-950">קובץ STL אחד לכל הרשימה, ללא צבעים. התאימו את רוחב המשטח למדפסת לפני ההורדה.</p>
           </div>
 
           {/* Material Preview Swatches */}
@@ -262,7 +262,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
                   onClick={() => setCfg((p) => ({ ...p, previewMaterial: m.id as PreviewMaterialId }))}
                   className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold cursor-pointer ${
                     cfg.previewMaterial === m.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
@@ -284,7 +284,7 @@ export function BatchKeychainStudio({ onBack }: { onBack: () => void }) {
                 type="checkbox"
                 checked={cfg.addInnerBorder ?? true}
                 onChange={(e) => setCfg((p) => ({ ...p, addInnerBorder: e.target.checked }))}
-                className="accent-amber-600"
+                className="accent-brand-600"
               />
             </label>
             <div>

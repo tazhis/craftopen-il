@@ -81,7 +81,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      <a href="#/print-pricing" className="mb-4 inline-flex rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white">מחשבון תמחור הדפסות תלת־ממד ←</a>
+      <a href="#/print-pricing" className="mb-4 inline-flex rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white">הצעת מחיר להדפסת תלת־ממד ←</a>
       {/* TAB 1: PRICING */}
       {tab === 'pricing' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -101,7 +101,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
 
           <div className="flex flex-col gap-4">
             <div className="rounded-2xl bg-slate-900 p-6 text-white shadow-md">
-              <div className="text-xs font-semibold text-amber-400">מחיר ליחידה אחרי {pOut.discountPct}% הנחה (כולל מע״מ {pricing.vatPct}%)</div>
+              <div className="text-xs font-semibold text-brand-400">מחיר ליחידה אחרי {pOut.discountPct}% הנחה (כולל מע״מ {pricing.vatPct}%)</div>
               <div className="mt-1 text-4xl font-bold tabular-nums">
                 {pOut.priceWithVatUnit.toFixed(2)} ₪
               </div>
@@ -116,11 +116,11 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
                 </div>
                 <div>
                   <span className="text-slate-400">רווח משוער ליחידה:</span>
-                  <div className="font-bold tabular-nums text-emerald-400">{pOut.profitUnit.toFixed(2)} ₪</div>
+                  <div className="font-bold tabular-nums text-brand-400">{pOut.profitUnit.toFixed(2)} ₪</div>
                 </div>
                 <div>
                   <span className="text-slate-400">סה״כ הזמנה ({pricing.quantity}):</span>
-                  <div className="font-bold tabular-nums text-amber-300">{pOut.totalOrderWithVat.toFixed(2)} ₪</div>
+                  <div className="font-bold tabular-nums text-brand-300">{pOut.totalOrderWithVat.toFixed(2)} ₪</div>
                 </div>
               </div>
             </div>
@@ -142,7 +142,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
                   {pOut.tiers.map((t) => (
                     <tr key={t.qty}>
                       <td className="px-4 py-2 font-bold text-slate-900">{t.qty} יח׳</td>
-                      <td className="px-4 py-2 text-emerald-700"><span dir="ltr" className="inline-block">{t.discountPct > 0 ? `-${t.discountPct}%` : '—'}</span></td>
+                      <td className="px-4 py-2 text-brand-700"><span dir="ltr" className="inline-block">{t.discountPct > 0 ? `-${t.discountPct}%` : '—'}</span></td>
                       <td className="px-4 py-2">{t.unitPriceVat.toFixed(2)} ₪</td>
                       <td className="px-4 py-2 font-semibold">{t.totalVat.toFixed(2)} ₪</td>
                     </tr>
@@ -208,12 +208,12 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
                       <td className="px-3 py-3 tabular-nums"><span dir="ltr" className="inline-block">{row.speedMmS}</span></td>
                       <td className="px-3 py-3">
                         {row.safety === 'safe' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-800 border border-brand-200">
                             <CheckCircle2 className="h-3 w-3" /> בטוח
                           </span>
                         )}
                         {row.safety === 'caution' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-800 border border-brand-200">
                             <AlertTriangle className="h-3 w-3" /> זהירות
                           </span>
                         )}
@@ -253,7 +253,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
 
           <div className="flex flex-col justify-center rounded-2xl bg-slate-900 p-6 text-white shadow-md space-y-4">
             <div>
-              <div className="text-xs text-amber-400 font-semibold">היקף המוצר (רוחב חריטה מקסימלי)</div>
+              <div className="text-xs text-brand-400 font-semibold">היקף המוצר (רוחב חריטה מקסימלי)</div>
               <div className="text-3xl font-bold tabular-nums">{rotOut.objectCircumferenceMm.toFixed(1)} מ״מ</div>
             </div>
             <div className="border-t border-slate-700 pt-4">
@@ -262,7 +262,7 @@ export function WorkshopCalcPage({ onBack }: { onBack: () => void }) {
             </div>
             {rotMode === 'roller' && (
               <div className="border-t border-slate-700 pt-4">
-                <div className="text-xs text-emerald-400">Steps לסיבוב מוצר מותאם</div>
+                <div className="text-xs text-brand-400">Steps לסיבוב מוצר מותאם</div>
                 <div className="text-2xl font-bold tabular-nums">{rotOut.stepsPerRotationAdjusted}</div>
               </div>
             )}
@@ -284,7 +284,7 @@ function NumInput({ label, value, onChange }: { label: string; value: number; on
         type="number" aria-label={label} min={0}
         value={value}
         onChange={(e) => onChange(Math.max(0,parseFloat(e.target.value) || 0))}
-        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums outline-none focus:border-amber-600"
+        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums outline-none focus:border-brand-600"
       />
     </div>
   );

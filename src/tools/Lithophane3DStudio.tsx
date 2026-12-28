@@ -100,7 +100,7 @@ export function Lithophane3DStudio({ onBack }: { onBack: () => void }) {
               trackDownload('3d-lithophane', 'stl');
               showToast('קובץ STL לליטופן ירד בהצלחה!');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> הורד STL
           </button>
@@ -131,7 +131,7 @@ export function Lithophane3DStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Upload className="h-4 w-4" /> העלאת תמונה (מקומי בפרטיות מלאה)
           </button>
