@@ -34,3 +34,36 @@ for(const fit of [-.05,.2]) for(const test of [true,false]) {
   if(!test) assert.ok(Math.abs(z(4.7,.3)-4.9)<.001);
   parts.forEach(p=>p.geometry.dispose());
 }
+
+const {keyboard,fitKey,exportSet}=await import('../src/lib/keyboard.ts');
+const {artFor}=await import('../src/lib/keyArt.ts');
+const keys=keyboard('K270');
+assert.equal(keys.length,113);
+assert.equal(keyboard('MX').length,104);
+for(const model of ['MX','K270']){
+  const ids=keyboard(model).map(key=>key.id);
+  assert.equal(new Set(ids).size,ids.length);
+}
+const board={};
+for(const [id,name] of [['F1','גולגולת'],['V','ספינה'],['X','אוצר'],['Space','ספינה'],['Mute','אוצר']]){
+  const p=fitKey('K270',keys.find(k=>k.id===id));
+  board[id]={...p,art:artFor(name),engraving:.36};
+  for(const cap of [p,{...p,engraving:.4},board[id],{...board[id],inlay:true},{...board[id],engraving:0}]) {
+    const parts=await buildKeycap(cap);
+    checkMesh(parts,1);
+    if(cap.inlay) {
+      assert.equal(parts.length,2);
+      assert.equal(exportMultiColor3mf(parts).length>1000,true);
+    }
+    parts.forEach(p=>p.geometry.dispose());
+  }
+  console.log('PASS',id);
+}
+const stl=await exportSet(board,'stl',()=>{});
+assert.equal(stl.bytes.byteLength,new DataView(stl.bytes.buffer).getUint32(80,true)*50+84);
+const bundle=await exportSet(board,'3mf',()=>{});
+assert.ok(unzipSync(bundle.bytes)['3D/3dmodel.model']);
+const full=Object.fromEntries(keys.map(k=>[k.id,{...initialCap,mount:'tile',style:'blank'}]));
+const plates=unzipSync((await exportSet(full,'stl',()=>{})).bytes);
+assert.equal(strFromU8(plates['layout.tsv']).split('\n').length,114);
+assert.ok(plates['Keycaps-2.stl']);

@@ -65,8 +65,8 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
   {
     id: '3d-keycaps', route: '/3d-keycaps', icon: 'box',
     title: 'מחולל מקשים למקלדת · Keycaps', shortTitle: 'מקשים למקלדת',
-    category: 'הדפסת תלת-ממד', badge: 'חדש · MX',
-    description: 'מקשים למקלדת מכנית עם חיות, סמלים וכיתוב אישי. בחירת מידות וצבעים והדפסת דוגמית לכיול חיבור הצלב.',
+    category: 'הדפסת תלת-ממד', badge: 'MX · K270',
+    description: 'עיצוב מקלדת שלמה ל־MX או Logitech K270 עם ערכות פיראטים, חיות, אותיות ותמונות משלכם. חריטה, הבלטה וייצוא סטים להדפסה.',
     formats: ['3MF צבעוני', 'Binary STL'],
   },
   {

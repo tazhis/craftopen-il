@@ -1,6 +1,7 @@
 import type { Manifold, Vec2 } from 'manifold-3d';
 import { loadFont } from './fontEngine.ts';
 import { lettering, rememberUnion, solidPart, withSolids } from './solids.ts';
+import data from './k270.json' with { type:'json' };
 
 export const designs = {
   cat: 'חתול', panda: 'פנדה', frog: 'צפרדע', bunny: 'ארנב', bear: 'דוב',
@@ -29,15 +30,25 @@ export const initialCap = {
   ...theme('cat'), units:1, height:9, wall:1.4, fit:0.04, scale:95, relief:100,
   label:'א', test:false, dish:0.6,
 };
-export type Cap = typeof initialCap;
+export type Cap = typeof initialCap & {
+  mount?: 'MX'|'V'|'F'|'tile';
+  tileDepth?:number;
+  engraving?:number;
+  inlay?:boolean;
+  art?: { name:string; paths:Vec2[][] };
+};
+export const faceDown=(p:Cap)=>!!p.engraving && p.mount!==undefined && p.mount!=='MX';
 export const capWidth = (units:number) => 18.1 + (units-1)*19.05;
 
 export async function buildKeycap(p: Cap) {
   const s = p.style;
-  const font = s==='text' && !p.test ? await loadFont('heebo-bold') : undefined;
+  const font = s==='text' && !p.art && !p.test ? await loadFont('heebo-bold') : undefined;
   return withSolids((api,k)=>{
     const {Manifold:M,CrossSection:C} = api;
-    const w=capWidth(p.units), d=18.1, h=p.height, roof=h-2.1;
+    const tile=p.mount==='tile', short=p.mount==='F', k270=short||p.mount==='V';
+    const w=capWidth(p.units), d=18.1, h=tile?1:k270?10.1:p.height, roof=h-2.1;
+    const artW=tile?10.4:k270?12.92:w-6.4;
+    const artH=tile?(p.tileDepth??11.8)-1.4:short?8.96:13;
     // The coupon uses exactly the same socket and lead-in as the full part.
     // Nominal cross dimensions based on KeyV2 src/functions.scad (cherry_cross).
     function slot(x:number,y:number) {
@@ -45,18 +56,27 @@ export async function buildKeycap(p: Cap) {
       const entry=k(k(C.square([x+.4,y+.4],true)).extrude(.36,0,0,[x/(x+.4),y/(y+.4)]));
       return k(k(entry.translate([0,0,-.04])).add(k(bore.extrude(4.05))));
     }
-    const socket=k(slot(4.13+p.fit,1.25+p.fit).add(slot(1.15+p.fit,4.25+p.fit)));
-    const post=k(k(M.cylinder(p.test?5:roof+.4,2.8,2.8,64)).subtract(socket));
-    if(p.test) return [solidPart('MX',post,p.body)];
     function skirt(width:number,depth:number,r:number,z:number,taper:number) {
       const path=k(k(C.square([width-2*r,depth-2*r],true)).offset(r,'Round',2,40));
       return k(path.extrude(z,0,0,[1-taper/width,1-taper/depth]));
     }
-    const outer=skirt(w,d,2,h,4);
-    const cavity=k(skirt(w-2*p.wall,d-2*p.wall,1,roof+.1,4*(roof+.1)/h).translate([0,0,-.1]));
-    let base=k(k(outer.subtract(cavity)).add(post));
-    if(s==='blank') {
-      if(p.dish>0) base=k(base.subtract(k(k(M.sphere(32,128)).translate([0,0,h+32-p.dish]))));
+    let base:Manifold;
+    if(k270) {
+      // The supplied K270-Generator meshes and illustrations use face-down coordinates.
+      const [verts,tris]=short?data.PlainF:data.PlainV;
+      const body=k(new M(new api.Mesh({numProp:3,vertProperties:new Float32Array(verts),triVerts:new Uint32Array(tris)})));
+      base=faceDown(p)?body:k(k(body.rotate([180,0,0])).translate([0,0,h]));
+    } else if(tile) base=skirt(11.8,p.tileDepth??11.8,1,1,0);
+    else {
+      const socket=k(slot(4.13+p.fit,1.25+p.fit).add(slot(1.15+p.fit,4.25+p.fit)));
+      const post=k(k(M.cylinder(p.test?5:roof+.4,2.8,2.8,64)).subtract(socket));
+      if(p.test) return [solidPart('MX',post,p.body)];
+      const outer=skirt(w,d,2,h,4);
+      const cavity=k(skirt(w-2*p.wall,d-2*p.wall,1,roof+.1,4*(roof+.1)/h).translate([0,0,-.1]));
+      base=k(k(outer.subtract(cavity)).add(post));
+    }
+    if(s==='blank'&&!p.art) {
+      if(!tile&&!k270&&p.dish>0) base=k(base.subtract(k(k(M.sphere(32,128)).translate([0,0,h+32-p.dish]))));
       return [solidPart('Keycap',base,p.body)];
     }
 
@@ -75,8 +95,16 @@ export async function buildKeycap(p: Cap) {
     }
     const pair=(fn:(sign:number)=>void)=>{fn(-1);fn(1);};
     const eyes=(y:number,x=2.1,z=3.25)=>pair(i=>oval(2,i*x,y,.67,.83,z));
-    if(font) {
-      const path=lettering(api,k,font,p.label.trim()||'א',14,w-6.4,10,.25);
+    if(p.art) {
+      const outline=k(C.evenOdd(p.art.paths));
+      const {min,max}=outline.bounds();
+      const factor=Math.min(artW/(max[0]-min[0]),artH/(max[1]-min[1]));
+      const centered=k(outline.translate([-(min[0]+max[0])/2,-(min[1]+max[1])/2]));
+      const path=k(k(centered.scale([factor,-factor])).simplify(.028));
+      if(path.isEmpty()) throw Error('סמל ריק');
+      layers[0].push(k(path.extrude(.85)));
+    } else if(font) {
+      const path=lettering(api,k,font,p.label.trim()||'א',14,artW,Math.min(artH,10),.25);
       layers[0].push(k(path.extrude(.85)));
     } else if(s==='paw') {
       pair(i=>{
@@ -145,9 +173,29 @@ export async function buildKeycap(p: Cap) {
         }
       }
     }
+    const fitArt=p.scale/100*(p.art||font?1:Math.min(1,artW/12.7,artH/13));
+    if(p.engraving) {
+      const silhouette=k(k(M.union(layers.flat())).project());
+      // Leave the facial details standing inside the recessed silhouette.
+      const mask=layers[2].length?k(silhouette.subtract(k(k(M.union(layers[2])).project()))):silhouette;
+      const down=faceDown(p);
+      const path=k(k(mask.scale([fitArt,down?-fitArt:fitArt])).simplify(.012));
+      if(path.isEmpty()) throw Error('סמל ריק');
+      const tool=(depth:number)=>k(k(path.extrude(depth+.1)).translate([0,0,down?-.1:h-depth]));
+      const carved=k(base.subtract(tool(p.engraving)));
+      if(!p.inlay) return [solidPart('Engraved',carved,p.body)];
+      // A separate coloured floor keeps the actual recess in both exports.
+      const floor=k(k(path.extrude(.2)).translate([0,0,down?p.engraving:h-p.engraving-.2]));
+      const result=[
+        solidPart('Keycap',k(base.subtract(tool(p.engraving+.2))),p.body),
+        solidPart('Inlay',floor,p.face),
+      ];
+      rememberUnion(result,carved);
+      return result;
+    }
     const colors=[p.face,p.accent,p.ink];
     const parts=[solidPart('Keycap',base,p.body)];
-    const position=(solid:Manifold)=>k(k(solid.scale([p.scale/100,p.scale/100,p.relief/100])).translate([0,0,h]));
+    const position=(solid:Manifold)=>k(k(solid.scale([fitArt,fitArt,p.relief/100])).translate([0,0,h]));
     let above:Manifold|undefined;
     for(let j=2;j>=0;j--) {
       if(!layers[j].length) continue;
