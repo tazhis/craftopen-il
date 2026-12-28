@@ -91,7 +91,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
             type="button"
             disabled={!ready}
             onClick={handleExport3mf}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
           >
             <Layers className="h-3.5 w-3.5" /> הורד 3MF צבעוני
           </button>
@@ -99,7 +99,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
             type="button"
             disabled={!ready}
             onClick={handleExportStl}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> STL
           </button>
@@ -167,7 +167,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
                   onClick={() => setCfg((p) => ({ ...p, accentIcon: ic.id as Keychain3DIcon }))}
                   className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                     (cfg.accentIcon ?? 'none') === ic.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
@@ -204,7 +204,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             onClick={() => fontInputRef.current?.click()}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-amber-400 bg-amber-50/70 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-400 bg-brand-50/70 px-3 py-1.5 text-xs font-bold text-brand-900 hover:bg-brand-100 cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" /> העלאת גופן אישי (.ttf/.otf)
           </button>
@@ -223,7 +223,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
 
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
             <span>מסגרת היקפית בולטת</span>
-            <input type="checkbox" checked={cfg.addRim} onChange={(e) => setCfg((p) => ({ ...p, addRim: e.target.checked }))} className="accent-amber-600" />
+            <input type="checkbox" checked={cfg.addRim} onChange={(e) => setCfg((p) => ({ ...p, addRim: e.target.checked }))} className="accent-brand-600" />
           </label>
 
           {/* Filament Color Pickers */}
@@ -232,8 +232,8 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
             <SwatchRow label="צבע טקסט ומסגרת (פילמנט 2)" value={cfg.accentColor} onChange={(hex) => setCfg((p) => ({ ...p, accentColor: hex }))} />
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-[11px] text-emerald-900 border border-emerald-200">
-            <Box className="h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="flex items-center gap-2 rounded-xl bg-brand-50 p-3 text-[11px] text-brand-900 border border-brand-200">
+            <Box className="h-4 w-4 shrink-0 text-brand-600" />
             <span>קובץ ה-3MF נשמר עם שיוך צבעים מוכן ל-AMS (Bambu Studio / OrcaSlicer / PrusaSlicer).</span>
           </div>
         </div>
@@ -285,7 +285,7 @@ function SwatchRow({ label, value, onChange }: { label: string; value: string; o
             title={sw.label}
             onClick={() => onChange(sw.hex)}
             className={`h-6 w-6 rounded-full border-2 transition cursor-pointer ${
-              value.toUpperCase() === sw.hex.toUpperCase() ? 'scale-110 border-amber-600 shadow-xs' : 'border-slate-300'
+              value.toUpperCase() === sw.hex.toUpperCase() ? 'scale-110 border-brand-600 shadow-xs' : 'border-slate-300'
             }`}
             style={{ backgroundColor: sw.hex }}
           />

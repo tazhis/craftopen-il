@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+/* Design tokens. Heebo (text) and Rubik (headings) both cover Hebrew, niqqud and ₪. */
+@theme {
+  --font-sans: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Rubik", "Heebo", system-ui, sans-serif;
+
+  --color-canvas: #f7f7f9;
+  --color-stage: #eeeff2;
+
+  --color-brand-50: #eefaf3;
+  --color-brand-100: #d7f3e2;
+  --color-brand-200: #b2e6c8;
+  --color-brand-300: #80d3a5;
+  --color-brand-400: #45b97c;
+  --color-brand-500: #17a05c;
+  --color-brand-600: #078549;
+  --color-brand-700: #066a3c;
+  --color-brand-800: #085432;
+  --color-brand-900: #08452b;
+  --color-brand-950: #032617;
+
+  /* Neutral greys in place of Tailwind's blue-tinted slate */
+  --color-slate-50: #f7f7f9;
+  --color-slate-100: #f0f0f3;
+  --color-slate-200: #e4e4e8;
+  --color-slate-300: #d1d1d7;
+  --color-slate-400: #9d9da6;
+  --color-slate-500: #6c6c75;
+  --color-slate-600: #54545c;
+  --color-slate-700: #3e3e45;
+  --color-slate-800: #2a2a2f;
+  --color-slate-900: #1b1b1f;
+  --color-slate-950: #111114;
+
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  --shadow-card: 0 1px 2px rgb(27 27 31 / 0.04), 0 8px 28px rgb(27 27 31 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(27 27 31 / 0.05), 0 18px 44px rgb(27 27 31 / 0.12);
+}
+
 @font-face {
   font-family: "Frank Ruhl Libre";
   src: url("/fonts/FrankRuhlLibre-Regular.ttf") format("truetype");
@@ -80,33 +122,62 @@
 
 @layer base {
   html {
-    font-family: "Heebo", system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #faf9f6;
-    color: #0f172a;
+    background-color: var(--color-canvas);
+    color: var(--color-slate-900);
+  }
+
+  h1 {
+    font-family: var(--font-display);
   }
 
   input[type="range"] {
-    accent-color: #b45309;
+    accent-color: var(--color-brand-600);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
   }
 }
 
-.atelier-grid {
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
+.hero-wash {
+  background:
+    radial-gradient(60% 70% at 88% 12%, #d9f5e4 0%, transparent 70%),
+    radial-gradient(55% 65% at 10% 18%, #e6e3fb 0%, transparent 70%),
+    radial-gradient(45% 45% at 50% 78%, #fdeedd 0%, transparent 75%),
+    linear-gradient(to bottom, #fbfbfd, var(--color-canvas));
 }
 
 .canvas-grid {
-  background-color: #f3f1ec;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-color: var(--color-stage);
+  background-image: radial-gradient(rgb(27 27 31 / 0.13) 1px, transparent 1.2px);
   background-size: 20px 20px;
+}
+
+@keyframes heroFloat {
+  from {
+    translate: 0 -7px;
+  }
+  to {
+    translate: 0 7px;
+  }
+}
+
+.hero-float {
+  animation: heroFloat 4.5s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-float {
+    animation: none;
+  }
 }
 
 @keyframes laserScanY {
@@ -123,10 +194,6 @@
 
 .laser-scan-beam {
   animation: laserScanY 4.2s linear infinite;
-}
-
-.font-serif-he {
-  font-family: "Frank Ruhl Libre", "David Libre", Georgia, serif;
 }
 
 .laser-preview svg {

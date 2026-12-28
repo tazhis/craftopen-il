@@ -96,7 +96,7 @@ export function Dreidel3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Dices className="h-3.5 w-3.5 text-amber-600" /> פריסת הדפסה
+              <Dices className="h-3.5 w-3.5 text-brand-600" /> פריסת הדפסה
             </label>
             <div className="grid grid-cols-2 gap-1.5">
               {([['split-flat', 'מפוצל (ללא תמיכות!)'], ['assembled', 'מורכב לתצוגה']] as Array<[DreidelLayout, string]>).map(([id, label]) => (
@@ -126,7 +126,7 @@ export function Dreidel3DStudio({ onBack }: { onBack: () => void }) {
                   onClick={() => setCfg((p) => ({ ...p, style: s.id }))}
                   className={`rounded-lg border py-1.5 text-xs font-semibold cursor-pointer ${
                     cfg.style === s.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
@@ -143,7 +143,7 @@ export function Dreidel3DStudio({ onBack }: { onBack: () => void }) {
                 <button
                   type="button"
                   onClick={() => setCfg((p) => ({ ...p, letters: ['נ', 'ג', 'ה', 'פ'] }))}
-                  className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 cursor-pointer"
+                  className="rounded border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-900 cursor-pointer"
                 >
                   ישראל (נ-ג-ה-פ)
                 </button>
@@ -189,7 +189,7 @@ export function Dreidel3DStudio({ onBack }: { onBack: () => void }) {
             <FilamentSwatchPicker label="צבע אותיות, כתר וידית (פילמנט 2)" value={cfg.accentColor} onChange={(hex) => setCfg((p) => ({ ...p, accentColor: hex }))} />
           </div>
 
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] text-emerald-900">
+          <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-[11px] text-brand-900">
             במצב <strong>מפוצל (ללא תמיכות)</strong> הגוף מודפס הפוך על כתף שטוחה עם החוד כלפי מעלה (45°), והידית נכנסת בלחץ/טיפת דבק עם פין מרכוז!
           </p>
         </div>

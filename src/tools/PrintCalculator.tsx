@@ -32,11 +32,11 @@ const VERDICTS: Record<Verdict, { title: string; text: string; tone: string }> =
   change: { title: 'רווחי, אבל צריך שינוי', text: 'לפחות בדיקה אחת נכשלה.', tone: 'text-rose-300' },
   caution: { title: 'אפשר למכור, עם הסתייגות', text: 'יש נקודות שכדאי לשפר.', tone: 'text-amber-300' },
   unchecked: { title: 'רווחי, והבדיקה עוד לא הושלמה', text: 'השלימו את הבדיקות החסרות.', tone: 'text-amber-300' },
-  good: { title: 'נראה כדאי למכירה', text: 'כל הבדיקות עברו לפי הנתונים שהזנתם.', tone: 'text-emerald-300' },
+  good: { title: 'נראה כדאי למכירה', text: 'כל הבדיקות עברו לפי הנתונים שהזנתם.', tone: 'text-brand-300' },
 };
 
 const STATUS: Record<CheckStatus, { icon: typeof CheckCircle2; label: string; tone: string }> = {
-  good: { icon: CheckCircle2, label: 'תקין', tone: 'text-emerald-700' },
+  good: { icon: CheckCircle2, label: 'תקין', tone: 'text-brand-700' },
   warn: { icon: AlertTriangle, label: 'לשיפור', tone: 'text-amber-700' },
   bad: { icon: XCircle, label: 'בעיה', tone: 'text-rose-700' },
   missing: { icon: CircleHelp, label: 'חסר מידע', tone: 'text-slate-500' },
@@ -77,7 +77,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
 
   const { outcome, verdict } = result;
   const verdictView = VERDICTS[verdict];
-  const profitTone = outcome.profit > 0 ? 'text-emerald-400' : 'text-rose-300';
+  const profitTone = outcome.profit > 0 ? 'text-brand-400' : 'text-rose-300';
   const recommendedRounded = result.recommendedPrice === null ? null : Math.ceil(result.recommendedPrice - 1e-9);
 
   const scenarios = [
@@ -103,7 +103,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">מחשבון הדפסה: עלות וכדאיות מכירה</h1>
             <p className="text-sm text-slate-600">כמה עולה לייצר מוצר מודפס, באיזה מחיר למכור אותו והאם זה משתלם</p>
-            <a href="#/print-pricing" className="text-sm font-semibold text-amber-800 underline hover:text-amber-950">מדפיסים בהזמנה? הכינו הצעת מחיר ללקוח</a>
+            <a href="#/print-pricing" className="text-sm font-semibold text-brand-800 underline hover:text-brand-950">מדפיסים בהזמנה? הכינו הצעת מחיר ללקוח</a>
           </div>
         </div>
         <button
@@ -126,7 +126,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
                     key={material.name}
                     type="button"
                     onClick={() => update({ spoolPricePerKg: material.price })}
-                    className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:border-amber-500 cursor-pointer"
+                    className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:border-brand-500 cursor-pointer"
                   >
                     <bdi>{material.name}</bdi> · {material.price} ₪
                   </button>
@@ -206,7 +206,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
                 type="checkbox"
                 checked={input.hasSaleRights}
                 onChange={(event) => update({ hasSaleRights: event.target.checked })}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-amber-700"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-700"
               />
               הדגם שלי, או שיש לי רישיון שמתיר למכור אותו
             </label>
@@ -231,7 +231,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
               ) : (
                 <>
                   <div>
-                    <div className="text-xs font-semibold text-amber-400">
+                    <div className="text-xs font-semibold text-brand-400">
                       מחיר מומלץ ליעד שלכם{input.vatRegistered ? ' (כולל מע״מ)' : ''}
                     </div>
                     <div className="text-3xl font-bold tabular-nums"><Money value={recommendedRounded} digits={0} /></div>
@@ -240,7 +240,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
                     type="button"
                     disabled={input.sellingPrice === recommendedRounded}
                     onClick={() => update({ sellingPrice: recommendedRounded })}
-                    className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:cursor-default disabled:bg-slate-700 disabled:text-slate-300 cursor-pointer"
+                    className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-default disabled:bg-slate-700 disabled:text-slate-300 cursor-pointer"
                   >
                     {input.sellingPrice === recommendedRounded ? 'זה המחיר שלכם' : 'השתמשו במחיר הזה'}
                   </button>
@@ -281,7 +281,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
                       <span className="tabular-nums text-slate-900"><Money value={cost.amount} /></span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-amber-600" style={{ width: `${share}%` }} />
+                      <div className="h-full rounded-full bg-brand-600" style={{ width: `${share}%` }} />
                     </div>
                   </li>
                 );
@@ -305,7 +305,7 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
                   // Avoid "-0.00" at the break-even price
                   const profit = at && Math.abs(at.profit) < 0.005 ? 0 : at?.profit ?? 0;
                   return (
-                    <tr key={row.label} className={'current' in row ? 'bg-amber-50 font-bold' : ''}>
+                    <tr key={row.label} className={'current' in row ? 'bg-brand-50 font-bold' : ''}>
                       <th scope="row" className="px-4 py-2 font-semibold text-slate-900">{row.label}</th>
                       {at ? (
                         <>
@@ -414,7 +414,7 @@ function NumberField({ label, unit, hint, value, min, max, onChange }: NumberFie
           onChange(parseFloat(event.target.value) || 0);
         }}
         onBlur={() => setDraft(null)}
-        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200"
+        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200"
       />
       {hint && <p id={`${id}-hint`} className="mt-1 text-[11px] text-slate-500">{hint}</p>}
     </div>

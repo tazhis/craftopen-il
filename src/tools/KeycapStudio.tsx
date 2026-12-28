@@ -86,7 +86,7 @@ function Studio({model,switchModel,onBack}:Props&{model:Model;switchModel:(m:Mod
         <div className="sticky -top-4 z-10 -mx-1 flex items-center gap-2 border-b border-slate-100 bg-white px-1 py-2">
           <bdi className="me-auto text-base font-black">{active}</bdi>
           {chosen&&<button className={option()} onClick={()=>{const next={...board};delete next[active];commit(next);}}>הסרה</button>}
-          <button disabled={!ready||!changed} className="rounded-lg bg-teal-700 px-4 py-2 font-bold text-white cursor-pointer disabled:opacity-50"
+          <button disabled={!ready||!changed} className="rounded-lg bg-brand-700 px-4 py-2 font-bold text-white cursor-pointer disabled:opacity-50"
             onClick={()=>commit({...board,[active]:p})}>{chosen?changed?'עדכון בסט':'נשמר בסט':'הוספה לסט'}</button>
         </div>
         <details className="rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -111,7 +111,7 @@ function Studio({model,switchModel,onBack}:Props&{model:Model;switchModel:(m:Mod
         </label>
         {p.mount==='tile'&&<p className="rounded-lg bg-amber-50 p-2">לוחית להדבקה על המקש הקיים, ללא תפסים או מייצבים.</p>}
         {p.mount!==auto.mount&&<p className="text-amber-800">בחירה ידנית שונה מהחלק המומלץ למיקום הזה. בדקו את המידות.</p>}
-        {model==='K270'&&<p className="rounded-lg bg-teal-50 p-2 leading-relaxed">
+        {model==='K270'&&<p className="rounded-lg bg-brand-50 p-2 leading-relaxed">
           K270 · Y-R0042 · מידות התפסים הן אומדן מתמונות. <a className="font-bold underline" href="./samples/K270-Fit.stl" download onClick={()=>trackDownload('3d-keycaps','fit-stl')}>הורדת דוגמיות F1 ו־V</a>
         </p>}
         <KeyDesigner key={active} p={p} update={patch=>{setFlip(false);update(patch);}}/>
@@ -124,7 +124,7 @@ function Studio({model,switchModel,onBack}:Props&{model:Model;switchModel:(m:Mod
           <Slider3D label="עובי הדופן בבסיס" value={p.wall} min={1} max={1.8} step={.1} unit="מ״מ" onChange={wall=>update({wall})}/>
         </>}
       </>}
-      {mx&&<div className="space-y-3 rounded-xl bg-teal-50 p-3 leading-relaxed">
+      {mx&&<div className="space-y-3 rounded-xl bg-brand-50 p-3 leading-relaxed">
         <strong>בדיקת התאמה למתג MX</strong>
         <Slider3D label="תוספת לרוחב חריצי הצלב" value={p.fit} min={-.05} max={.2} step={.01} unit="מ״מ" onChange={fit=>update({fit})}/>
         <p>הדפיסו תחילה דוגמית באותן הגדרות. אם החיבור הדוק, הגדילו את המרווח. אל תפעילו כוח על המתג.</p>

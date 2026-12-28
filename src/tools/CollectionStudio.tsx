@@ -14,8 +14,8 @@ import { downloadJson, downloadSvg, copyToClipboard } from '../lib/download';
 import { trackDownload } from '../lib/analytics';
 
 const fontIds = BUNDLED_FONTS.map(f => f.id);
-const action = 'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-amber-400 hover:text-amber-900';
-const field = 'mt-1 block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-900 focus:border-amber-500';
+const action = 'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-brand-400 hover:text-brand-900';
+const field = 'mt-1 block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-900 focus:border-brand-500';
 const title = 'block text-xs font-bold text-slate-700';
 const segment = (active: boolean) => 'cursor-pointer rounded-lg border px-1.5 py-2 text-xs font-semibold transition ' +
   (active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50');
@@ -59,7 +59,7 @@ function Paint({ color, name, select }: { color: string; name: string; select: (
       <div className="grid grid-cols-5 gap-y-1.5">
         {FILAMENT_SWATCHES.map(sw => <button key={sw.id} type="button" aria-label={name + ' · ' + sw.label}
           aria-pressed={sw.hex.toLowerCase() === color.toLowerCase()} title={sw.label}
-          className="mx-auto h-5 w-5 cursor-pointer rounded-full border border-slate-300 aria-pressed:ring-2 aria-pressed:ring-amber-600 aria-pressed:ring-offset-1"
+          className="mx-auto h-5 w-5 cursor-pointer rounded-full border border-slate-300 aria-pressed:ring-2 aria-pressed:ring-brand-600 aria-pressed:ring-offset-1"
           style={{ backgroundColor: sw.hex }} onClick={() => select(sw.hex)} />)}
       </div>
     </div>
@@ -205,7 +205,7 @@ export default function CollectionStudio({ kind, shared, onBack }: Props) {
         <div>
           <div className="mb-2 flex items-center justify-between">
             <span className={title}>עיצובים להתחלה</span>
-            <button type="button" onClick={() => setCfg(starter(kind))} className="flex cursor-pointer items-center gap-1 text-xs text-slate-600 hover:text-amber-800">
+            <button type="button" onClick={() => setCfg(starter(kind))} className="flex cursor-pointer items-center gap-1 text-xs text-slate-600 hover:text-brand-800">
               <RotateCcw size={12} /> איפוס
             </button>
           </div>
@@ -214,7 +214,7 @@ export default function CollectionStudio({ kind, shared, onBack }: Props) {
               const active = cfg.style === i && cfg.colors.every((c, j) => c === sample.colors[j]) &&
                 Object.entries(studio.fields).every(([key, f]) => cfg.values[key] === (sample.changes?.[key] ?? f.initial));
               return <button key={sample.name} type="button" aria-pressed={active} onClick={() => choose(i)}
-                className="group cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-50 pb-1.5 text-xs font-bold text-slate-700 transition hover:border-amber-500 aria-pressed:border-amber-600 aria-pressed:bg-amber-50">
+                className="group cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-50 pb-1.5 text-xs font-bold text-slate-700 transition hover:border-brand-500 aria-pressed:border-brand-600 aria-pressed:bg-brand-50">
                 <img src={'./samples/' + kind + '-' + i + '.webp'} alt=""
                   className="h-16 w-full object-contain py-1 transition group-hover:scale-105" />
                 {sample.name}

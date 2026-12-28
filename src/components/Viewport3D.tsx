@@ -28,8 +28,8 @@ function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
 
   const grad = ctx.createRadialGradient(size / 2, size / 2, 80, size / 2, size / 2, size * 0.72);
-  grad.addColorStop(0, '#273041');
-  grad.addColorStop(1, '#1A212E');
+  grad.addColorStop(0, '#2C2D33');
+  grad.addColorStop(1, '#1E1F24');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
@@ -54,7 +54,7 @@ function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
     const isMajor = i % 5 === 0;
     const isCenter = Math.abs(i - stepCount / 2) < 0.01;
     if (isCenter) {
-      ctx.strokeStyle = 'rgba(212, 164, 56, 0.58)';
+      ctx.strokeStyle = 'rgba(69, 185, 124, 0.58)';
       ctx.lineWidth = 2.4;
     } else if (isMajor) {
       ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
@@ -74,11 +74,11 @@ function createPeiBedTexture(bedSizeMm: number): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = 'rgba(212, 164, 56, 0.42)';
+  ctx.strokeStyle = 'rgba(69, 185, 124, 0.42)';
   ctx.lineWidth = 4;
   ctx.strokeRect(4, 4, size - 8, size - 8);
 
-  ctx.fillStyle = 'rgba(212, 164, 56, 0.52)';
+  ctx.fillStyle = 'rgba(69, 185, 124, 0.52)';
   ctx.font = '700 22px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(`CRAFTOPEN PEI · ${bedSizeMm}×${bedSizeMm}mm`, 24, size - 24);
@@ -190,7 +190,7 @@ export function Viewport3D({
     rendererRef.current = renderer;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#ECEAE4');
+    scene.background = new THREE.Color('#EEEFF2');
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -323,15 +323,15 @@ export function Viewport3D({
     const key = keyLightRef.current;
     if (!scene || !back || !key) return;
     if (backlightMode) {
-      scene.background = new THREE.Color('#0B1120');
+      scene.background = new THREE.Color('#151518');
       key.intensity = 0.45;
       back.intensity = 2.6;
     } else if (nightStudio) {
-      scene.background = new THREE.Color('#0B1120');
+      scene.background = new THREE.Color('#151518');
       key.intensity = 1.75;
       back.intensity = 0.55;
     } else {
-      scene.background = new THREE.Color('#ECEAE4');
+      scene.background = new THREE.Color('#EEEFF2');
       key.intensity = 1.55;
       back.intensity = 0.0;
     }
@@ -414,7 +414,7 @@ export function Viewport3D({
     <div
       className={`relative h-full w-full ${
         compact ? 'min-h-[340px]' : 'min-h-[310px]'
-      } overflow-hidden rounded-xl border border-slate-200 bg-[#ECEAE4]`}
+      } overflow-hidden rounded-xl border border-slate-200 bg-stage`}
     >
       <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
 
@@ -461,7 +461,7 @@ export function Viewport3D({
           onClick={() => setAutoRotate((v) => !v)}
           className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
             autoRotate
-              ? 'border-amber-600 bg-amber-50 text-amber-900'
+              ? 'border-brand-600 bg-brand-50 text-brand-900'
               : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
           }`}
           title="סיבוב אוטומטי לתצוגה"
@@ -476,7 +476,7 @@ export function Viewport3D({
             aria-pressed={nightStudio}
             className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
               nightStudio
-                ? 'border-amber-500 bg-slate-900 text-amber-300'
+                ? 'border-brand-500 bg-slate-900 text-brand-300'
                 : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
             }`}
             title={ledDiameterMm ? 'הדמיית תאורה בלבד, הנר לא ייכלל בהדפסה' : 'תאורת סטודיו לילה'}
@@ -489,7 +489,7 @@ export function Viewport3D({
           onClick={() => setWireframe((v) => !v)}
           className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs transition cursor-pointer ${
             wireframe
-              ? 'border-amber-600 bg-amber-50 text-amber-900'
+              ? 'border-brand-600 bg-brand-50 text-brand-900'
               : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
           }`}
           title="תצוגת רשת משולשים"

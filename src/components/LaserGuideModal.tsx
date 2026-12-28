@@ -34,10 +34,10 @@ export function LaserGuideModal({ open, onClose }: LaserGuideModalProps) {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4">
           <div>
-            <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+            <span className="inline-flex rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-bold text-brand-800">
               מתחילים בכיף
             </span>
-            <h2 id="laser-guide-title" className="mt-1 font-serif-he text-xl font-bold text-slate-900 sm:text-2xl">
+            <h2 id="laser-guide-title" className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl">
               מדריך 30 שניות: מהעלאה ועד חריטה מושלמת
             </h2>
           </div>
@@ -55,7 +55,7 @@ export function LaserGuideModal({ open, onClose }: LaserGuideModalProps) {
         <div className="grid grid-cols-1 gap-3 p-6 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-              <FileCheck2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <FileCheck2 className="h-4 w-4 shrink-0 text-brand-600" />
               פתיחה ב-LightBurn / xTool
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
@@ -86,7 +86,7 @@ export function LaserGuideModal({ open, onClose }: LaserGuideModalProps) {
 
           <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-              <ImageIcon className="h-4 w-4 shrink-0 text-amber-600" />
+              <ImageIcon className="h-4 w-4 shrink-0 text-brand-600" />
               חריטת דיוקן (300 DPI)
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
@@ -110,7 +110,7 @@ export function LaserGuideModal({ open, onClose }: LaserGuideModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-amber-700 cursor-pointer"
+            className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-brand-700 cursor-pointer"
           >
             הבנתי, בואו נתחיל!
           </button>

@@ -40,7 +40,7 @@ export function ToolShell({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
               title="חזרה לכל הכלים"
             >
               <ArrowRight className="h-4 w-4" />
@@ -50,7 +50,7 @@ export function ToolShell({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
               {badge && (
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
                   {badge}
                 </span>
               )}
@@ -61,17 +61,17 @@ export function ToolShell({
             <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{subtitle}</p>
           </div>
         </div>
-        {exports && <div className="flex flex-wrap items-center gap-2 max-sm:[&_button]:px-2.5">{exports}</div>}
+        {exports && <div className="flex flex-wrap items-center gap-2 [&_button]:rounded-full max-sm:[&_button]:px-2.5">{exports}</div>}
       </div>
 
       {hasModel && (
-        <nav aria-label="ניווט בעורך" className="sticky top-16 z-30 mb-2 flex gap-2 bg-[#FAF9F6] py-2 lg:hidden">
+        <nav aria-label="ניווט בעורך" className="sticky top-16 z-30 mb-2 flex gap-2 bg-canvas py-2 lg:hidden">
           <button type="button" onClick={() => previewRef.current?.scrollIntoView({ block: 'start' })}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800">
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-800">
             <Eye className="h-4 w-4" /> תצוגה מקדימה
           </button>
           <button type="button" onClick={() => editorRef.current?.scrollIntoView({ block: 'start' })}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 text-sm font-semibold text-white">
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-slate-900 text-sm font-semibold text-white">
             <SlidersHorizontal className="h-4 w-4" /> עריכת העיצוב
           </button>
         </nav>
@@ -80,12 +80,12 @@ export function ToolShell({
       {/* Main Split Workbench (RTL: sidebar appears on RIGHT, canvas on LEFT) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]">
         {/* Controls Sidebar (Right side in RTL) */}
-        <aside ref={editorRef} className="flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:max-h-[max(460px,calc(100dvh-180px))] lg:overflow-y-auto">
+        <aside ref={editorRef} className="flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-2xl bg-white p-4 shadow-card lg:max-h-[max(460px,calc(100dvh-180px))] lg:overflow-y-auto">
           {sidebar}
         </aside>
 
         {/* Preview Stage (Left side in RTL) */}
-        <section ref={previewRef} className={`flex min-h-[460px] min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100dvh-180px)] ${hasModel ? 'order-first lg:order-none' : ''}`}>
+        <section ref={previewRef} className={`flex min-h-[460px] min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-2xl bg-white shadow-card lg:h-[calc(100dvh-180px)] ${hasModel ? 'order-first lg:order-none' : ''}`}>
           {/* Canvas Toolbar */}
           {(!is3D || toolbarExtras) && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">{toolbarExtras}</div>

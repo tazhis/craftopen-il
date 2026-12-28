@@ -98,7 +98,7 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Wine className="h-3.5 w-3.5 text-amber-600" /> סוג הכלי
+              <Wine className="h-3.5 w-3.5 text-brand-600" /> סוג הכלי
             </label>
             <div className="grid grid-cols-1 gap-1.5">
               {PIECES.map((p) => (
@@ -136,7 +136,7 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
                   onClick={() => setCfg((p) => ({ ...p, surface: s.id }))}
                   className={`rounded-lg border py-1.5 text-xs font-semibold cursor-pointer ${
                     cfg.surface === s.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950'
+                      ? 'border-brand-600 bg-brand-50 text-brand-950'
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
@@ -177,7 +177,7 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
                 type="checkbox"
                 checked={cfg.addSaucer}
                 onChange={(e) => setCfg((p) => ({ ...p, addSaucer: e.target.checked }))}
-                className="accent-amber-600"
+                className="accent-brand-600"
               />
             </label>
           )}

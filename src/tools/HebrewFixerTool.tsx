@@ -119,24 +119,24 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
             rows={5}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base text-slate-900 outline-none focus:border-amber-600 focus:bg-white"
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base text-slate-900 outline-none focus:border-brand-600 focus:bg-white"
             placeholder="כתבו כאן..."
           />
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-slate-700">
             <label className="flex cursor-pointer items-center gap-1.5">
-              <input type="checkbox" checked={mirrorBrackets} onChange={(e) => setMirrorBrackets(e.target.checked)} className="accent-amber-600" />
+              <input type="checkbox" checked={mirrorBrackets} onChange={(e) => setMirrorBrackets(e.target.checked)} className="accent-brand-600" />
               היפוך סוגריים
             </label>
             <label className="flex cursor-pointer items-center gap-1.5">
-              <input type="checkbox" checked={keepNumbersLtr} onChange={(e) => setKeepNumbersLtr(e.target.checked)} className="accent-amber-600" />
+              <input type="checkbox" checked={keepNumbersLtr} onChange={(e) => setKeepNumbersLtr(e.target.checked)} className="accent-brand-600" />
               שמור מספרים LTR
             </label>
             <label className="flex cursor-pointer items-center gap-1.5">
-              <input type="checkbox" checked={keepLatinLtr} onChange={(e) => setKeepLatinLtr(e.target.checked)} className="accent-amber-600" />
+              <input type="checkbox" checked={keepLatinLtr} onChange={(e) => setKeepLatinLtr(e.target.checked)} className="accent-brand-600" />
               שמור אנגלית LTR
             </label>
             <label className="flex cursor-pointer items-center gap-1.5">
-              <input type="checkbox" checked={stripNiqqud} onChange={(e) => setStripNiqqud(e.target.checked)} className="accent-amber-600" />
+              <input type="checkbox" checked={stripNiqqud} onChange={(e) => setStripNiqqud(e.target.checked)} className="accent-brand-600" />
               הסר ניקוד
             </label>
           </div>
@@ -154,7 +154,7 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'הועתק!' : 'העתק טקסט'}
@@ -165,14 +165,14 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
               dir="ltr"
               rows={5}
               value={fixedOutput}
-              className="w-full rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 font-mono text-base text-slate-900 outline-none"
+              className="w-full rounded-xl border border-brand-200 bg-brand-50/50 p-3 font-mono text-base text-slate-900 outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* Direct SVG Vector Path Alternative */}
-      <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+      <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900">מעדיפים אפס התעסקות? הורידו ישירות SVG וקטורי (Paths)</h2>
@@ -193,7 +193,7 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
                 downloadSvg(svgPathPreview, 'hebrew-fixed-vector.svg');
                 trackDownload('hebrew-fixer', 'svg');
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" /> הורד SVG וקטורי
             </button>

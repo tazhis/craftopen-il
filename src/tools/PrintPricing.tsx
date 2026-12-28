@@ -7,8 +7,8 @@ const money=new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS'});
 const ils=(n:number)=>money.format(n);
 const labels=['חומרי גלם','חשמל','זמן מכונה','עתודה להדפסות חוזרות','עבודת גימור','אריזה ותוספות','הכנה ומשלוח'];
 const colors=['#0f766e','#38bdf8','#475569','#f59e0b','#818cf8','#db7093','#b45309'];
-const field='mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 focus:outline-2 focus:outline-teal-600';
-const action='inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-teal-600';
+const field='mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 focus:outline-2 focus:outline-brand-600';
+const action='inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-brand-600';
 const panel='rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5';
 
 function Value({name,val,set,limit=100000,integer=false,min=0}:{
@@ -60,12 +60,12 @@ export default function PrintPricing({shared,onBack}:{shared:string|null; onBack
     {shared && !reset && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">משקל וזמן מהמחולל הם אומדן ראשוני ל־PLA. מומלץ לעדכן לפי נתוני הסלייסר לפני שליחת מחיר.</p>}
     <button type="button" onClick={()=>document.getElementById('print-summary')?.scrollIntoView({block:'start'})}
       className="sticky top-16 z-20 mb-3 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-md lg:hidden">
-      <span>סה״כ <b className="text-teal-300">{ils(out.total)}</b></span><span>לפירוט ולהצעה ↓</span>
+      <span>סה״כ <b className="text-brand-300">{ils(out.total)}</b></span><span>לפירוט ולהצעה ↓</span>
     </button>
     <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
       <div key={reset} className="space-y-4">
         <section className={panel}>
-          <h2 className="mb-3 flex items-center gap-2 font-bold"><Printer size={18} className="text-teal-700"/>חומרים ליחידה</h2>
+          <h2 className="mb-3 flex items-center gap-2 font-bold"><Printer size={18} className="text-brand-700"/>חומרים ליחידה</h2>
           {job.materials.map((m,i)=><div key={i} className="mb-3 grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
             <label className="text-xs text-slate-600">חומר {i+1}<input className={field} maxLength={32} dir="auto" value={m.name} onChange={e=>material(i,{name:e.target.value})}/></label>
             <Value name="משקל (גרם)" val={m.grams} limit={1e6} set={grams=>material(i,{grams})}/>
@@ -95,7 +95,7 @@ export default function PrintPricing({shared,onBack}:{shared:string|null; onBack
       </div>
       <aside id="print-summary" className="scroll-mt-32 space-y-4 lg:sticky lg:top-20">
         <div className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-teal-300"><Calculator size={17}/>סה״כ להזמנה כולל מע״מ</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-brand-300"><Calculator size={17}/>סה״כ להזמנה כולל מע״מ</h2>
           <output className="my-3 block break-words text-4xl font-bold tabular-nums" aria-live="polite">{ils(out.total)}</output>
           <div className="mb-4 text-sm text-slate-200">{job.quantity} יחידות · {ils(out.unit)} ליחידה</div>
           <div className="grid grid-cols-2 gap-3 border-t border-slate-700 pt-4 text-xs text-slate-300">
@@ -103,7 +103,7 @@ export default function PrintPricing({shared,onBack}:{shared:string|null; onBack
               <b className="mt-1 block text-base text-white">{ils([out.cost,out.profit,out.net,out.tax][i])}</b></div>)}
           </div>
           <button onClick={async()=>setStatus(await copyToClipboard(quote).catch(()=>false)?'המחיר הועתק ללא פירוט עלויות':'ההעתקה נחסמה. אפשר להעתיק מהתצוגה למטה.')}
-            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-300 p-3 text-sm font-bold text-slate-950 hover:bg-teal-200"><Copy size={16}/>העתקת הצעת מחיר ללקוח</button>
+            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-300 p-3 text-sm font-bold text-slate-950 hover:bg-brand-200"><Copy size={16}/>העתקת הצעת מחיר ללקוח</button>
           {status && <p role="status" className="mt-2 text-xs">{status}</p>}
           <details className="mt-3 text-xs"><summary className="cursor-pointer">תצוגת ההצעה ללקוח</summary><p className="mt-2 whitespace-pre-line leading-6">{quote}</p></details>
         </div>

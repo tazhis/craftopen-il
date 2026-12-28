@@ -13,7 +13,7 @@ export function TerrainCrop({src,crop,set}:{src:Source; crop:Crop; set:(v:Crop)=
   return <div>
     <div className="mb-2 flex items-center justify-between gap-2 text-xs">
       <bdi className="truncate font-bold">{src.label}</bdi>
-      <button onClick={()=>set(fullCrop)} className="shrink-0 cursor-pointer font-bold text-teal-800 underline">איפוס חיתוך</button>
+      <button onClick={()=>set(fullCrop)} className="shrink-0 cursor-pointer font-bold text-brand-800 underline">איפוס חיתוך</button>
     </div>
     <div className="flex justify-center rounded-xl bg-slate-100 p-2">
       <div dir="ltr" className="relative touch-none select-none" style={{width:'min(100%, '+(244*src.w/src.h)+'px)'}}
@@ -38,13 +38,13 @@ export function TerrainCrop({src,crop,set}:{src:Source; crop:Crop; set:(v:Crop)=
         }}>
         <canvas ref={preview} width={src.preview.width} height={src.preview.height} aria-label="מפת מקור לחיתוך" className="block w-full cursor-move"/>
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute border-2 border-white outline-1 outline-teal-900"
+          <div className="absolute border-2 border-white outline-1 outline-brand-900"
             style={{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',boxShadow:'0 0 0 500px #0718289c'}}/>
         </div>
         {handles.map(handle=><div key={handle} data-handle={handle}
           className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
           style={{left:(x+(handle.includes('e')?w:0))*100+'%',top:(y+(handle.includes('s')?h:0))*100+'%',cursor:handle+'-resize'}}>
-          <span className="pointer-events-none h-3.5 w-3.5 rounded-full border-2 border-white bg-teal-700 shadow"/>
+          <span className="pointer-events-none h-3.5 w-3.5 rounded-full border-2 border-white bg-brand-700 shadow"/>
         </div>)}
       </div>
     </div>

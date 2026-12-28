@@ -52,12 +52,12 @@ export function RegionPicker({initial,select,cancel}:{
     </div>
     <p className="mb-2 text-xs">גררו את המפה והתקרבו עם הגלגלת, שתי אצבעות או לחצני הזום. אפשר לחתוך עוד בהמשך.</p>
     <div className="mb-2 flex flex-wrap gap-1">
-      {places.map(([label,lat,lon,z])=><button key={label} className="cursor-pointer rounded-lg bg-teal-50 px-2 py-1.5 text-xs font-bold text-teal-900 hover:bg-teal-100"
+      {places.map(([label,lat,lon,z])=><button key={label} className="cursor-pointer rounded-lg bg-brand-50 px-2 py-1.5 text-xs font-bold text-brand-900 hover:bg-brand-100"
         onClick={()=>map.current?.setView([lat,lon],z,{animate:false})}>{label}</button>)}
     </div>
     <div className="relative isolate overflow-hidden rounded-xl" dir="ltr">
       <div ref={host} className="h-[clamp(260px,50dvh,465px)] w-full"/>
-      <div className="pointer-events-none absolute top-1/2 left-1/2 z-[450] -translate-x-1/2 -translate-y-1/2 border-[3px] border-teal-500 outline-1 outline-white"
+      <div className="pointer-events-none absolute top-1/2 left-1/2 z-[450] -translate-x-1/2 -translate-y-1/2 border-[3px] border-brand-500 outline-1 outline-white"
         style={{height:region.side,width:region.side,boxShadow:'0 0 0 999px #0f172a66'}}/>
     </div>
     {missing && <p className="pt-1 text-xs text-amber-800">חלק מהמפה לא נטען. אפשר להזין קואורדינטות ישירות.</p>}
@@ -78,7 +78,7 @@ export function RegionPicker({initial,select,cancel}:{
     </form>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span>אורך צלע כ־{(distance/1000).toFixed(2)} ק״מ</span>
-      <button disabled={edited} className="disabled:opacity-50 cursor-pointer rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800"
+      <button disabled={edited} className="disabled:opacity-50 cursor-pointer rounded-lg bg-brand-700 px-4 py-2.5 font-bold text-white hover:bg-brand-800"
         onClick={()=>{map.current?.stop(); select(region);}}>{edited?'לחצו על מרכוז תחילה':'יצירת תבליט מהאזור'}</button>
     </div>
   </dialog>;

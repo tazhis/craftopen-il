@@ -93,7 +93,7 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
               downloadSvg(result.svgLaser, `qr-${cfg.mode}-${cfg.sizeMm}mm.svg`);
               trackDownload('qr', 'svg');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> SVG
           </button>
@@ -212,7 +212,7 @@ export function QrVectorStudio({ onBack }: { onBack: () => void }) {
 
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
             <span>מסגרת שלט לחיתוך (קו אדום)</span>
-            <input type="checkbox" checked={cfg.addPlaqueCut} onChange={(e) => setCfg((p) => ({ ...p, addPlaqueCut: e.target.checked }))} className="accent-amber-600" />
+            <input type="checkbox" checked={cfg.addPlaqueCut} onChange={(e) => setCfg((p) => ({ ...p, addPlaqueCut: e.target.checked }))} className="accent-brand-600" />
           </label>
         </div>
       }

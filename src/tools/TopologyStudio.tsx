@@ -11,16 +11,16 @@ import { trackDownload } from '../lib/analytics';
 
 const button = 'inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-wait';
 const option = (on = false) => button + (on ? ' bg-slate-900 text-white border-slate-900' :
-  ' bg-white text-slate-700 border-slate-200 hover:border-teal-600');
+  ' bg-white text-slate-700 border-slate-200 hover:border-brand-600');
 const heading = 'mb-1.5 block text-xs font-bold text-slate-700';
 
 function LoadMap({c, move, model}: {c:Settings; model?:ModelData; move:(x:number,y:number)=>void}) {
   const fixed = pins(c.layout);
   const X = (x:number)=>30+36*x, Y = (y:number)=>158-32*y;
-  return <div className="rounded-xl bg-[#102133] p-2">
+  return <div className="rounded-xl bg-slate-900 p-2">
     <div className="flex justify-between px-1 pt-1 text-xs text-slate-200">
       <span>לחצו לבחירת נקודת כוח</span>
-      <span className="text-teal-300">■ עיגון</span>
+      <span className="text-brand-300">■ עיגון</span>
     </div>
     <svg viewBox="0 0 348 188" className="w-full" aria-label="מפת עיגונים וכוח">
       <g stroke="#2dd4bf" strokeOpacity="0.44" pointerEvents="none">
@@ -128,7 +128,7 @@ export default function TopologyStudio({shared, onBack}:{shared:string|null; onB
       <div className={cut?'invisible h-full':'h-full'}>
         <Viewport3D parts={parts} bedSizeMm={220} fitKey={c.mode} emptyLabel=" "/>
       </div>
-      {cut && <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-[#112437] px-6 py-4 text-white">
+      {cut && <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-slate-900 px-6 py-4 text-white">
         {section?.path ? <>
           <svg className="min-h-0 w-full flex-1 p-4" viewBox={`0 0 ${section.width} ${section.depth}`} aria-label="חתך אופקי">
             <path d={section.path} fillRule="evenodd" fill="#65e4cf" stroke="#bdfdf0" strokeWidth=".08"/>
@@ -139,7 +139,7 @@ export default function TopologyStudio({shared, onBack}:{shared:string|null; onB
       </div>}
       {(busy || error) && <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-xl bg-slate-950/80 p-6 text-center text-sm font-bold text-white">
         {!parts.length && !error && <img src={'./samples/topology-'+example+'.webp'} alt="" className="max-h-[48%] max-w-[78%]"/>}
-        {error || <span className="flex items-center gap-2"><LoaderCircle size={18} className="animate-spin text-teal-300"/>
+        {error || <span className="flex items-center gap-2"><LoaderCircle size={18} className="animate-spin text-brand-300"/>
           {lattice?'בונה רשת תלת־ממדית…':'מחשב את חלוקת החומר…'}</span>}
       </div>}
     </div>}
@@ -147,7 +147,7 @@ export default function TopologyStudio({shared, onBack}:{shared:string|null; onB
       {model && <>
         <strong><bdi>{metrics.widthMm} × {metrics.depthMm} × {metrics.heightMm}</bdi> מ״מ</strong>
         <span>נפח {metrics.volumeCm3} סמ״ק</span>
-        <span className="rounded-lg bg-teal-50 px-2 py-1 font-bold text-teal-800">
+        <span className="rounded-lg bg-brand-50 px-2 py-1 font-bold text-brand-800">
           {Math.round(model.volume*100/stock)}% חומר {lattice?'מהגוף המלא':'מהתיבה התוחמת'}
         </span>
         <span>מנהרות במודל {model.genus}</span>
@@ -162,11 +162,11 @@ export default function TopologyStudio({shared, onBack}:{shared:string|null; onB
       <div>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-bold">עיצובים להתחלה</span>
-          <button type="button" onClick={mix} className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-teal-700"><Shuffle size={14}/> הפתיעו אותי</button>
+          <button type="button" onClick={mix} className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-brand-700"><Shuffle size={14}/> הפתיעו אותי</button>
         </div>
         <div className={'grid gap-1.5 '+(lattice?'grid-cols-4':'grid-cols-3')}>
           {samples.map((s,i)=>s.settings.mode===c.mode && <button key={s.name} type="button" onClick={()=>choose(i)}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 pb-1.5 text-xs font-semibold hover:border-teal-500">
+            className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 pb-1.5 text-xs font-semibold hover:border-brand-500">
             <img className="h-14 w-full object-contain py-1" src={'./samples/topology-'+i+'.webp'} alt=""/>{s.name}
           </button>)}
         </div>

@@ -91,7 +91,7 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
       sidebar={
         <div className="space-y-4 text-sm">
           <div>
-            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-amber-800">
+            <div className="mb-1.5 flex items-center gap-1 text-xs font-bold text-brand-800">
               <Sparkles className="h-3.5 w-3.5" /> תבניות לחגים ואירועים
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -106,7 +106,7 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
                       stampText: pr.text,
                     }))
                   }
-                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-900 hover:bg-brand-100 cursor-pointer"
                 >
                   {pr.label}
                 </button>
@@ -116,7 +116,7 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Cookie className="h-3.5 w-3.5 text-amber-600" /> צורת העוגייה
+              <Cookie className="h-3.5 w-3.5 text-brand-600" /> צורת העוגייה
             </label>
             <div className="grid grid-cols-2 gap-1.5">
               {COOKIE_SHAPES.map((s) => (
@@ -143,7 +143,7 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
                 type="checkbox"
                 checked={cfg.includeStamp}
                 onChange={(e) => setCfg((p) => ({ ...p, includeStamp: e.target.checked }))}
-                className="accent-amber-600"
+                className="accent-brand-600"
               />
             </label>
             {cfg.includeStamp && (
@@ -153,7 +153,7 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
                   type="checkbox"
                   checked={cfg.mirrorStamp}
                   onChange={(e) => setCfg((p) => ({ ...p, mirrorStamp: e.target.checked }))}
-                  className="accent-amber-600"
+                  className="accent-brand-600"
                 />
               </label>
             )}
@@ -193,7 +193,7 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
             <FilamentSwatchPicker label="צבע חותמת וידית" value={cfg.stampColor} onChange={(hex) => setCfg((p) => ({ ...p, stampColor: hex }))} />
           </div>
 
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] text-emerald-900">
+          <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-[11px] text-brand-900">
             <strong>טיפ אפייה:</strong> להדפיס ב-PETG או PLA בטוח למזון, לשטוף במים פושרים בלבד (לא במדיח), ולקמח קלות לפני הטבעה.
           </p>
         </div>

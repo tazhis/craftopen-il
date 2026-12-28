@@ -171,7 +171,7 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#0F172A]">
+    <div className="flex min-h-screen flex-col bg-canvas text-slate-900">
       <Navbar currentRoute={route} navigate={navigate} />
       <main className="flex-1"><Suspense fallback={<div className="p-10 text-center" role="status">טוען את הכלי…</div>}>{renderPage()}</Suspense></main>
       <Footer navigate={navigate} />

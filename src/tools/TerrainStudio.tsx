@@ -11,7 +11,7 @@ import { buildRelief, fullCrop, sampleRelief, type Relief } from '../lib/terrain
 import { elevation, gpxSource, localImage, type Region, type Source } from '../lib/terrainSource';
 
 const option=(active=false)=>'flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold cursor-pointer '+
-  (active?'border-slate-900 bg-slate-900 text-white':'border-slate-200 bg-white text-slate-700 hover:border-teal-600');
+  (active?'border-slate-900 bg-slate-900 text-white':'border-slate-200 bg-white text-slate-700 hover:border-brand-600');
 const note='text-xs leading-relaxed text-slate-600';
 const preferences={trailWidth:2.4,trailHeight:1.6,size:130,base:3,height:17,resolution:192,smooth:2,steps:0,invert:false,threshold:0,shaded:true};
 const build=async (settings:Relief)=>{
@@ -119,7 +119,7 @@ export default function TerrainStudio({onBack}:{onBack:()=>void}) {
       metaBar={<Metrics3DBar metrics={metrics} toast={toast}/>}
       sidebar={<>
         <div className="grid grid-cols-2 gap-2">{buttons}</div>
-        <button onClick={open} className="cursor-pointer rounded-xl border border-dashed border-teal-500 bg-teal-50 px-3 py-2 text-center text-xs leading-relaxed text-teal-950 hover:bg-teal-100">
+        <button onClick={open} className="cursor-pointer rounded-xl border border-dashed border-brand-500 bg-brand-50 px-3 py-2 text-center text-xs leading-relaxed text-brand-950 hover:bg-brand-100">
           <b>גררו מסלול GPX עד 12 MB או צילום מפה</b><br/>
           PNG · JPG · WebP עד 25 MB · הקובץ נשאר במכשיר
         </button>
@@ -128,7 +128,7 @@ export default function TerrainStudio({onBack}:{onBack:()=>void}) {
         {src && <TerrainCrop src={src} crop={crop} set={setCrop}/>}
         <div className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
           {track && <div className="mb-2 space-y-2">
-            <b className="text-teal-800">מסלול GPX מלא · {track.km.toFixed(2)} ק״מ · {track.paths.length} מקטעים</b>
+            <b className="text-brand-800">מסלול GPX מלא · {track.km.toFixed(2)} ק״מ · {track.paths.length} מקטעים</b>
             {track.offline && <p role="alert" className="font-bold text-amber-900">לא התקבלו גבהים. המסלול יוצג ויודפס על בסיס שטוח. לטעינה חוזרת בחרו שוב בקובץ.</p>}
             {grid?.missed && <p role="alert" className="text-red-800">המסלול מחוץ לחיתוך. לחצו על איפוס חיתוך.</p>}
             <Slider3D label="רוחב מסלול" unit="מ״מ" min={1} max={8} step={0.2} value={settings.trailWidth} onChange={trailWidth=>patch({trailWidth})}/>
@@ -139,7 +139,7 @@ export default function TerrainStudio({onBack}:{onBack:()=>void}) {
             {grid && <div>טווח גבהים מדוגם <bdi dir="ltr">{Math.round(grid.low)} – {Math.round(grid.high)}</bdi> מ׳
               <br/>שטח משוער <bdi dir="ltr">{(length*grid.width/settings.size/1000).toFixed(2)} × {(length*grid.depth/settings.size/1000).toFixed(2)}</bdi> ק״מ
               {naturalHeight>0 && <div>הגבהה משוערת פי <bdi>{(settings.height/naturalHeight).toFixed(1)}</bdi>
-                {naturalHeight>=0.4 && naturalHeight<=40 && <button className="ms-2 cursor-pointer font-bold text-teal-800 underline"
+                {naturalHeight>=0.4 && naturalHeight<=40 && <button className="ms-2 cursor-pointer font-bold text-brand-800 underline"
                   onClick={()=>patch({height:Math.round(naturalHeight*5)/5})}>קירוב לגובה טבעי</button>}
               </div>}</div>}
             <a className="underline" href="./terrain-sources.txt" target="_blank" rel="noreferrer">מקורות וייחוס · Mapzen / USGS</a>

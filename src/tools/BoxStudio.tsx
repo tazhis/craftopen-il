@@ -70,8 +70,8 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
           <PreviewModes<BoxView> value={view} onChange={setView}
             options={[['assembled', 'קופסה מורכבת'], ['laser', 'פריסת לייזר'], ['print', 'תצוגת הדפסה']]} />
           {view === 'assembled' && hasLid && (
-            <label className="inline-flex cursor-pointer items-center gap-2 px-2 text-xs font-bold text-teal-900">
-              <input type="checkbox" className="accent-teal-700" checked={lifted} onChange={e => setLifted(e.target.checked)} />
+            <label className="inline-flex cursor-pointer items-center gap-2 px-2 text-xs font-bold text-brand-900">
+              <input type="checkbox" className="accent-brand-700" checked={lifted} onChange={e => setLifted(e.target.checked)} />
               הרמת מכסה
             </label>
           )}
@@ -89,7 +89,7 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
               downloadSvg(result.svgLaser, `box-${cfg.innerWidthMm}x${cfg.innerDepthMm}x${cfg.innerHeightMm}.svg`);
               trackDownload('box', 'svg');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> הורד SVG ללייזר
           </button>
@@ -192,7 +192,7 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
               <input aria-label="גודל החריטה" type="number" min={5} max={40} value={cfg.labelSizeMm} onChange={(e) => setCfg((p) => ({ ...p, labelSizeMm: Number(e.target.value) || 12 }))} className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
             </div>
           </div>
-          <p className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs leading-5 text-teal-950">
+          <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-xs leading-5 text-brand-950">
             ב־STL עובי החומר קובע את עובי הדפנות והתחתית. הכיתוב בולט ב־0.9 מ״מ.
             {hasLid && ' המכסה מודפס בנפרד לצד הקופסה.'}
             {cfg.style === 'organizer' && ' המחיצות מחוברות לתחתית.'}

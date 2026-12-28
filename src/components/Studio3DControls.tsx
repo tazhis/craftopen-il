@@ -70,7 +70,7 @@ export function FilamentSwatchPicker({
             onClick={() => onChange(sw.hex)}
             className={`h-6 w-6 rounded-full border-2 transition cursor-pointer ${
               value.toUpperCase() === sw.hex.toUpperCase()
-                ? 'scale-110 border-amber-600 shadow-xs'
+                ? 'scale-110 border-brand-600 shadow-xs'
                 : 'border-slate-300'
             }`}
             style={{ backgroundColor: sw.hex }}
@@ -109,7 +109,7 @@ export function Export3DButtons({
           trackDownload(toolId, '3mf');
           onToast(singleColor ? 'קובץ 3MF ירד בהצלחה' : 'קובץ 3MF צבעוני ל-Bambu/Orca/Prusa ירד בהצלחה!');
         }}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
       >
         <Layers className="h-3.5 w-3.5" /> {singleColor ? '3MF' : '3MF צבעוני'}
       </button>
@@ -123,7 +123,7 @@ export function Export3DButtons({
           trackDownload(toolId, 'stl');
           onToast('קובץ STL אטום להדפסה ירד בהצלחה!');
         }}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
       >
         <Download className="h-3.5 w-3.5" /> STL
       </button>
@@ -156,7 +156,7 @@ export function Metrics3DBar({
       </span>
       {extra && <span className="text-slate-600">{extra}</span>}
       {metrics.estGramsPla>0 && metrics.estMinutes>0 &&
-        <a className="font-bold text-teal-800 underline" target="_blank" rel="noopener"
+        <a className="font-bold text-brand-800 underline" target="_blank" rel="noopener"
           href={'#/print-pricing?cfg='+metrics.estGramsPla+','+Math.round(metrics.estMinutes)}>תמחור לפי האומדן ↗</a>}
       {toast && (
         <span className="rounded-full bg-slate-900 px-3 py-0.5 text-xs font-semibold text-white">
