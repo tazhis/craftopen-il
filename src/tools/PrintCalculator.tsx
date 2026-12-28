@@ -11,7 +11,7 @@ import {
   type CheckStatus,
   type PrintPricingInputs,
   type Verdict,
-} from '../lib/printPricing';
+} from '../lib/printSellability';
 
 const STORAGE_KEY = 'craftopen_print_calculator_v1';
 
@@ -101,8 +101,9 @@ export function PrintCalculator({ onBack }: { onBack: () => void }) {
             <ArrowRight className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">מחשבון הדפסה</h1>
+            <h1 className="text-2xl font-bold text-slate-900">מחשבון הדפסה: עלות וכדאיות מכירה</h1>
             <p className="text-sm text-slate-600">כמה עולה לייצר מוצר מודפס, באיזה מחיר למכור אותו והאם זה משתלם</p>
+            <a href="#/print-pricing" className="text-sm font-semibold text-amber-800 underline hover:text-amber-950">מדפיסים בהזמנה? הכינו הצעת מחיר ללקוח</a>
           </div>
         </div>
         <button

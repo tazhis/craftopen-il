@@ -1,4 +1,6 @@
-import { DxfWriter } from './dxfExport';
+import { withSolids } from './solids';
+import type { Vec2 } from 'manifold-3d';
+import { DxfWriter, svgPathToPolylines } from './dxfExport';
 import { loadFont, textToSvgPath } from './fontEngine';
 
 export type StencilMode = 'stencil' | 'connected';
@@ -29,46 +31,30 @@ function n(v: number): string {
   return (Math.round(v * 100) / 100).toString();
 }
 
-// Hebrew & Latin/digit characters that genuinely contain enclosed inner counters (islands)
-const TRUE_ISLAND_CHARS = new Set(['ם', 'ס', 'ט', 'ק', 'ף', 'A', 'B', 'D', 'O', 'P', 'Q', 'R', 'a', 'b', 'd', 'e', 'g', 'o', 'p', 'q', '0', '4', '6', '8', '9']);
-
-/**
- * Checks whether a glyph contains a real enclosed inner counter subpath by
- * testing if any closed subpath's bounding box lies strictly inside another
- * subpath's bounding box.
- */
-function countEnclosedCounters(commands: Array<{ type: string; x?: number; y?: number }>): number {
-  const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-  let cur: { x1: number; y1: number; x2: number; y2: number } | null = null;
-  for (const c of commands) {
-    if (c.type === 'M' && c.x !== undefined && c.y !== undefined) {
-      cur = { x1: c.x, y1: c.y, x2: c.x, y2: c.y };
-    } else if (cur && c.x !== undefined && c.y !== undefined) {
-      if (c.x < cur.x1) cur.x1 = c.x;
-      if (c.y < cur.y1) cur.y1 = c.y;
-      if (c.x > cur.x2) cur.x2 = c.x;
-      if (c.y > cur.y2) cur.y2 = c.y;
-    }
-    if (c.type === 'Z' && cur) {
-      boxes.push(cur);
-      cur = null;
+// Find an interior point, also for asymmetric or concave counters.
+function inside(loop:Vec2[]):Vec2 {
+  const ys=loop.map(p=>p[1]);
+  const top=Math.min(...ys), bottom=Math.max(...ys);
+  let widest=0, point=loop[0];
+  for(let k=1;k<10;k++){
+    const y=top+(bottom-top)*k/10;
+    const xs:number[]=[];
+    loop.forEach(([x1,y1],i)=>{
+      const [x2,y2]=loop[(i+1)%loop.length];
+      if((y1>y)!==(y2>y)) xs.push(x1+(x2-x1)*(y-y1)/(y2-y1));
+    });
+    xs.sort((a,b)=>a-b);
+    for(let j=1;j<xs.length;j+=2) if(xs[j]-xs[j-1]>widest) {
+      widest=xs[j]-xs[j-1]; point=[(xs[j]+xs[j-1])/2,y];
     }
   }
-  if (boxes.length < 2) return 0;
-  let enclosed = 0;
-  for (let i = 0; i < boxes.length; i++) {
-    const inner = boxes[i];
-    const isInside = boxes.some(
-      (outer, j) =>
-        j !== i &&
-        inner.x1 > outer.x1 + 0.05 &&
-        inner.y1 > outer.y1 + 0.05 &&
-        inner.x2 < outer.x2 - 0.05 &&
-        inner.y2 < outer.y2 - 0.05
-    );
-    if (isInside) enclosed++;
-  }
-  return enclosed;
+  return point;
+}
+function area(loop:Vec2[]) {
+  return loop.reduce((a,[x,y],i)=>{
+    const next=loop[(i+1)%loop.length];
+    return a+x*next[1]-y*next[0];
+  },0)/2;
 }
 
 export async function generateStencilOrConnected(config: StencilConfig): Promise<StencilResult> {
@@ -108,34 +94,41 @@ export async function generateStencilOrConnected(config: StencilConfig): Promise
     letterSpacingMm: spacing,
   });
 
-  const bridges: Array<{ x: number; y: number; w: number; h: number }> = [];
-  let detectedIslands = 0;
-
-  if (config.mode === 'stencil') {
-    const bw = Math.max(1.2, config.bridgeWidthMm);
-    for (const g of run.glyphs) {
-      const enclosed = countEnclosedCounters(g.path.commands);
-      const isKnownIsland = TRUE_ISLAND_CHARS.has(g.char);
-      if (enclosed > 0 || (isKnownIsland && g.bbox.x2 - g.bbox.x1 > 2)) {
-        detectedIslands += Math.max(1, enclosed);
-        const cx = (g.bbox.x1 + g.bbox.x2) / 2;
-        const topY = g.bbox.y1 - 0.6;
-        const botY = g.bbox.y2 + 0.6;
-        const gh = botY - topY;
-        bridges.push({ x: cx - bw / 2, y: topY, w: bw, h: gh });
+  const isStencil=config.mode==='stencil';
+  const {d,detectedIslands}=await withSolids(({CrossSection:C},keep)=>{
+    const rect=(x:number,y:number,w:number,h:number)=>keep(C.nonZero([[
+      [x,y],[x+w,y],[x+w,y+h],[x,y+h],
+    ]]));
+    const outlines=run.glyphs.filter(g=>g.path.commands.length).map(g=>
+      keep(C.nonZero(svgPathToPolylines(g.path.toPathData(4),12).map(p=>p.points))));
+    if(!outlines.length) throw new Error('Empty outlines');
+    let body=keep(C.union(outlines));
+    const counters=body.toPolygons().filter(p=>area(p)<0);
+    if(isStencil){
+      const width=Math.max(1.2,config.bridgeWidthMm);
+      // Extend to the exterior, not just to the outer loop of a nested hole.
+      for(const hole of counters){
+        const [x,y]=inside(hole);
+        body=keep(body.subtract(rect(x-width/2,0,width,y)));
       }
+    } else {
+      const bottom=run.bbox.y2;
+      const joins=[rect(run.bbox.x1-2,bottom-1.2,run.widthMm+4,Math.max(2,config.barHeightMm)+1.2)];
+      // A short letter, punctuation or a detached mark needs a real support.
+      for(const poly of body.toPolygons()){
+        if(area(poly)<=0) continue;
+        const [x,y]=poly.reduce((a,b)=>a[1]>b[1]?a:b);
+        if(y>bottom-1) continue;
+        const w=Math.max(1.2,Math.min(3,config.fontSizeMm*.075));
+        joins.push(rect(x-w/2,y-.65,w,bottom-y+1));
+      }
+      body=keep(C.union([body,...joins]));
     }
-  }
-
-  const baseBar =
-    config.mode === 'connected'
-      ? {
-          x: Math.max(2, run.bbox.x1 - 2),
-          y: run.bbox.y2 - 1.2,
-          w: Math.max(10, run.bbox.x2 - run.bbox.x1 + 4),
-          h: Math.max(2.5, config.barHeightMm + 1.2),
-        }
-      : null;
+    const loops=keep(body.simplify(.005)).toPolygons();
+    if(!loops.length || (isStencil ? loops.some(p=>area(p)<0) : loops.filter(p=>area(p)>0).length!==1))
+      throw new Error('Invalid cut');
+    return {detectedIslands:counters.length,d:loops.map(p=>'M '+p.map(([x,y])=>x.toFixed(4)+' '+y.toFixed(4)).join(' L ')+' Z').join(' ')};
+  });
 
   const outerRect = config.addOuterFrame
     ? { x: 1, y: 1, w: totalW - 2, h: totalH - 2 }
@@ -146,7 +139,8 @@ export async function generateStencilOrConnected(config: StencilConfig): Promise
     for (let i = 0; i < run.glyphs.length - 1; i++) {
       const a = run.glyphs[i];
       const b = run.glyphs[i + 1];
-      if (a.bbox.x2 > b.bbox.x1) {
+      if (a.path.commands.length && b.path.commands.length && a.bbox.x2 > b.bbox.x1 &&
+          Math.max(a.bbox.y1,b.bbox.y1)<Math.min(a.bbox.y2,b.bbox.y2)) {
         const jx = (a.bbox.x2 + b.bbox.x1) / 2;
         scoreLines.push([jx, Math.max(a.bbox.y1, b.bbox.y1), jx, Math.min(a.bbox.y2, b.bbox.y2)]);
       }
@@ -155,26 +149,13 @@ export async function generateStencilOrConnected(config: StencilConfig): Promise
 
   const dxf = new DxfWriter();
   if (outerRect) dxf.addRect(outerRect.x, totalH - (outerRect.y + outerRect.h), outerRect.w, outerRect.h, 'CUT');
-  if (run.d) dxf.addSvgPath(run.d, 'CUT', totalH, 6);
-  if (baseBar) dxf.addRect(baseBar.x, totalH - (baseBar.y + baseBar.h), baseBar.w, baseBar.h, 'CUT');
+  dxf.addSvgPath(d, 'CUT', totalH, 6);
   for (const sl of scoreLines) dxf.addLine(sl[0], totalH - sl[1], sl[2], totalH - sl[3], 'SCORE');
 
   const buildSvg = (isLaser: boolean) => {
-    const maskId = isLaser ? 'st-mask-laser' : 'st-mask-prev';
-    const isStencil = config.mode === 'stencil';
-
+    const title=text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(totalW)}mm" height="${n(totalH)}mm" viewBox="0 0 ${n(totalW)} ${n(totalH)}">
-  <title>CraftOpen ${isStencil ? 'Hebrew Stencil' : 'Connected Text'} - ${text}</title>
-  <defs>
-    ${
-      isStencil
-        ? `<mask id="${maskId}">
-      <rect x="0" y="0" width="${n(totalW)}" height="${n(totalH)}" fill="#FFFFFF" />
-      ${bridges.map((b) => `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="#000000" />`).join('\n      ')}
-    </mask>`
-        : ''
-    }
-  </defs>
+  <title>CraftOpen ${isStencil ? 'Hebrew Stencil' : 'Connected Text'} - ${title}</title>
   ${
     !isLaser
       ? `<rect x="0" y="0" width="${n(totalW)}" height="${n(totalH)}" fill="${isStencil ? '#FEF3C7' : '#FFFFFF'}" />`
@@ -182,26 +163,10 @@ export async function generateStencilOrConnected(config: StencilConfig): Promise
   }
   ${
     outerRect
-      ? `<rect x="${n(outerRect.x)}" y="${n(outerRect.y)}" width="${n(outerRect.w)}" height="${n(outerRect.h)}" rx="2" fill="none" stroke="#FF0000" stroke-width="${isLaser ? '0.2' : '0.6'}" />`
+      ? `<rect x="${n(outerRect.x)}" y="${n(outerRect.y)}" width="${n(outerRect.w)}" height="${n(outerRect.h)}" fill="none" stroke="#FF0000" stroke-width="${isLaser ? '0.2' : '0.6'}" />`
       : ''
   }
-  <g id="layer-cut" ${isStencil ? `mask="url(#${maskId})"` : ''}>
-    ${
-      run.d
-        ? `<path d="${run.d}" fill="${isLaser ? (isStencil ? '#000000' : 'none') : isStencil ? '#FFFFFF' : '#B45309'}" stroke="${isLaser ? '#FF0000' : '#0F172A'}" stroke-width="${isLaser ? '0.2' : '0.35'}" />`
-        : ''
-    }
-  </g>
-  ${
-    !isLaser && isStencil
-      ? `<g opacity="0.28">${bridges.map((b) => `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="#059669" />`).join('')}</g>`
-      : ''
-  }
-  ${
-    baseBar
-      ? `<rect x="${n(baseBar.x)}" y="${n(baseBar.y)}" width="${n(baseBar.w)}" height="${n(baseBar.h)}" rx="1" fill="${isLaser ? 'none' : '#B45309'}" stroke="${isLaser ? '#FF0000' : '#0F172A'}" stroke-width="${isLaser ? '0.2' : '0.35'}" />`
-      : ''
-  }
+  <path id="layer-cut" d="${d}" fill-rule="evenodd" fill="${isLaser?'none':isStencil?'#FFFFFF':'#B45309'}" stroke="${isLaser?'#FF0000':'#0F172A'}" stroke-width="${isLaser?'0.2':'0.26'}" />
   ${
     scoreLines.length > 0
       ? `<g id="layer-score" stroke="#0000FF" stroke-width="0.25" stroke-dasharray="1.5 1">

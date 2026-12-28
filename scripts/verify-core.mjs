@@ -131,6 +131,16 @@ const sampleCfg = {
 const encoded = shareDesign.encodeSiddurConfig(sampleCfg);
 assert.ok(/^[A-Za-z0-9\-_]+$/.test(encoded), 'Encoded config must be valid base64url');
 const decoded = shareDesign.decodeSiddurConfig(encoded);
+assert.equal(shareDesign.decodeSiddurConfig(shareDesign.encodeSiddurConfig({...sampleCfg,widthMm:'broken'})), null);
+assert.equal(shareDesign.decodeSiddurConfig(shareDesign.encodeSiddurConfig({...sampleCfg,nameText:{}})), null);
+await import('./mesh-check.mjs');
+const {buildSiddurOutputs}=await import('../src/lib/siddurSvg.ts');
+for (const includeJigCut of [true,false]) {
+  const output=await buildSiddurOutputs({...sampleCfg,includeJigCut},null,null);
+  assert.doesNotMatch(output.svgEngrave,/layer-score|layer-jig-cut/);
+  assert.match(output.svgEngrave,/layer-engrave/);
+  assert.match(output.svgLaser,includeJigCut?/layer-jig-cut/:/layer-score/);
+}
 assert.equal(decoded?.nameText, 'יוסף כהן', 'Round-trip nameText mismatch');
 assert.equal(decoded?.dateText, 'י״ג בטבת תשפ״ז', 'Round-trip Hebrew date mismatch');
 assert.equal(decoded?.bookType, 'סידור', 'Round-trip bookType mismatch');
@@ -220,9 +230,9 @@ console.log('PASS analytics.normalizeAnalyticsPath strips query/hash cleanly');
 
 // Verify tool registry counts and unique routes
 const registry = await import(new URL('../src/tools/registry.ts', import.meta.url).href);
-assert.equal(registry.TOOL_COUNT, 28);
-assert.equal(registry.TOOL_3D_COUNT, 19);
-assert.equal(registry.PRINTABLE_COUNT, 21, 'Dedicated studios plus printable boxes and batch tags');
+assert.equal(registry.TOOL_COUNT, 31);
+assert.equal(registry.TOOL_3D_COUNT, 21);
+assert.equal(registry.PRINTABLE_COUNT, 23, 'Dedicated studios plus printable boxes and batch tags');
 const routeSet = new Set(registry.TOOL_REGISTRY.map((t) => t.route));
 assert.equal(routeSet.size, registry.TOOL_COUNT, 'Duplicate tool routes detected');
 console.log(`PASS registry (${registry.TOOL_COUNT} tools total, ${registry.TOOL_3D_COUNT} 3D engines)`);

@@ -1,4 +1,5 @@
-import { DxfWriter } from './dxfExport';
+import { withSolids } from './solids';
+import { DxfWriter, svgPathToPolylines } from './dxfExport';
 import { loadFont, textToSvgPath } from './fontEngine';
 
 export type JudaicaShapeId =
@@ -465,6 +466,19 @@ export async function generateJudaicaShape(config: JudaicaConfig): Promise<Judai
   });
 
   const holeR = config.addHole ? Math.max(0.8, config.holeDiameterMm / 2) : 0;
+  if (twoLayer && geom.innerWindowD===geom.d) {
+    geom.innerWindowD=await withSolids(({CrossSection:C},keep)=>{
+      const outer=keep(C.nonZero(svgPathToPolylines(geom.d,16).map(p=>p.points)));
+      let inset=keep(outer.offset(-Math.max(1.6,size*.035),'Round'));
+      if(holeR>0) {
+        const pad=keep(keep(C.circle(holeR+2,48)).translate(geom.hole));
+        inset=keep(inset.subtract(pad));
+      }
+      const loops=inset.toPolygons();
+      if(!loops.length) throw new Error('אין מקום לחלון פנימי');
+      return loops.map(loop=>'M '+loop.map(([x,y])=>n(x)+' '+n(y)).join(' L ')+' Z').join(' ');
+    });
+  }
   const activeBorderStrokes = config.addInnerBorder
     ? detail === 'ornate'
       ? geom.ornateStrokeD

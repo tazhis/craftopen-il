@@ -98,7 +98,7 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">גודל קלף</label>
-            <select
+            <select aria-label="גודל קלף"
               value={cfg.presetId}
               onChange={(e) => {
                 const preset = KLAF_PRESETS.find((k) => k.id === e.target.value);
@@ -121,11 +121,11 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div>
               <label className="mb-1 block text-slate-600">אורך קלף (מ״מ)</label>
-              <input type="number" min={70} max={220} value={cfg.klafLengthMm} onChange={(e) => setCfg((p) => ({ ...p, presetId: 'custom', klafLengthMm: Number(e.target.value) || 120 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 tabular-nums" />
+              <input aria-label="אורך קלף (מ״מ)" type="number" min={70} max={220} value={cfg.klafLengthMm} onChange={(e) => setCfg((p) => ({ ...p, presetId: 'custom', klafLengthMm: Number(e.target.value) || 120 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 tabular-nums" />
             </div>
             <div>
               <label className="mb-1 block text-slate-600">קוטר קלף (מ״מ)</label>
-              <input type="number" min={10} max={22} value={cfg.scrollDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, presetId: 'custom', scrollDiameterMm: Number(e.target.value) || 14 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 tabular-nums" />
+              <input aria-label="קוטר קלף (מ״מ)" type="number" min={10} max={22} value={cfg.scrollDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, presetId: 'custom', scrollDiameterMm: Number(e.target.value) || 14 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 tabular-nums" />
             </div>
           </div>
 
@@ -170,10 +170,10 @@ export function Mezuzah3DStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">שם משפחה בתחתית (אופציונלי)</label>
-            <input type="text" value={cfg.bottomText} onChange={(e) => setCfg((p) => ({ ...p, bottomText: e.target.value }))} placeholder="למשל: כהן" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input aria-label="שם משפחה בתחתית (אופציונלי)" type="text" value={cfg.bottomText} onChange={(e) => setCfg((p) => ({ ...p, bottomText: e.target.value }))} placeholder="למשל: כהן" className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
           </div>
 
-          <select value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+          <select aria-label="גופן" value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
             {fonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
 

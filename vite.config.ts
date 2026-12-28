@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   build: {
+    target: ['chrome89','edge89','firefox89','safari15'], // HarfBuzz uses top-level await
     rollupOptions: {
       output: {
         manualChunks: {

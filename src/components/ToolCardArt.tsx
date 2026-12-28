@@ -3,6 +3,17 @@ import { studioIds } from '../lib/collection';
 /** Use renders of the three printable starter designs where available. */
 export function ToolCardArt({ id, compact = false }: { id: string; compact?: boolean }) {
   const heightClass = compact ? 'h-32' : 'h-40';
+  if (id === '3d-keycaps') return (
+    <div dir="ltr" className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-teal-100 via-slate-50 to-orange-100 '+heightClass}>
+      {[2,0,3].map(i => <img key={i} src={'./samples/capsart-'+i+'.webp'} alt=""
+        className={'shrink-0 object-contain transition-transform group-hover:scale-105 '+(i===0?'z-10 -mx-[13%] w-[53%]':'w-[41%]')} />)}
+    </div>
+  );
+  if (id === '3d-terrain') return (
+    <div className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-[#102538] to-[#18565a] '+heightClass}>
+      <img src="./samples/terrainart-0.webp" alt="תבליט של מכתש רמון" className="h-full object-contain transition-transform group-hover:scale-105"/>
+    </div>
+  );
   if (id === '3d-topology') return (
     <div dir="ltr" className={`flex w-full items-center justify-center overflow-hidden bg-gradient-to-tr from-slate-950 via-[#153347] to-slate-800 ${heightClass}`}>
       {[1,0,4].map(i => <img key={i} src={'./samples/topology-'+i+'.webp'} alt=""
@@ -389,6 +400,17 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
           </svg>
         );
 
+      case 'print-pricing':
+        return <svg viewBox="0 0 280 120" aria-hidden="true" className="h-full w-full bg-[#102438]" direction="ltr">
+          <circle cx="69" cy="60" r="36" fill="none" stroke="#40516a" strokeWidth="14"/>
+          <circle cx="69" cy="60" r="36" fill="none" stroke="#5eead4" strokeWidth="14" strokeDasharray="116 112" transform="rotate(-90 69 60)"/>
+          <circle cx="69" cy="60" r="36" fill="none" stroke="#fbbf24" strokeWidth="14" strokeDasharray="46 182" transform="rotate(100 69 60)"/>
+          <text x="69" y="69" fill="white" textAnchor="middle" fontSize="28">₪</text>
+          {['PLA','PETG','ABS'].map((m,i)=><g key={m} transform={'translate(135 '+(36+i*28)+')'}>
+            <text y="3" fontSize="10" fill="white">{m}</text>
+            <rect x="36" y="-5" width={79-i*19} height="9" rx="4" fill={['#5eead4','#fbbf24','#94a3b8'][i]}/>
+          </g>)}
+        </svg>;
       default:
         return (
           <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">

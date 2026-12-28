@@ -63,6 +63,20 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     badge: 'כלי דגל',
   },
   {
+    id: '3d-keycaps', route: '/3d-keycaps', icon: 'box',
+    title: 'מחולל מקשים למקלדת · Keycaps', shortTitle: 'מקשים למקלדת',
+    category: 'הדפסת תלת-ממד', badge: 'MX · K270',
+    description: 'עיצוב מקלדת שלמה ל־MX או Logitech K270 עם ערכות פיראטים, חיות, אותיות ותמונות משלכם. חריטה, הבלטה וייצוא סטים להדפסה.',
+    formats: ['3MF צבעוני', 'Binary STL'],
+  },
+  {
+    id: '3d-terrain', route: '/3d-terrain', icon: 'box',
+    title: 'ממפה לתבליט תלת־ממדי', shortTitle: 'מפות ותבליטים',
+    category: 'הדפסת תלת-ממד', badge: 'חדש · טופוגרפיה',
+    description: 'הדפסת מסלול GPX על תבליט, העלאת צילום מפה, חיתוך והבלטת קווים או בחירת אזור בעולם לפי נתוני גובה. הדפסת תבליט רציף או מדורג עם בסיס שטוח.',
+    formats: ['3MF', 'Binary STL'],
+  },
+  {
     id: '3d-topology', route: '/3d-topology', icon: 'box',
     title: 'מחולל טופולוגיה ומסבכים', shortTitle: 'טופולוגיה 3D',
     category: 'הדפסת תלת-ממד', badge: 'חדש · TPMS',
@@ -265,6 +279,13 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     formats: ['SVG Vector', 'DXF', 'PNG'],
   },
   {
+    id: 'print-pricing', route: '/print-pricing',
+    title: 'הצעת מחיר להדפסת תלת־ממד', shortTitle: 'הצעת מחיר להדפסה',
+    description: 'להדפסה בהזמנה: מחיר לפי משקל וזמן מהסלייסר, צבעים, חשמל, בלאי, עבודה, רווח ומע״מ. כולל הצעת מחיר ללקוח.',
+    category: 'עזרי סדנה', icon: 'calculator', badge: 'חדש',
+    formats: ['חישוב חי', 'הצעת מחיר'],
+  },
+  {
     id: 'workshop',
     route: '/workshop',
     title: 'תמחור (מע״מ 18%), הגדרות ו-Rotary',
@@ -278,10 +299,10 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
   {
     id: 'print-calculator',
     route: '/print-calculator',
-    title: 'מחשבון הדפסה',
-    shortTitle: 'מחשבון הדפסה',
+    title: 'מחשבון הדפסה: עלות וכדאיות מכירה',
+    shortTitle: 'כדאיות מכירה',
     description:
-      'עלות אמיתית של מוצר מודפס בתלת־ממד: חומר, חשמל, מדפסת, עבודה וכשלים. כולל מחיר מומלץ ובדיקה אם כדאי למכור.',
+      'למי שמוכר מוצרים מודפסים: עלות אמיתית ליחידה לפי חומר, חשמל, מדפסת, עבודה וכשלים. כולל מחיר מומלץ ובדיקה אם כדאי למכור.',
     category: 'עזרי סדנה',
     icon: 'calculator',
     formats: ['עלות ומחיר', 'בדיקת כדאיות'],

@@ -170,6 +170,7 @@ export function SiddurStudio({
     laser: null,
   });
 
+  const [buildFailed,setBuildFailed]=useState(false);
   const [built, setBuilt] = useState<{
     svgPreview: string;
     svgLaser: string;
@@ -243,11 +244,13 @@ export function SiddurStudio({
   // Rebuild SVG & DXF whenever config or processed portrait updates
   useEffect(() => {
     let cancelled = false;
+    setBuildFailed(false);
     buildSiddurOutputs(config, portraitUrls.preview, portraitUrls.laser, { wireframe })
       .then((res) => {
         if (!cancelled) setBuilt(res);
       })
       .catch((err) => {
+          if(!cancelled){setBuilt(null);setBuildFailed(true);}
         console.error(err);
       });
     return () => {
@@ -326,7 +329,7 @@ export function SiddurStudio({
   };
 
   // High-resolution 300 DPI portrait builder for final export
-  const buildHighResForExport = async () => {
+  const highResPortrait = () => {
     let pPrev = portraitUrls.preview;
     let pLaser = portraitUrls.laser;
     if (config.showPortrait) {
@@ -343,7 +346,12 @@ export function SiddurStudio({
       pPrev = hi.previewDataUrl;
       pLaser = hi.laserMonoDataUrl;
     }
-    return buildSiddurOutputs(config, pPrev, pLaser, { wireframe: false });
+    return {pPrev,pLaser};
+  };
+
+  const buildHighResForExport = () => {
+    const {pPrev,pLaser}=highResPortrait();
+    return buildSiddurOutputs(config,pPrev,pLaser,{wireframe:false});
   };
 
   const baseName = slugifyFilename(`${config.bookType}-${config.nameText}`, 'siddur');
@@ -376,7 +384,7 @@ export function SiddurStudio({
     setIsExporting(true);
     try {
       const hi = await buildHighResForExport();
-      const png = await renderLaserPng300Dpi(hi.svgLaser, hi.totalWidthMm, hi.totalHeightMm);
+      const png = await renderLaserPng300Dpi(hi.svgEngrave, hi.totalWidthMm, hi.totalHeightMm);
       downloadDataUrl(png, `${baseName}-300dpi.png`);
       trackDownload('siddur', 'png300');
       showToast('תמונת חריטה 300 DPI הורדה בהצלחה!');
@@ -409,10 +417,11 @@ export function SiddurStudio({
     }
     setIsExporting(true);
     try {
+      const {pPrev,pLaser}=highResPortrait();
       for (let i = 0; i < names.length; i++) {
         setBatchProgress(`מייצא ${i + 1} מתוך ${names.length}: ${names[i]}`);
         const cfgItem = { ...config, nameText: names[i] };
-        const res = await buildSiddurOutputs(cfgItem, portraitUrls.preview, portraitUrls.laser);
+        const res = await buildSiddurOutputs(cfgItem,pPrev,pLaser);
         downloadSvg(res.svgLaser, `${slugifyFilename(`${cfgItem.bookType}-${names[i]}`)}.svg`);
         await new Promise((r) => setTimeout(r, 220));
       }
@@ -439,9 +448,10 @@ export function SiddurStudio({
   };
 
   const loadDesign = (d: SavedDesign) => {
+    setUploadedImg(null);
     setConfig(d.config);
     setPortraitParams(d.portraitParams);
-    showToast(`נטען: ${d.label}`);
+    showToast(d.config.showPortrait ? 'העיצוב נטען עם דיוקן לדוגמה. בחרו מחדש את התמונה האישית.' : `נטען: ${d.label}`);
   };
 
   const deleteDesign = (id: string) => {
@@ -503,6 +513,8 @@ export function SiddurStudio({
       }
       toolbarExtras={
         <>
+          {initialEncodedConfig!=null && !sharedInitial &&
+            <span role="alert" className="text-xs font-bold text-red-800">קישור העיצוב פגום. נטענה תבנית ברירת המחדל.</span>}
           <button
             type="button"
             onClick={() => setWireframe((v) => !v)}
@@ -541,6 +553,7 @@ export function SiddurStudio({
           >
             <Link2 className="h-3.5 w-3.5" /> שתף עיצוב
           </button>
+            <span className="text-xs text-slate-600">שמירה ושיתוף אינם כוללים תמונות וגופנים אישיים. יש לטעון אותם מחדש.</span>
           <button
             type="button"
             onClick={() => setGuideOpen(true)}
@@ -639,7 +652,7 @@ export function SiddurStudio({
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">מידת ספר (הוצאות ישראליות)</label>
-                <select
+                <select aria-label="מידת ספר (הוצאות ישראליות)"
                   value={config.bookPresetId}
                   onChange={(e) => applyBookPreset(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
@@ -655,7 +668,7 @@ export function SiddurStudio({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600">רוחב (מ״מ)</label>
-                  <input
+                  <input aria-label="רוחב (מ״מ)"
                     type="number"
                     min={45}
                     max={300}
@@ -668,7 +681,7 @@ export function SiddurStudio({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600">גובה (מ״מ)</label>
-                  <input
+                  <input aria-label="גובה (מ״מ)"
                     type="number"
                     min={65}
                     max={380}
@@ -723,7 +736,7 @@ export function SiddurStudio({
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center gap-2">
                       <label className="text-xs text-slate-600 shrink-0">רוחב שדרה (מ״מ):</label>
-                      <input
+                      <input aria-label="רוחב שדרה (מ״מ):"
                         type="number"
                         min={10}
                         max={80}
@@ -732,7 +745,7 @@ export function SiddurStudio({
                         className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs tabular-nums"
                       />
                     </div>
-                    <input
+                    <input aria-label="כיתוב על השדרה"
                       type="text"
                       value={config.spineText}
                       onChange={(e) => setConfig((prev) => ({ ...prev, spineText: e.target.value }))}
@@ -750,7 +763,7 @@ export function SiddurStudio({
             <div className="space-y-3 text-sm">
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">שורת פתיחה / הקדשה</label>
-                <input
+                <input aria-label="שורת פתיחה / הקדשה"
                   type="text"
                   value={config.dedicationLine}
                   onChange={(e) => setConfig((prev) => ({ ...prev, dedicationLine: e.target.value }))}
@@ -759,7 +772,7 @@ export function SiddurStudio({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">שם מודגש</label>
-                <input
+                <input aria-label="שם מודגש"
                   type="text"
                   value={config.nameText}
                   onChange={(e) => setConfig((prev) => ({ ...prev, nameText: e.target.value }))}
@@ -770,7 +783,7 @@ export function SiddurStudio({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">תאריך לועזי (המרה אוטומטית)</label>
-                  <input
+                  <input aria-label="תאריך לועזי (המרה אוטומטית)"
                     type="date"
                     value={config.gregorianDate}
                     onChange={(e) => handleGregorianChange(e.target.value)}
@@ -779,7 +792,7 @@ export function SiddurStudio({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">תאריך עברי על הכריכה</label>
-                  <input
+                  <input aria-label="תאריך עברי על הכריכה"
                     type="text"
                     value={config.dateText}
                     onChange={(e) => setConfig((prev) => ({ ...prev, dateText: e.target.value }))}
@@ -790,7 +803,7 @@ export function SiddurStudio({
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">פסוק / שורה תחתונה (אופציונלי)</label>
-                <input
+                <input aria-label="פסוק / שורה תחתונה (אופציונלי)"
                   type="text"
                   value={config.quoteText}
                   onChange={(e) => setConfig((prev) => ({ ...prev, quoteText: e.target.value }))}
@@ -801,7 +814,7 @@ export function SiddurStudio({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">גופן כותרת ושם</label>
-                  <select
+                  <select aria-label="גופן כותרת ושם"
                     value={config.titleFontId}
                     onChange={(e) => setConfig((prev) => ({ ...prev, titleFontId: e.target.value }))}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
@@ -815,7 +828,7 @@ export function SiddurStudio({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">גופן הקדשה ותאריך</label>
-                  <select
+                  <select aria-label="גופן הקדשה ותאריך"
                     value={config.bodyFontId}
                     onChange={(e) => setConfig((prev) => ({ ...prev, bodyFontId: e.target.value }))}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
@@ -1026,7 +1039,7 @@ export function SiddurStudio({
 
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-700">אלגוריתם חריטה ללייזר</label>
-                    <select
+                    <select aria-label="אלגוריתם חריטה ללייזר"
                       value={portraitParams.algorithm}
                       onChange={(e) =>
                         setPortraitParams((prev) => ({
@@ -1214,7 +1227,7 @@ export function SiddurStudio({
                   <ListChecks className="h-4 w-4 text-emerald-600" />
                   ייצוא סדרתי מרשימת שמות (למשפחה/אירוע)
                 </h3>
-                <textarea
+                <textarea aria-label="רשימת שמות לייצוא סדרתי"
                   rows={3}
                   value={batchNames}
                   onChange={(e) => setBatchNames(e.target.value)}
@@ -1363,7 +1376,7 @@ export function SiddurStudio({
             </div>
           ) : (
             <div className="rounded-xl bg-white px-6 py-4 text-sm text-slate-500 shadow-sm">
-              טוען מנוע וקטורי וגופנים עבריים...
+              {buildFailed?'לא ניתן להציג את העיצוב. בחרו גופן או תבנית אחרים.':'טוען מנוע וקטורי וגופנים עבריים...'}
             </div>
           )}
         </div>
@@ -1397,7 +1410,7 @@ function RangeField({
           {value} {unit}
         </span>
       </div>
-      <input
+      <input aria-label={label}
         type="range"
         min={min}
         max={max}

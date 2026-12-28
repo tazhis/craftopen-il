@@ -13,6 +13,7 @@ interface Viewport3DProps {
   compact?: boolean;
   autoRefit?: boolean;
   fitKey?: string;
+  highAngle?: boolean;
   ledDiameterMm?: number;
 }
 
@@ -96,6 +97,7 @@ export function Viewport3D({
   compact = false,
   autoRefit = false,
   fitKey,
+  highAngle = false,
   ledDiameterMm,
 }: Viewport3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -131,6 +133,7 @@ export function Viewport3D({
     const flat = size.y < Math.min(size.x, size.z) * 0.38;
     const direction = (angle === 'front' ? new THREE.Vector3(0, 0.07, 1)
       : angle === 'top' ? new THREE.Vector3(0, 1, 0.001)
+      : highAngle ? new THREE.Vector3(0.23, 1.55, .76)
       : flat ? new THREE.Vector3(0.12, 1, 0.44) : new THREE.Vector3(0.5, 0.62, 1)).normalize();
     const right = new THREE.Vector3().crossVectors(cam.up, direction).normalize();
     const up = new THREE.Vector3().crossVectors(direction, right);
@@ -371,7 +374,8 @@ export function Viewport3D({
             side: THREE.DoubleSide,
           })
         : new THREE.MeshStandardMaterial({
-            color: part.colorHex,
+            color: part.geometry.hasAttribute('color') ? '#ffffff' : part.colorHex,
+            vertexColors: part.geometry.hasAttribute('color'),
             roughness: isGold ? 0.34 : 0.42,
             metalness: isGold ? 0.16 : 0.06,
             wireframe,

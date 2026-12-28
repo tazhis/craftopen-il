@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PRINT_PRICING, calculatePrintPricing, clampPrintField, outcomeAtPrice, restorePrintPricing,
-} from '../src/lib/printPricing.ts';
+} from '../src/lib/printSellability.ts';
 
 const near = (actual, expected, message) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, `${message ?? 'value'}: ${actual} != ${expected}`);

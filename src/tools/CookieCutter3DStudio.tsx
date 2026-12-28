@@ -163,14 +163,14 @@ export function CookieCutter3DStudio({ onBack }: { onBack: () => void }) {
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">טקסט על החותמת (תומך 2 שורות)</label>
-                <textarea
+                <textarea aria-label="טקסט על החותמת (תומך 2 שורות)"
                   rows={2}
                   value={cfg.stampText}
                   onChange={(e) => setCfg((p) => ({ ...p, stampText: e.target.value }))}
                   className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold"
                 />
               </div>
-              <select
+              <select aria-label="גופן"
                 value={cfg.fontId}
                 onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"

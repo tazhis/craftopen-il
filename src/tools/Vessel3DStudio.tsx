@@ -130,33 +130,33 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">הקדשה בעברית (אפשר להשאיר ריק)</label>
-            <input type="text" value={cfg.text} onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))} className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold" />
+            <input aria-label="הקדשה בעברית (אפשר להשאיר ריק)" type="text" value={cfg.text} onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))} className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold" />
           </div>
 
-          <select value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+          <select aria-label="גופן" value={cfg.fontId} onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
             {fonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
 
           <div className="space-y-2 border-t border-slate-100 pt-3 text-xs">
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">גודל גופן (מ״מ)</span><span className="font-bold tabular-nums">{cfg.fontSizeMm}</span></div>
-              <input type="range" min={8} max={24} step={0.5} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) }))} className="w-full" />
+              <input aria-label="גודל גופן (מ״מ)" type="range" min={8} max={24} step={0.5} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) }))} className="w-full" />
             </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">ריווח אותיות (מ״מ)</span><span className="font-bold tabular-nums">{cfg.letterSpacingMm}</span></div>
-              <input type="range" min={0} max={3} step={0.1} value={cfg.letterSpacingMm} onChange={(e) => setCfg((p) => ({ ...p, letterSpacingMm: Number(e.target.value) }))} className="w-full" />
+              <input aria-label="ריווח אותיות (מ״מ)" type="range" min={0} max={3} step={0.1} value={cfg.letterSpacingMm} onChange={(e) => setCfg((p) => ({ ...p, letterSpacingMm: Number(e.target.value) }))} className="w-full" />
             </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">קוטר חיצוני (מ״מ)</span><span className="font-bold tabular-nums">{cfg.outerDiameterMm}</span></div>
-              <input type="range" min={55} max={120} step={1} value={cfg.outerDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, outerDiameterMm: Number(e.target.value) }))} className="w-full" />
+              <input aria-label="קוטר חיצוני (מ״מ)" type="range" min={55} max={120} step={1} value={cfg.outerDiameterMm} onChange={(e) => setCfg((p) => ({ ...p, outerDiameterMm: Number(e.target.value) }))} className="w-full" />
             </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">גובה (מ״מ)</span><span className="font-bold tabular-nums">{cfg.heightMm}</span></div>
-              <input type="range" min={55} max={140} step={5} value={cfg.heightMm} onChange={(e) => setCfg((p) => ({ ...p, heightMm: Number(e.target.value) }))} className="w-full" />
+              <input aria-label="גובה (מ״מ)" type="range" min={55} max={140} step={5} value={cfg.heightMm} onChange={(e) => setCfg((p) => ({ ...p, heightMm: Number(e.target.value) }))} className="w-full" />
             </div>
             <div>
               <div className="mb-0.5 flex justify-between"><span className="text-slate-600">עובי דופן (מ״מ)</span><span className="font-bold tabular-nums">{cfg.wallThicknessMm}</span></div>
-              <input type="range" min={2.4} max={4.5} step={0.2} value={cfg.wallThicknessMm} onChange={(e) => setCfg((p) => ({ ...p, wallThicknessMm: Number(e.target.value) }))} className="w-full" />
+              <input aria-label="עובי דופן (מ״מ)" type="range" min={2.4} max={4.5} step={0.2} value={cfg.wallThicknessMm} onChange={(e) => setCfg((p) => ({ ...p, wallThicknessMm: Number(e.target.value) }))} className="w-full" />
             </div>
           </div>
 

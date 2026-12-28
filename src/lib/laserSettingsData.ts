@@ -53,6 +53,7 @@ export interface PricingOutput {
   profitUnit: number;
   totalOrderWithVat: number;
   totalProfit: number;
+  discountPct: number;
   tiers: Array<{ qty: number; discountPct: number; unitPriceVat: number; totalVat: number }>;
 }
 
@@ -63,10 +64,8 @@ export function calculateJobPricing(inp: PricingInputs): PricingOutput {
   const laborCost = (inp.laborMinutes / 60) * inp.laborRatePerHourIls;
   const directCostUnit = materialWithWaste + machineCost + laborCost;
 
-  const profitUnit = directCostUnit * (Math.max(0, inp.profitMarginPct) / 100);
-  const priceBeforeVatUnit = directCostUnit + profitUnit;
-  const priceWithVatUnit = priceBeforeVatUnit * (1 + Math.max(0, inp.vatPct) / 100);
-
+  const listPrice=directCostUnit*(1+Math.max(0,inp.profitMarginPct)/100);
+  const vat=1+Math.max(0,inp.vatPct)/100;
   const qty = Math.max(1, Math.round(inp.quantity));
   const tierDefs = [
     { qty: 1, discountPct: 0 },
@@ -76,23 +75,20 @@ export function calculateJobPricing(inp: PricingInputs): PricingOutput {
     { qty: 100, discountPct: 26 },
   ];
 
-  return {
-    directCostUnit,
-    priceBeforeVatUnit,
-    priceWithVatUnit,
-    profitUnit,
-    totalOrderWithVat: priceWithVatUnit * qty,
-    totalProfit: profitUnit * qty,
-    tiers: tierDefs.map((t) => {
-      const unit = priceWithVatUnit * (1 - t.discountPct / 100);
-      return {
-        qty: t.qty,
-        discountPct: t.discountPct,
-        unitPriceVat: unit,
-        totalVat: unit * t.qty,
-      };
-    }),
-  };
+  const tiers=tierDefs.map(t=>{
+    // Cap the discount at break-even, then round the quoted unit up to agorot.
+    const unit=Math.max(directCostUnit,listPrice*(1-t.discountPct/100));
+    const unitPriceVat=Math.ceil(unit*vat*100-1e-8)/100;
+    const discountPct=listPrice ? Math.round((1-unit/listPrice)*10000)/100 : 0;
+    return {qty:t.qty,discountPct,unitPriceVat,totalVat:Math.round(unitPriceVat*t.qty*100)/100};
+  });
+  const tier=tiers.filter(t=>t.qty<=qty).at(-1)!;
+  const priceWithVatUnit=tier.unitPriceVat;
+  const priceBeforeVatUnit=Math.max(directCostUnit,priceWithVatUnit/vat);
+  const profitUnit=priceBeforeVatUnit-directCostUnit;
+  return {directCostUnit,priceBeforeVatUnit,priceWithVatUnit,profitUnit,
+    totalOrderWithVat:Math.round(priceWithVatUnit*qty*100)/100,
+    totalProfit:profitUnit*qty,discountPct:tier.discountPct,tiers};
 }
 
 export interface RotaryCalcOutput {

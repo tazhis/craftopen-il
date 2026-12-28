@@ -115,7 +115,7 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <label className="mb-2 block text-sm font-bold text-slate-900">הדביקו טקסט רגיל בעברית:</label>
-          <textarea
+          <textarea aria-label="הדביקו טקסט רגיל בעברית:"
             rows={5}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -160,7 +160,7 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
                 {copied ? 'הועתק!' : 'העתק טקסט'}
               </button>
             </div>
-            <textarea
+            <textarea aria-label="טקסט מתוקן להעתקה"
               readOnly
               dir="ltr"
               rows={5}
@@ -179,7 +179,7 @@ export function HebrewFixerTool({ onBack }: { onBack: () => void }) {
             <p className="text-xs text-slate-600">כל אות מומרת לצורה וקטורית סגורה — לא תתבלבל באף תוכנה בעולם.</p>
           </div>
           <div className="flex items-center gap-2">
-            <select
+            <select aria-label="גופן"
               value={fontId}
               onChange={(e) => setFontId(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold"

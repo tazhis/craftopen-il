@@ -181,7 +181,7 @@ export function Lithophane3DStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">רזולוציית רשת (Mesh)</label>
-            <select
+            <select aria-label="רזולוציית רשת (Mesh)"
               value={cfg.resolutionPx}
               onChange={(e) => setCfg((p) => ({ ...p, resolutionPx: Number(e.target.value) }))}
               className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
@@ -227,7 +227,7 @@ function NumRange({
         <span className="text-slate-600">{label}</span>
         <span className="font-bold tabular-nums text-slate-900">{v}</span>
       </div>
-      <input type="range" min={min} max={max} step={step} value={v} onChange={(e) => onChange(parseFloat(e.target.value))} className="w-full" />
+      <input aria-label={label} type="range" min={min} max={max} step={step} value={v} onChange={(e) => onChange(parseFloat(e.target.value))} className="w-full" />
     </div>
   );
 }

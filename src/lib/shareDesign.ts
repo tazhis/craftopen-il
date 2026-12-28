@@ -1,5 +1,25 @@
 import type { SiddurConfig } from './siddurSvg';
 
+import { FRAME_STYLES, ORNAMENT_OPTIONS } from './siddurFrames.ts';
+
+const numeric = new Set(['widthMm','heightMm','spineWidthMm','frameInsetMm','frameStrokeMm',
+  'ornamentSizeMm','titleSizeMm','dedicationSizeMm','nameSizeMm','dateSizeMm','quoteSizeMm',
+  'portraitHeightPct','jigMarginMm','textOffsetY']);
+const flags=new Set(['includeSpine','showPortrait','showPortraitBorder','includeJigCut']);
+const choices:Record<string,string[]>={
+  frameStyle:FRAME_STYLES.map(v=>v.id),ornament:ORNAMENT_OPTIONS.map(v=>v.id),
+  portraitMask:['vignette-oval','oval','circle','arch','rounded-rect','shield'],
+  bookType:['סידור','תהילים','חומש','מחברת'],
+};
+function valid(key:string,v:unknown) {
+  if(flags.has(key)) return typeof v==='boolean';
+  if(numeric.has(key)) {
+    const min=key==='textOffsetY'?-300:['widthMm','heightMm'].includes(key)?30:key.endsWith('SizeMm')?0.1:0;
+    return typeof v==='number' && Number.isFinite(v) && v>=min && v<=500;
+  }
+  return typeof v==='string' && v.length<=2000 && (!choices[key] || choices[key].includes(v));
+}
+
 const SHARED_KEYS: Array<keyof SiddurConfig> = [
   'bookPresetId',
   'bookType',
@@ -74,7 +94,7 @@ export function encodeSiddurConfig(cfg: SiddurConfig): string {
  * Decodes a base64url-encoded SiddurConfig safely, returning null on invalid input.
  */
 export function decodeSiddurConfig(encoded: string): Partial<SiddurConfig> | null {
-  if (!encoded || !encoded.trim()) return null;
+  if (!encoded || encoded.length>40000 || !encoded.trim()) return null;
   try {
     const bytes = base64UrlToBytes(encoded.trim());
     const json = new TextDecoder().decode(bytes);
@@ -83,10 +103,11 @@ export function decodeSiddurConfig(encoded: string): Partial<SiddurConfig> | nul
     const out: Record<string, unknown> = {};
     for (const key of SHARED_KEYS) {
       if (key in parsed && parsed[key] !== undefined) {
+        if(!valid(key,parsed[key])) return null;
         out[key] = parsed[key];
       }
     }
-    return out as Partial<SiddurConfig>;
+    return Object.keys(out).length ? out as Partial<SiddurConfig> : null;
   } catch {
     return null;
   }

@@ -20,6 +20,12 @@ async function loadEngine() {
 // Only plain JS arrays cross the WASM lifetime boundary. Retain the original
 // indexed topology for single-material unions without welding rounded vertices.
 const meshes = new WeakMap<THREE.BufferGeometry, Mesh>();
+const fullModels = new WeakMap<MeshPart3D[], Mesh>();
+
+/** Preserve the union before rounding shared colour boundaries to float32. */
+export function rememberUnion(parts: MeshPart3D[], solid: Manifold) {
+  fullModels.set(parts, solid.getMesh());
+}
 
 function geometry(mesh: Mesh) {
   const positions = new Float32Array(mesh.triVerts.length * 3);
@@ -33,6 +39,8 @@ function geometry(mesh: Mesh) {
 }
 
 export function joinedStlGeometry(parts: MeshPart3D[]): THREE.BufferGeometry | null {
+  const full = fullModels.get(parts);
+  if (full) return geometry(full);
   if (!engine || parts.length < 2 || !parts.every(p => meshes.has(p.geometry))) return null;
   const { Manifold } = engine;
   const bodies: Manifold[] = [];

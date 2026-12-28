@@ -121,7 +121,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
         <div className="space-y-4 text-sm">
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">שם / טקסט בעברית</label>
-            <input
+            <input aria-label="שם / טקסט בעברית"
               type="text"
               value={cfg.text}
               onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))}
@@ -180,7 +180,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">גופן</label>
-              <select
+              <select aria-label="גופן"
                 value={cfg.fontId}
                 onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
@@ -190,7 +190,7 @@ export function Keychain3DStudio({ onBack }: { onBack: () => void }) {
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">סגנון טקסט</label>
-              <select
+              <select aria-label="סגנון טקסט"
                 value={cfg.textStyle}
                 onChange={(e) => setCfg((p) => ({ ...p, textStyle: e.target.value as 'raised' | 'flush' }))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
@@ -268,7 +268,7 @@ function Slider({
         <span className="text-slate-600">{label}</span>
         <span className="font-bold tabular-nums text-slate-900">{value}</span>
       </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} className="w-full" />
+      <input aria-label={label} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} className="w-full" />
     </div>
   );
 }

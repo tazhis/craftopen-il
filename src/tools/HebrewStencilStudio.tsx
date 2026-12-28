@@ -26,11 +26,14 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
   });
   const [result, setResult] = useState<StencilResult | null>(null);
 
+  const [failed,setFailed]=useState(false);
   useEffect(() => {
+    setResult(null);
+    setFailed(false);
     let cancelled = false;
     generateStencilOrConnected(cfg).then((r) => {
       if (!cancelled) setResult(r);
-    });
+    }).catch(()=>{if(!cancelled) setFailed(true);});
     return () => {
       cancelled = true;
     };
@@ -39,7 +42,7 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
   return (
     <ToolShell
       title="סטנסיל עברי וטקסט מחובר ללייזר"
-      subtitle="זיהוי אוטומטי של איים פנימיים באותיות סגורות (ם ס ט ק ף ה) עם גשרים, או ריתוך אותיות לפס בסיס"
+      subtitle="זיהוי אוטומטי של איים פנימיים באותיות סגורות עם גשרים, או ריתוך אותיות לפס בסיס"
       badge="עברית חכמה"
       onBack={onBack}
       exports={
@@ -71,7 +74,7 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
         </>
       }
       metaBar={
-        result && (
+        failed ? <span role="alert">לא ניתן ליצור מתאר תקין. נסו לשנות גודל, גופן או רוחב גשר.</span> : result && (
           <div className="flex flex-wrap gap-4 tabular-nums">
             <span><strong>מידות:</strong> {result.widthMm}×{result.heightMm} מ״מ</span>
             {cfg.mode === 'stencil' && (
@@ -107,7 +110,7 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">טקסט</label>
-            <input
+            <input aria-label="טקסט"
               type="text"
               value={cfg.text}
               onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))}
@@ -117,7 +120,7 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">גופן</label>
-            <select
+            <select aria-label="גופן"
               value={cfg.fontId}
               onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))}
               className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
@@ -131,16 +134,16 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
               <span className="text-slate-600">גובה אות</span>
               <span className="font-bold tabular-nums">{cfg.fontSizeMm} מ״מ</span>
             </div>
-            <input type="range" min={12} max={70} step={1} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) }))} className="w-full" />
+            <input aria-label="גובה אות" type="range" min={12} max={70} step={1} value={cfg.fontSizeMm} onChange={(e) => setCfg((p) => ({ ...p, fontSizeMm: Number(e.target.value) }))} className="w-full" />
           </div>
 
           {cfg.mode === 'stencil' ? (
             <div>
               <div className="mb-0.5 flex justify-between text-xs">
-                <span className="text-slate-600">רוחב גשר (מסומן בירוק בתצוגה)</span>
+                <span className="text-slate-600">רוחב גשר במתאר החיתוך</span>
                 <span className="font-bold tabular-nums">{cfg.bridgeWidthMm} מ״מ</span>
               </div>
-              <input type="range" min={1.2} max={6} step={0.2} value={cfg.bridgeWidthMm} onChange={(e) => setCfg((p) => ({ ...p, bridgeWidthMm: Number(e.target.value) }))} className="w-full" />
+              <input aria-label="רוחב גשר במתאר החיתוך" type="range" min={1.2} max={6} step={0.2} value={cfg.bridgeWidthMm} onChange={(e) => setCfg((p) => ({ ...p, bridgeWidthMm: Number(e.target.value) }))} className="w-full" />
             </div>
           ) : (
             <>
@@ -149,14 +152,14 @@ export function HebrewStencilStudio({ onBack }: { onBack: () => void }) {
                   <span className="text-slate-600">חפיפת אותיות</span>
                   <span className="font-bold tabular-nums">{cfg.letterSpacingMm} מ״מ</span>
                 </div>
-                <input type="range" min={-5} max={0} step={0.2} value={cfg.letterSpacingMm} onChange={(e) => setCfg((p) => ({ ...p, letterSpacingMm: Number(e.target.value) }))} className="w-full" />
+                <input aria-label="חפיפת אותיות" type="range" min={-5} max={0} step={0.2} value={cfg.letterSpacingMm} onChange={(e) => setCfg((p) => ({ ...p, letterSpacingMm: Number(e.target.value) }))} className="w-full" />
               </div>
               <div>
                 <div className="mb-0.5 flex justify-between text-xs">
                   <span className="text-slate-600">גובה פס בסיס</span>
                   <span className="font-bold tabular-nums">{cfg.barHeightMm} מ״מ</span>
                 </div>
-                <input type="range" min={2} max={14} step={0.5} value={cfg.barHeightMm} onChange={(e) => setCfg((p) => ({ ...p, barHeightMm: Number(e.target.value) }))} className="w-full" />
+                <input aria-label="גובה פס בסיס" type="range" min={2} max={14} step={0.5} value={cfg.barHeightMm} onChange={(e) => setCfg((p) => ({ ...p, barHeightMm: Number(e.target.value) }))} className="w-full" />
               </div>
               <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
                 <input type="checkbox" checked={cfg.addScoreJoints} onChange={(e) => setCfg((p) => ({ ...p, addScoreJoints: e.target.checked }))} className="accent-amber-600" />

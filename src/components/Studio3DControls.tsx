@@ -86,12 +86,14 @@ export function Export3DButtons({
   toolId,
   filePrefix,
   modelTitle,
+  singleColor = false,
   onToast,
 }: {
   parts: MeshPart3D[];
   toolId: string;
   filePrefix: string;
   modelTitle: string;
+  singleColor?: boolean;
   onToast: (msg: string) => void;
 }) {
   const disabled = parts.length === 0;
@@ -105,11 +107,11 @@ export function Export3DButtons({
           const bytes = exportMultiColor3mf(parts, modelTitle);
           downloadBinaryFile(bytes, `${slugifyFilename(filePrefix, toolId)}.3mf`, 'model/3mf');
           trackDownload(toolId, '3mf');
-          onToast('קובץ 3MF צבעוני ל-Bambu/Orca/Prusa ירד בהצלחה!');
+          onToast(singleColor ? 'קובץ 3MF ירד בהצלחה' : 'קובץ 3MF צבעוני ל-Bambu/Orca/Prusa ירד בהצלחה!');
         }}
         className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
       >
-        <Layers className="h-3.5 w-3.5" /> 3MF צבעוני
+        <Layers className="h-3.5 w-3.5" /> {singleColor ? '3MF' : '3MF צבעוני'}
       </button>
       <button
         type="button"
@@ -153,6 +155,9 @@ export function Metrics3DBar({
         <strong>משולשים:</strong> {metrics.triangles.toLocaleString('en-US')}
       </span>
       {extra && <span className="text-slate-600">{extra}</span>}
+      {metrics.estGramsPla>0 && metrics.estMinutes>0 &&
+        <a className="font-bold text-teal-800 underline" target="_blank" rel="noopener"
+          href={'#/print-pricing?cfg='+metrics.estGramsPla+','+Math.round(metrics.estMinutes)}>תמחור לפי האומדן ↗</a>}
       {toast && (
         <span className="rounded-full bg-slate-900 px-3 py-0.5 text-xs font-semibold text-white">
           {toast}

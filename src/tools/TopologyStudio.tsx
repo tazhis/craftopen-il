@@ -115,6 +115,7 @@ export default function TopologyStudio({shared, onBack}:{shared:string|null; onB
       </button>
     </>}
     toolbarExtras={<>
+      <a className={option()} href="#/3d-terrain">ממפה לתבליט תלת־ממדי</a>
       <button type="button" aria-pressed={!cut} className={option(!cut)} onClick={()=>setCut(false)}><Box size={14}/> מודל מלא</button>
       <button type="button" aria-pressed={cut} className={option(cut)} onClick={()=>setCut(true)}><ScanLine size={14}/> חתך שכבה</button>
       <button type="button" className={option()} onClick={share}><Link2 size={14}/> שיתוף</button>

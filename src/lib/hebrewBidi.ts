@@ -40,8 +40,8 @@ export const FIXER_PROFILES: FixerProfile[] = [
   },
 ];
 
-const COMBINING_MARK_RE = /[\u0591-\u05C7\u0300-\u036F]/;
-const NIQQUD_RE = /[\u0591-\u05C7]/g;
+const COMBINING_MARK_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0300-\u036F]/;
+const NIQQUD_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
 const HEBREW_CHAR_RE = /[\u0590-\u05FF\uFB1D-\uFB4F]/;
 const LATIN_OR_DIGIT_RE = /[A-Za-z0-9]/;
 const DIGIT_RE = /[0-9]/;
@@ -117,6 +117,11 @@ function toVisualLine(line: string, opts: Required<VisualOrderOptions>): string 
   for (let i = 0; i < kinds.length; i++) {
     if (kinds[i] !== 'neutral') continue;
     const ch = clusters[i];
+    if (opts.keepNumbersLtr && /[%₪$€£]/.test(ch) &&
+        (DIGIT_RE.test(clusters[i-1] ?? '') || DIGIT_RE.test(clusters[i+1] ?? ''))) {
+      resolved[i] = 'ltr';
+      continue;
+    }
     const isStrongLtrConnector =
       ch === '.' || ch === ',' || ch === ':' || ch === '/' || ch === '-' || ch === '+' || ch === '_' || ch === '@' || ch === ' ';
     if (!isStrongLtrConnector) continue;

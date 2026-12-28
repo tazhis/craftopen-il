@@ -150,7 +150,7 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">כיתוב עברי עגול על הכלי</label>
-                <input
+                <input aria-label="כיתוב עברי עגול על הכלי"
                   type="text"
                   value={cfg.text}
                   onChange={(e) => setCfg((p) => ({ ...p, text: e.target.value }))}
@@ -158,7 +158,7 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
                   className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold"
                 />
               </div>
-              <select
+              <select aria-label="גופן"
                 value={cfg.fontId}
                 onChange={(e) => setCfg((p) => ({ ...p, fontId: e.target.value }))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"

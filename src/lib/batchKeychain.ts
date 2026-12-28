@@ -179,11 +179,15 @@ export interface BatchTag {
   strokes: string[];
 }
 
-export interface BatchResult {
-  tags: BatchTag[];
-  count: number;
+export interface BatchResult extends BatchSheet {
+  sheets: BatchSheet[];
   sheetsNeeded: number;
   utilizationPct: number;
+}
+
+export interface BatchSheet {
+  tags: BatchTag[];
+  count: number;
   totalWidthMm: number;
   totalHeightMm: number;
   svgLaser: string;
@@ -445,20 +449,12 @@ export async function generateBatchKeychains(config: BatchConfig): Promise<Batch
   const baseTw = Math.max(18, config.tagWidthMm);
   const baseTh = Math.max(14, config.tagHeightMm);
   const gap = Math.max(1.5, config.gapMm);
-  const bedW = Math.max(baseTw + gap * 2, config.bedWidthMm);
-  const bedH = Math.max(baseTh + gap * 2, config.bedHeightMm);
+  const bedW = config.bedWidthMm, bedH=config.bedHeightMm;
   const holeR = Math.max(0, config.holeDiameterMm / 2);
   const motif: TagMotif = config.motif ?? 'none';
   const showBorder = config.addInnerBorder ?? true;
   const matId: PreviewMaterialId = config.previewMaterial ?? 'birch';
   const mat = PREVIEW_MATERIALS.find((m) => m.id === matId) ?? PREVIEW_MATERIALS[0];
-
-  const tags: BatchTag[] = [];
-  const cutPaths: string[] = [];
-  const innerBorders: string[] = [];
-  const holes: Array<{ cx: number; cy: number; r: number }> = [];
-  const engraveFillPaths: string[] = [];
-  const engraveStrokePaths: string[] = [];
 
   // For `name-bubble`, measure dynamic per-tag widths so every word gets a snug contour
   const itemWidths = safeNames.map((name) => {
@@ -476,173 +472,165 @@ export async function generateBatchKeychains(config: BatchConfig): Promise<Batch
     return Math.max(38, Math.min(bedW - gap * 2, Math.max(m.widthMm, subtitleWidth) + margin * 2 + 3));
   });
 
-  // Simple row-packing nesting (handles variable widths for `name-bubble` too!)
-  let curX = gap;
-  let curY = gap;
-  let maxRowBottom = gap;
-  let totalArea = 0;
+  if (baseTh+2*gap>bedH || itemWidths.some(w=>w+2*gap>bedW)) {
+    throw new RangeError('התג עם המרווחים גדול מהמשטח. הקטינו את התג או הגדילו את המשטח.');
+  }
+  type Placement={name:string; curX:number; curY:number; cellW:number};
+  const pages:Placement[][]=[[]];
+  let x=gap,y=gap,totalArea=0;
+  for (const [i,name] of safeNames.entries()) {
+    const w=itemWidths[i];
+    if(x+w+gap>bedW) { x=gap; y+=baseTh+gap; }
+    if(y+baseTh+gap>bedH) { pages.push([]); x=gap; y=gap; }
+    pages[pages.length-1].push({name,curX:x,curY:y,cellW:w});
+    x+=w+gap;
+  }
 
-  safeNames.forEach((name, idx) => {
-    const cellW = itemWidths[idx];
-    const cellH = baseTh;
-    if (curX + cellW + gap > bedW && curX > gap) {
-      curX = gap;
-      curY = maxRowBottom + gap;
-    }
+  const sheets=pages.map((page):BatchSheet=>{
+    const cellH=baseTh,viewH=bedH;
+    const tags: BatchTag[] = [];
+    const cutPaths: string[] = [];
+    const innerBorders: string[] = [];
+    const holes: Array<{ cx: number; cy: number; r: number }> = [];
+    const engraveFillPaths: string[] = [];
+    const engraveStrokePaths: string[] = [];
+    for (const {name,curX,curY,cellW} of page) {
+      const f = fitAspectBox(config.shape, curX, curY, cellW, cellH);
+      const outline = buildTagOutlineRaw(config.shape, f.bx, f.by, f.bw, f.bh);
+      const tag: BatchTag = { outline, fills: [], strokes: [] };
+      tags.push(tag);
+      cutPaths.push(outline);
+      if (showBorder) {
+        const border = buildInnerBorderPath(config.shape, curX, curY, cellW, cellH);
+        innerBorders.push(border);
+        tag.strokes.push(border);
+      }
 
-    const f = fitAspectBox(config.shape, curX, curY, cellW, cellH);
-    const outline = buildTagOutlineRaw(config.shape, f.bx, f.by, f.bw, f.bh);
-    const tag: BatchTag = { outline, fills: [], strokes: [] };
-    tags.push(tag);
-    cutPaths.push(outline);
-    if (showBorder) {
-      const border = buildInnerBorderPath(config.shape, curX, curY, cellW, cellH);
-      innerBorders.push(border);
-      tag.strokes.push(border);
-    }
+      const { bx, by, bw, bh } = f;
+      const cx = bx + bw / 2;
+      const horizontal = spec.isHorizontal;
+      const cloud = config.shape === 'cloud';
+      const hamsa = config.shape === 'hamsa';
+      const heart = config.shape === 'heart';
+      const star = config.shape === 'star-of-david';
+      const pomegranate = config.shape === 'pomegranate';
+      const bubble = config.shape === 'name-bubble';
+      const radius = Math.max(0, Math.min(holeR, hamsa ? bw * 0.1 - 1.1 : star ? bh * 0.085 - 1 : Math.min(bw, bh) * 0.15));
+      const edgeGap = Math.max(radius + 3, bubble ? Math.min(bh * 0.28, bw * 0.18) : cloud ? bw * 0.11 : 5.2);
+      const axisY = by + bh * (cloud ? 0.66 : 0.5);
+      if (radius > 0.4) {
+        tag.hole = {
+          cx: horizontal ? bx + bw - edgeGap : cx,
+          cy: horizontal ? axisY : by + (hamsa ? bh * 0.105 : star ? bh * 0.18 :
+            heart ? bh * 0.383 : pomegranate ? bh * 0.31 : Math.max(5, radius + 3)),
+          r: radius,
+        };
+        holes.push(tag.hole);
+      }
 
-    const { bx, by, bw, bh } = f;
-    const cx = bx + bw / 2;
-    const horizontal = spec.isHorizontal;
-    const cloud = config.shape === 'cloud';
-    const hamsa = config.shape === 'hamsa';
-    const heart = config.shape === 'heart';
-    const star = config.shape === 'star-of-david';
-    const pomegranate = config.shape === 'pomegranate';
-    const bubble = config.shape === 'name-bubble';
-    const radius = Math.max(0, Math.min(holeR, hamsa ? bw * 0.1 - 1.1 : star ? bh * 0.085 - 1 : Math.min(bw, bh) * 0.15));
-    const edgeGap = Math.max(radius + 3, bubble ? Math.min(bh * 0.28, bw * 0.18) : cloud ? bw * 0.11 : 5.2);
-    const axisY = by + bh * (cloud ? 0.66 : 0.5);
-    if (radius > 0.4) {
-      tag.hole = {
-        cx: horizontal ? bx + bw - edgeGap : cx,
-        cy: horizontal ? axisY : by + (hamsa ? bh * 0.105 : star ? bh * 0.18 :
-          heart ? bh * 0.383 : pomegranate ? bh * 0.31 : Math.max(5, radius + 3)),
-        r: radius,
+      const motifSize = horizontal ? Math.min(7.2, bh * 0.32, bw * 0.13) : Math.min(6.4, bw * 0.14);
+      const motifX = bx + Math.max(motifSize / 2 + 3.2, cloud ? bw * 0.135 : 6.8);
+      // Reserve the larger of the two side margins on BOTH sides. Center the
+      // visible ink, including fonts with asymmetric Hebrew side bearings.
+      const padding = Math.max(3.5, tag.hole ? edgeGap + radius + 1 : 0,
+        motif === 'none' ? 0 : motifX - bx + motifSize / 2 + 1);
+      const maxW = horizontal ? Math.max(3, bw - padding * 2)
+        : bw * (hamsa ? 0.42 : star ? 0.38 : heart ? 0.49 : pomegranate ? 0.45 : 0.7);
+      const subtitle = config.subtitle?.trim();
+      const textY = horizontal ? axisY - (subtitle ? bh * (cloud ? 0.06 : 0.09) : 0)
+        : by + bh * (hamsa ? (subtitle ? 0.64 : 0.68) : star ? 0.525 : heart ? 0.607 : pomegranate ? 0.61 : 0.54);
+      const addLine = (text: string, size: number, y: number, width: number, height: number) => {
+        const opts = { x: 0, y: 0, fontSizeMm: size, maxWidthMm: width };
+        const run = textToSvgPath(font, text, opts);
+        const scale = Math.min(1, height / (run.heightMm || 1), width / (run.widthMm || 1));
+        const { x1, x2, y1, y2 } = run.bbox;
+        const line = textToSvgPath(font, text, {
+          x: cx - (x1 + x2) * scale / 2, y: y - (y1 + y2) * scale / 2,
+          fontSizeMm: run.effectiveFontSizeMm * scale,
+        });
+        if (line.d) tag.fills.push(line.d);
       };
-      holes.push(tag.hole);
+      const maxH = horizontal ? bh * (cloud ? (subtitle ? 0.19 : 0.31) : (subtitle ? 0.32 : 0.55))
+        : bh * (star || heart ? 0.1 : 0.14);
+      addLine(name, config.fontSizeMm, textY, maxW, maxH);
+      if (subtitle) {
+        const subY = horizontal ? axisY + bh * (cloud ? 0.12 : 0.2)
+          : by + bh * (hamsa ? 0.778 : star ? 0.635 : heart ? 0.716 : 0.735);
+        addLine(subtitle, Math.max(2.5, config.fontSizeMm * 0.44), subY,
+          maxW * (horizontal ? 0.95 : heart ? 0.58 : 0.78), bh * (horizontal ? (cloud ? 0.1 : 0.16) : 0.066));
+      }
+
+      if (motif !== 'none') {
+        const my = horizontal ? axisY : by + bh * (hamsa ? 0.43 : heart ? 0.505 : pomegranate ? 0.45 : star ? 0.37 : 0.33);
+        const mp = buildMotifPath(motif, horizontal ? motifX : cx, my, heart ? motifSize * 0.65 : motifSize);
+        tag.fills.push(...mp.fill);
+        tag.strokes.push(...mp.stroke);
+        engraveStrokePaths.push(...mp.stroke);
+      }
+      engraveFillPaths.push(...tag.fills);
+
+      totalArea += f.bw * f.bh;
     }
+    const dxf = new DxfWriter();
+    for (const cp of cutPaths) dxf.addSvgPath(cp, 'CUT', viewH, 10);
+    for (const h of holes) dxf.addCircle(h.cx, viewH - h.cy, h.r, 'CUT');
+    for (const ib of innerBorders) dxf.addSvgPath(ib, 'SCORE', viewH, 8);
+    for (const ep of engraveFillPaths) dxf.addSvgPath(ep, 'ENGRAVE', viewH, 6);
+    for (const sp of engraveStrokePaths) dxf.addSvgPath(sp, 'ENGRAVE', viewH, 8);
 
-    const motifSize = horizontal ? Math.min(7.2, bh * 0.32, bw * 0.13) : Math.min(6.4, bw * 0.14);
-    const motifX = bx + Math.max(motifSize / 2 + 3.2, cloud ? bw * 0.135 : 6.8);
-    // Reserve the larger of the two side margins on BOTH sides. Center the
-    // visible ink, including fonts with asymmetric Hebrew side bearings.
-    const padding = Math.max(3.5, tag.hole ? edgeGap + radius + 1 : 0,
-      motif === 'none' ? 0 : motifX - bx + motifSize / 2 + 1);
-    const maxW = horizontal ? Math.max(3, bw - padding * 2)
-      : bw * (hamsa ? 0.42 : star ? 0.38 : heart ? 0.49 : pomegranate ? 0.45 : 0.7);
-    const subtitle = config.subtitle?.trim();
-    const textY = horizontal ? axisY - (subtitle ? bh * (cloud ? 0.06 : 0.09) : 0)
-      : by + bh * (hamsa ? (subtitle ? 0.64 : 0.68) : star ? 0.525 : heart ? 0.607 : pomegranate ? 0.61 : 0.54);
-    const addLine = (text: string, size: number, y: number, width: number, height: number) => {
-      const opts = { x: 0, y: 0, fontSizeMm: size, maxWidthMm: width };
-      const run = textToSvgPath(font, text, opts);
-      const scale = Math.min(1, height / (run.heightMm || 1), width / (run.widthMm || 1));
-      const { x1, x2, y1, y2 } = run.bbox;
-      const line = textToSvgPath(font, text, {
-        x: cx - (x1 + x2) * scale / 2, y: y - (y1 + y2) * scale / 2,
-        fontSizeMm: run.effectiveFontSizeMm * scale,
-      });
-      if (line.d) tag.fills.push(line.d);
-    };
-    const maxH = horizontal ? bh * (cloud ? (subtitle ? 0.19 : 0.31) : (subtitle ? 0.32 : 0.55))
-      : bh * (star || heart ? 0.1 : 0.14);
-    addLine(name, config.fontSizeMm, textY, maxW, maxH);
-    if (subtitle) {
-      const subY = horizontal ? axisY + bh * (cloud ? 0.12 : 0.2)
-        : by + bh * (hamsa ? 0.778 : star ? 0.635 : heart ? 0.716 : 0.735);
-      addLine(subtitle, Math.max(2.5, config.fontSizeMm * 0.44), subY,
-        maxW * (horizontal ? 0.95 : heart ? 0.58 : 0.78), bh * (horizontal ? (cloud ? 0.1 : 0.16) : 0.066));
+    const buildSvg = (isLaser: boolean) => {
+      const isWire = !isLaser && matId === 'wireframe';
+      const defs =
+        !isLaser && !isWire
+          ? `<defs>
+      <linearGradient id="co-tag-mat" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${mat.base}" />
+        <stop offset="100%" stop-color="${mat.base2}" />
+      </linearGradient>
+      <filter id="co-tag-shadow" x="-6%" y="-6%" width="114%" height="118%">
+        <feDropShadow dx="0.6" dy="1.0" stdDeviation="0.9" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+      <filter id="co-tag-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.12 0.85" numOctaves="2" result="n"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.08 0" in="n" result="g"/>
+        <feComposite operator="over" in="g" in2="SourceGraphic"/>
+      </filter>
+    </defs>`
+          : '';
+
+      const cutFill = isLaser || isWire ? 'none' : 'url(#co-tag-mat)';
+      const cutStroke = isLaser || isWire ? '#FF0000' : mat.stroke;
+      const engraveFill = isLaser || isWire ? '#000000' : mat.engrave;
+      const borderStroke = isLaser ? '#0000FF' : mat.innerBorder;
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(bedW)}mm" height="${n(viewH)}mm" viewBox="0 0 ${n(bedW)} ${n(viewH)}">
+    <title>CraftOpen Batch Keychains (${tags.length} items)</title>
+    ${defs}
+    ${
+      !isLaser
+        ? `<rect x="0" y="0" width="${n(bedW)}" height="${n(viewH)}" fill="${isWire ? '#FFFFFF' : '#F6F4EF'}" stroke="#CBD5E1" stroke-width="0.6" stroke-dasharray="3 2" />`
+        : ''
     }
-
-    if (motif !== 'none') {
-      const my = horizontal ? axisY : by + bh * (hamsa ? 0.43 : heart ? 0.505 : pomegranate ? 0.45 : star ? 0.37 : 0.33);
-      const mp = buildMotifPath(motif, horizontal ? motifX : cx, my, heart ? motifSize * 0.65 : motifSize);
-      tag.fills.push(...mp.fill);
-      tag.strokes.push(...mp.stroke);
-      engraveStrokePaths.push(...mp.stroke);
+    <g id="layer-cut" ${!isLaser && !isWire ? 'filter="url(#co-tag-shadow)"' : ''} fill="${cutFill}" stroke="${cutStroke}" stroke-width="${isLaser ? '0.2' : isWire ? '0.45' : '0.48'}">
+      ${cutPaths.map((d) => `<path d="${d}" />`).join('\n    ')}
+      ${holes.map((h) => `<circle cx="${n(h.cx)}" cy="${n(h.cy)}" r="${n(h.r)}" fill="${isLaser ? 'none' : isWire ? '#FFFFFF' : '#F6F4EF'}" />`).join('\n    ')}
+    </g>
+    ${
+      innerBorders.length > 0
+        ? `<g id="layer-score" fill="none" stroke="${borderStroke}" stroke-width="${isLaser ? '0.2' : '0.36'}" stroke-dasharray="${matId === 'leather' ? '1.6 1.0' : 'none'}" opacity="${isLaser ? '1' : '0.78'}">
+      ${innerBorders.map((d) => `<path d="${d}" />`).join('\n    ')}
+    </g>`
+        : ''
     }
-    engraveFillPaths.push(...tag.fills);
-
-    totalArea += f.bw * f.bh;
-    curX += cellW + gap;
-    if (curY + cellH > maxRowBottom) maxRowBottom = curY + cellH;
-  });
-
-  const viewH = Math.max(bedH, maxRowBottom + gap);
-  const sheetsNeeded = Math.max(1, Math.ceil((maxRowBottom + gap) / bedH));
-  const utilizationPct = Math.min(
-    100,
-    Math.round((totalArea / (bedW * bedH * sheetsNeeded)) * 1000) / 10
-  );
-
-  const dxf = new DxfWriter();
-  for (const cp of cutPaths) dxf.addSvgPath(cp, 'CUT', viewH, 10);
-  for (const h of holes) dxf.addCircle(h.cx, viewH - h.cy, h.r, 'CUT');
-  for (const ib of innerBorders) dxf.addSvgPath(ib, 'SCORE', viewH, 8);
-  for (const ep of engraveFillPaths) dxf.addSvgPath(ep, 'ENGRAVE', viewH, 6);
-  for (const sp of engraveStrokePaths) dxf.addSvgPath(sp, 'ENGRAVE', viewH, 8);
-
-  const buildSvg = (isLaser: boolean) => {
-    const isWire = !isLaser && matId === 'wireframe';
-    const defs =
-      !isLaser && !isWire
-        ? `<defs>
-    <linearGradient id="co-tag-mat" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="${mat.base}" />
-      <stop offset="100%" stop-color="${mat.base2}" />
-    </linearGradient>
-    <filter id="co-tag-shadow" x="-6%" y="-6%" width="114%" height="118%">
-      <feDropShadow dx="0.6" dy="1.0" stdDeviation="0.9" flood-color="#0F172A" flood-opacity="0.22"/>
-    </filter>
-    <filter id="co-tag-grain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.12 0.85" numOctaves="2" result="n"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.08 0" in="n" result="g"/>
-      <feComposite operator="over" in="g" in2="SourceGraphic"/>
-    </filter>
-  </defs>`
-        : '';
-
-    const cutFill = isLaser || isWire ? 'none' : 'url(#co-tag-mat)';
-    const cutStroke = isLaser || isWire ? '#FF0000' : mat.stroke;
-    const engraveFill = isLaser || isWire ? '#000000' : mat.engrave;
-    const borderStroke = isLaser ? '#0000FF' : mat.innerBorder;
-
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(bedW)}mm" height="${n(viewH)}mm" viewBox="0 0 ${n(bedW)} ${n(viewH)}">
-  <title>CraftOpen Batch Keychains (${safeNames.length} items)</title>
-  ${defs}
-  ${
-    !isLaser
-      ? `<rect x="0" y="0" width="${n(bedW)}" height="${n(viewH)}" fill="${isWire ? '#FFFFFF' : '#F6F4EF'}" stroke="#CBD5E1" stroke-width="0.6" stroke-dasharray="3 2" />`
-      : ''
-  }
-  <g id="layer-cut" ${!isLaser && !isWire ? 'filter="url(#co-tag-shadow)"' : ''} fill="${cutFill}" stroke="${cutStroke}" stroke-width="${isLaser ? '0.2' : isWire ? '0.45' : '0.48'}">
-    ${cutPaths.map((d) => `<path d="${d}" />`).join('\n    ')}
-    ${holes.map((h) => `<circle cx="${n(h.cx)}" cy="${n(h.cy)}" r="${n(h.r)}" fill="${isLaser ? 'none' : isWire ? '#FFFFFF' : '#F6F4EF'}" />`).join('\n    ')}
-  </g>
-  ${
-    innerBorders.length > 0
-      ? `<g id="layer-score" fill="none" stroke="${borderStroke}" stroke-width="${isLaser ? '0.2' : '0.36'}" stroke-dasharray="${matId === 'leather' ? '1.6 1.0' : 'none'}" opacity="${isLaser ? '1' : '0.78'}">
-    ${innerBorders.map((d) => `<path d="${d}" />`).join('\n    ')}
-  </g>`
-      : ''
-  }
-  <g id="layer-engrave">
-    ${engraveFillPaths.map((d) => `<path d="${d}" fill="${engraveFill}" stroke="none" />`).join('\n    ')}
-    ${engraveStrokePaths.map((d) => `<path d="${d}" fill="none" stroke="${engraveFill}" stroke-width="${isLaser ? '0.25' : '0.42'}" stroke-linecap="round" stroke-linejoin="round" />`).join('\n    ')}
-  </g>
+    <g id="layer-engrave">
+      ${engraveFillPaths.map((d) => `<path d="${d}" fill="${engraveFill}" stroke="none" />`).join('\n    ')}
+      ${engraveStrokePaths.map((d) => `<path d="${d}" fill="none" stroke="${engraveFill}" stroke-width="${isLaser ? '0.25' : '0.42'}" stroke-linecap="round" stroke-linejoin="round" />`).join('\n    ')}
+    </g>
 </svg>`;
-  };
-
-  return {
-    tags,
-    count: safeNames.length,
-    sheetsNeeded,
-    utilizationPct,
-    totalWidthMm: bedW,
-    totalHeightMm: viewH,
-    svgLaser: buildSvg(true),
-    svgPreview: buildSvg(false),
-    dxf: dxf.toString(),
-  };
+    };
+    return {tags,count:tags.length,totalWidthMm:bedW,totalHeightMm:bedH,
+      svgLaser:buildSvg(true),svgPreview:buildSvg(false),dxf:dxf.toString()};
+  });
+  return {...sheets[0],sheets,count:safeNames.length,sheetsNeeded:sheets.length,
+    utilizationPct:Math.min(100,Math.round(totalArea/(bedW*bedH*sheets.length)*1000)/10)};
 }

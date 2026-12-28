@@ -25,7 +25,7 @@ export function Footer({ navigate }: FooterProps) {
                 <ShieldCheck className="h-3.5 w-3.5" /> MIT Open Source
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">
-                <Lock className="h-3.5 w-3.5" /> פרטיות מקומית 100%
+                <Lock className="h-3.5 w-3.5" /> עיבוד מקומי
               </span>
             </div>
           </div>
@@ -66,11 +66,14 @@ export function Footer({ navigate }: FooterProps) {
               <button type="button" onClick={() => navigate('/3d-vessel')} className="text-right hover:text-amber-700 cursor-pointer">
                 קופת צדקה / עציץ 3D
               </button>
+              <button type="button" onClick={() => navigate('/print-pricing')} className="text-right hover:text-amber-700 cursor-pointer">
+                הצעת מחיר להדפסת תלת־ממד
+              </button>
               <button type="button" onClick={() => navigate('/workshop')} className="text-right hover:text-amber-700 cursor-pointer">
                 מחשבון והגדרות
               </button>
               <button type="button" onClick={() => navigate('/print-calculator')} className="text-right hover:text-amber-700 cursor-pointer">
-                מחשבון הדפסה
+                כדאיות מכירה של הדפסות
               </button>
             </div>
           </div>
@@ -95,7 +98,7 @@ export function Footer({ navigate }: FooterProps) {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500">
           <span>© 2026 CraftOpen · יוצר פתוח — פתוח לכל יוצר ויוצרת בישראל</span>
-          <span>כל העיבודים והתמונות נשארים בדפדפן שלכם · אפס שרתים · אפס מעקב</span>
+          <span>הקבצים שלכם מעובדים בדפדפן · המפה המקוונת נטענת מספקי מפות וגבהים</span>
         </div>
       </div>
     </footer>

@@ -142,30 +142,30 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="mb-1 block text-xs text-slate-600">רוחב פנימי</label>
-              <input type="number" min={25} max={400} value={cfg.innerWidthMm} onChange={(e) => setCfg((p) => ({ ...p, innerWidthMm: Number(e.target.value) || 60 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="רוחב פנימי" type="number" min={25} max={400} value={cfg.innerWidthMm} onChange={(e) => setCfg((p) => ({ ...p, innerWidthMm: Number(e.target.value) || 60 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-600">עומק פנימי</label>
-              <input type="number" min={25} max={400} value={cfg.innerDepthMm} onChange={(e) => setCfg((p) => ({ ...p, innerDepthMm: Number(e.target.value) || 60 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="עומק פנימי" type="number" min={25} max={400} value={cfg.innerDepthMm} onChange={(e) => setCfg((p) => ({ ...p, innerDepthMm: Number(e.target.value) || 60 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-600">גובה פנימי</label>
-              <input type="number" min={20} max={300} value={cfg.innerHeightMm} onChange={(e) => setCfg((p) => ({ ...p, innerHeightMm: Number(e.target.value) || 40 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="גובה פנימי" type="number" min={20} max={300} value={cfg.innerHeightMm} onChange={(e) => setCfg((p) => ({ ...p, innerHeightMm: Number(e.target.value) || 40 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="mb-1 block text-xs text-slate-600">עובי חומר</label>
-              <input type="number" step={0.1} min={1.5} max={12} value={cfg.thicknessMm} onChange={(e) => setCfg((p) => ({ ...p, thicknessMm: Number(e.target.value) || 3 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="עובי חומר" type="number" step={0.1} min={1.5} max={12} value={cfg.thicknessMm} onChange={(e) => setCfg((p) => ({ ...p, thicknessMm: Number(e.target.value) || 3 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-600">קיזוז קרף</label>
-              <input type="number" step={0.05} min={0} max={0.6} value={cfg.kerfMm} onChange={(e) => setCfg((p) => ({ ...p, kerfMm: Number(e.target.value) || 0 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="קיזוז קרף" type="number" step={0.05} min={0} max={0.6} value={cfg.kerfMm} onChange={(e) => setCfg((p) => ({ ...p, kerfMm: Number(e.target.value) || 0 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-600">רוחב אצבע</label>
-              <input type="number" min={5} max={40} value={cfg.fingerWidthMm} onChange={(e) => setCfg((p) => ({ ...p, fingerWidthMm: Number(e.target.value) || 12 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
+              <input aria-label="רוחב אצבע" type="number" min={5} max={40} value={cfg.fingerWidthMm} onChange={(e) => setCfg((p) => ({ ...p, fingerWidthMm: Number(e.target.value) || 12 }))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums" />
             </div>
           </div>
 
@@ -173,23 +173,23 @@ export function BoxStudio({ onBack }: { onBack: () => void }) {
             <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">מחיצות רוחב</label>
-                <input type="number" min={0} max={5} value={cfg.dividersX} onChange={(e) => setCfg((p) => ({ ...p, dividersX: Number(e.target.value) || 0 }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm tabular-nums" />
+                <input aria-label="מחיצות רוחב" type="number" min={0} max={5} value={cfg.dividersX} onChange={(e) => setCfg((p) => ({ ...p, dividersX: Number(e.target.value) || 0 }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm tabular-nums" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">מחיצות עומק</label>
-                <input type="number" min={0} max={5} value={cfg.dividersY} onChange={(e) => setCfg((p) => ({ ...p, dividersY: Number(e.target.value) || 0 }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm tabular-nums" />
+                <input aria-label="מחיצות עומק" type="number" min={0} max={5} value={cfg.dividersY} onChange={(e) => setCfg((p) => ({ ...p, dividersY: Number(e.target.value) || 0 }))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm tabular-nums" />
               </div>
             </div>
           )}
 
           <div className="space-y-2 border-t border-slate-100 pt-3">
             <label className="block text-xs font-bold text-slate-700">חריטה על החזית (אופציונלי)</label>
-            <input type="text" value={cfg.frontLabel} onChange={(e) => setCfg((p) => ({ ...p, frontLabel: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" placeholder="טקסט בעברית..." />
+            <input aria-label="חריטה על החזית (אופציונלי)" type="text" value={cfg.frontLabel} onChange={(e) => setCfg((p) => ({ ...p, frontLabel: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" placeholder="טקסט בעברית..." />
             <div className="grid grid-cols-2 gap-2">
-              <select value={cfg.labelFontId} onChange={(e) => setCfg((p) => ({ ...p, labelFontId: e.target.value }))} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+              <select aria-label="גופן החריטה" value={cfg.labelFontId} onChange={(e) => setCfg((p) => ({ ...p, labelFontId: e.target.value }))} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
                 {fonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
               </select>
-              <input type="number" min={5} max={40} value={cfg.labelSizeMm} onChange={(e) => setCfg((p) => ({ ...p, labelSizeMm: Number(e.target.value) || 12 }))} className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
+              <input aria-label="גודל החריטה" type="number" min={5} max={40} value={cfg.labelSizeMm} onChange={(e) => setCfg((p) => ({ ...p, labelSizeMm: Number(e.target.value) || 12 }))} className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
             </div>
           </div>
           <p className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs leading-5 text-teal-950">
