@@ -1,8 +1,8 @@
 import { studioIds } from '../lib/collection';
 
 /** Use renders of the three printable starter designs where available. */
-export function ToolCardArt({ id, compact = false }: { id: string; compact?: boolean }) {
-  const heightClass = compact ? 'h-32' : 'h-40';
+export function ToolCardArt({ id }: { id: string }) {
+  const heightClass = 'h-full';
   if (id === '3d-keycaps') return (
     <div dir="ltr" className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-teal-100 via-slate-50 to-orange-100 '+heightClass}>
       {[2,0,3].map(i => <img key={i} src={'./samples/capsart-'+i+'.webp'} alt=""
@@ -25,7 +25,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
     const wide = studio === 'bookmark' || studio === 'cables';
     return (
       <div aria-hidden="true" dir="ltr"
-        className={`relative isolate flex w-full items-center justify-center overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-slate-100 via-[#f5f1e8] to-[#e3e9e9] ${heightClass}`}>
+        className={`relative isolate flex w-full items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-[#f3f1f8] to-[#dcefe6] ${heightClass}`}>
         <div className="absolute inset-0 -z-10 opacity-30"
           style={{ backgroundImage: 'radial-gradient(#94a3b8 0.65px, transparent 0.8px)', backgroundSize: '13px 13px' }} />
         {wide ? [0, 1, 2].map(i => (
@@ -429,7 +429,7 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
   };
 
   return (
-    <div className={`relative ${heightClass} w-full overflow-hidden rounded-t-2xl border-b border-slate-200/80 ${id === 'siddur' ? 'bg-[#090F1D]' : ''}`}>
+    <div className={`relative ${heightClass} w-full overflow-hidden ${id === 'siddur' ? 'bg-[#090F1D]' : ''}`}>
       {renderScene()}
     </div>
   );
