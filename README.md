@@ -85,3 +85,7 @@ npm run build
 ## English Summary
 
 **CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (30 tools including 21 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, [HarfBuzz.js](public/harfbuzzjs-LICENSE.txt), and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.
+
+## מפתחים ותורמים
+
+תודה ל־[Alexander Rudyak (@AlexRudyak)](https://github.com/AlexRudyak) על [תרומת מחשבון עלויות ההדפסה וכדאיות המכירה ובדיקותיו](https://github.com/tazhis/craftopen-il/pull/1). החישובים שולבו [במחשבון התמחור והצעות המחיר](https://tazhis.github.io/craftopen-il/#/print-pricing). [עמוד התורמים](https://tazhis.github.io/craftopen-il/#/contributors).

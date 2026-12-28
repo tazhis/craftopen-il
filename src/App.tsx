@@ -158,6 +158,18 @@ export function App() {
         return <HebrewFixerTool onBack={() => navigate('/tools')} />;
       case '/qr':
         return <QrVectorStudio onBack={() => navigate('/tools')} />;
+      case '/contributors':
+        return <div className="mx-auto max-w-3xl px-6 py-12">
+          <h1 className="text-3xl font-black">קהילת המפתחים והתורמים</h1>
+          <p className="my-4">CraftOpen נבנה בקוד פתוח. תודה למי שמפתחים, בודקים ומשתפים רעיונות.</p>
+          <article className="my-6 rounded-2xl border border-teal-200 bg-teal-50 p-6">
+            <a href="https://github.com/AlexRudyak" className="text-xl font-bold underline">Alexander Rudyak · @AlexRudyak</a>
+            <p className="my-3">פיתוח חישובי עלויות ההדפסה וכדאיות המכירה, השוואת מחירי השוק, כושר הייצור והרווח החודשי, כולל בדיקות אוטומטיות.</p>
+            <a className="underline" href="https://github.com/tazhis/craftopen-il/pull/1">לתרומה ב־GitHub</a> · <a className="underline" href="#/print-pricing">למחשבון המאוחד</a>
+          </article>
+          <a className="underline" href="https://github.com/tazhis/craftopen-il/graphs/contributors">כל התורמים ב־GitHub</a>
+        </div>;
+      case '/print-calculator':
       case '/print-pricing':
         return <PrintPricing key={loc.cfgParam} shared={loc.cfgParam} onBack={() => navigate('/tools/3d')} />;
       case '/workshop':

@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify-core.mjs && node scripts/verify-workshop.mjs && node scripts/verify-print.mjs && node scripts/verify-collection.mjs && node scripts/verify-topology.mjs && node scripts/verify-terrain.mjs && node scripts/verify-keycaps.mjs",
+    "verify": "node scripts/verify-core.mjs && node scripts/verify-workshop.mjs && node scripts/verify-sellability.mjs && node scripts/verify-print.mjs && node scripts/verify-collection.mjs && node scripts/verify-topology.mjs && node scripts/verify-terrain.mjs && node scripts/verify-keycaps.mjs",
     "zip": "powershell -NoProfile -Command \"Add-Type -AssemblyName System.IO.Compression.FileSystem; if (Test-Path craftopen-dist.zip) { Remove-Item craftopen-dist.zip -Force }; [System.IO.Compression.ZipFile]::CreateFromDirectory('dist', 'craftopen-dist.zip')\""
   },
   "dependencies": {

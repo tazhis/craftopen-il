@@ -281,7 +281,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
   {
     id: 'print-pricing', route: '/print-pricing',
     title: 'תמחור הדפסות תלת־ממד', shortTitle: 'תמחור הדפסות',
-    description: 'מחשבון ל־FDM ול־PLA לפי משקל וזמן מהסלייסר, צבעים, חשמל, בלאי, עבודה, רווח ומע״מ. כולל הצעת מחיר ללקוח.',
+    description: 'מחשבון ל־FDM ול־PLA לפי משקל וזמן מהסלייסר, צבעים, חשמל, בלאי, עבודה, רווח ומע״מ. כולל הצעת מחיר ללקוח, בדיקת כדאיות מכירה ותחזית רווח חודשית.',
     category: 'עזרי סדנה', icon: 'calculator', badge: 'חדש',
     formats: ['חישוב חי', 'הצעת מחיר'],
   },
