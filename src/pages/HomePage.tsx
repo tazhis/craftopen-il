@@ -62,7 +62,7 @@ const HERO_3D_DEMOS: Array<{
   { id: 'lantern', label: 'עששית LED', route: '/3d-lantern', ctaLabel: 'עיצוב עששית משלכם', bedSize: 180 },
   { id: 'vessel', label: 'ספירלת צדקה', route: '/3d-vessel', ctaLabel: 'פתיחת סטודיו קופת צדקה 3D', bedSize: 220 },
   { id: 'hanukkiah', label: 'חנוכיית ירושלים', route: '/3d-hanukkiah', ctaLabel: 'פתיחת מחולל החנוכיות 3D', bedSize: 260 },
-  { id: 'kiddush', label: 'גביע קידוש', route: '/3d-kiddush', ctaLabel: 'פתיחת סטודיו Lathe קידוש ופמוטים', bedSize: 240 },
+  { id: 'kiddush', label: 'גביע קידוש', route: '/3d-kiddush', ctaLabel: 'פתיחת סטודיו גביע קידוש', bedSize: 240 },
   { id: 'dreidel', label: 'סביבון נ-ג-ה-פ', route: '/3d-dreidel', ctaLabel: 'פתיחת מחולל הסביבון 3D', bedSize: 160 },
 ];
 

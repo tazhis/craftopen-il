@@ -67,3 +67,11 @@ const full=Object.fromEntries(keys.map(k=>[k.id,{...initialCap,mount:'tile',styl
 const plates=unzipSync((await exportSet(full,'stl',()=>{})).bytes);
 assert.equal(strFromU8(plates['layout.tsv']).split('\n').length,114);
 assert.ok(plates['Keycaps-2.stl']);
+
+const dice = await import('../src/lib/dice.ts');
+for(const count of dice.counts){
+  const parts=await dice.buildDie({...dice.initialDie,labels:dice.numbers(count)});
+  checkMesh(parts,1);
+  assert.ok(unzipSync(exportMultiColor3mf(parts))['3D/3dmodel.model']);
+  parts.forEach(p=>p.geometry.dispose());
+}

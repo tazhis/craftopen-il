@@ -4,7 +4,7 @@ import { lettering, solidPart, withSolids } from './solids';
 import type { MeshPart3D } from './export3d';
 
 export type VesselMode = 'tzedakah' | 'pencup' | 'planter';
-export type VesselProfile = 'circle' | 'hexagon' | 'octagon' | 'fluted' | 'twist' | 'ribbed' | 'ribbed-square';
+export type VesselProfile = 'circle' | 'hexagon' | 'octagon' | 'fluted' | 'twist' | 'ribbed' | 'ribbed-square' | 'square';
 
 export interface Vessel3DConfig {
   mode: VesselMode;
@@ -68,14 +68,14 @@ export async function buildVessel3DParts(cfg: Vessel3DConfig): Promise<MeshPart3
   const taper = mode === 'planter' ? 0.84 : 1;
   const scaleAt = (z: number) => taper + (1 - taper) * z / h;
   const rimZ = h - 3.2;
-  const depth = square || ribbed ? 1.35 : sides || profile === 'circle' ? 0 : Math.min(3.5, r * 0.08);
+  const depth = square || ribbed ? 1.35 : sides || profile === 'circle' || profile==='square' ? 0 : Math.min(3.5, r * 0.08);
   return withSolids((api, keep) => {
     const { CrossSection: C, Manifold: M } = api;
     const rounded = (size: number) => {
       const corner = Math.min(6, size * 0.18);
       return keep(keep(C.square((size - corner) * 2, true)).offset(corner, 'Round', 2, 64));
     };
-    const smooth = square ? rounded(r) : sides
+    const smooth = square || profile==='square' ? rounded(r) : sides
       ? keep(keep(C.circle(r, sides)).rotate(sides === 8 ? 22.5 : 0))
       : keep(C.circle(r, 128));
     const outline = square ? keep(new C(reededSquare(r))) : depth

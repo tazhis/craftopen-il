@@ -20,6 +20,7 @@ const Mezuzah3DStudio = lazy(() => import('./tools/Mezuzah3DStudio').then(m=>({d
 const Lithophane3DStudio = lazy(() => import('./tools/Lithophane3DStudio').then(m=>({default:m.Lithophane3DStudio})));
 const Vessel3DStudio = lazy(() => import('./tools/Vessel3DStudio').then(m=>({default:m.Vessel3DStudio})));
 const Hanukkiah3DStudio = lazy(() => import('./tools/Hanukkiah3DStudio').then(m=>({default:m.Hanukkiah3DStudio})));
+const DiceStudio = lazy(()=>import('./tools/DiceStudio'));
 const Lathe3DStudio = lazy(() => import('./tools/Lathe3DStudio').then(m=>({default:m.Lathe3DStudio})));
 const CookieCutter3DStudio = lazy(() => import('./tools/CookieCutter3DStudio').then(m=>({default:m.CookieCutter3DStudio})));
 const Nameplate3DStudio = lazy(() => import('./tools/Nameplate3DStudio').then(m=>({default:m.Nameplate3DStudio})));
@@ -124,6 +125,10 @@ export function App() {
         return <Vessel3DStudio onBack={() => navigate('/tools/3d')} />;
       case '/3d-hanukkiah':
         return <Hanukkiah3DStudio onBack={() => navigate('/tools/3d')} />;
+      case '/3d-dice':
+        return <DiceStudio onBack={()=>navigate('/tools/3d')}/>;
+      case '/3d-candles':
+        return <Lathe3DStudio key="candles" candles onBack={()=>navigate('/tools/3d')}/>;
       case '/3d-kiddush':
         return <Lathe3DStudio onBack={() => navigate('/tools/3d')} />;
       case '/3d-cookie':

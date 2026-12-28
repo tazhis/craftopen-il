@@ -1357,13 +1357,13 @@ export function SiddurStudio({
       }
       canvas={(zoom) => (
         <div
-          className="relative flex items-center justify-center transition-transform duration-150"
-          style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+          className="relative flex h-full w-full overflow-auto [container-type:size]"
+          dir="ltr"
         >
           {built ? (
-            <div className="relative overflow-hidden rounded-lg shadow-2xl shadow-slate-900/20">
+            <div className="relative m-auto shrink-0 overflow-hidden rounded-lg shadow-2xl shadow-slate-900/20" style={{width:`min(${100*zoom}cqw, ${100*zoom*built.totalWidthMm/built.totalHeightMm}cqh)`,aspectRatio:String(built.totalWidthMm/built.totalHeightMm)}}>
               <div
-                className="svg-preview-box max-h-[68vh] max-w-[90vw]"
+                className="h-full w-full [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: built.svgPreview }}
               />
               {laserSim && (

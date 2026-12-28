@@ -113,7 +113,7 @@ export function Vessel3DStudio({ onBack }: { onBack: () => void }) {
           <div>
             <label className="mb-1.5 block text-xs font-bold text-slate-700">פרופיל חתך</label>
             <div className="grid grid-cols-2 gap-1.5">
-              {([['circle', 'עגול חלק'], ['hexagon', 'משושה'], ['octagon', 'מתומן'], ['fluted', 'גלי מעוצב'], ['ribbed', 'פסים אנכיים'], ['ribbed-square', 'ריבוע עם פסים'], ['twist', 'ספירלה מעוצבת']] as Array<[VesselProfile, string]>).map(([id, label]) => (
+              {([['circle', 'עגול חלק'], ['hexagon', 'משושה'], ['octagon', 'מתומן'], ['fluted', 'גלי מעוצב'], ['ribbed', 'פסים אנכיים'], ['square','ריבוע חלק'], ['ribbed-square', 'ריבוע עם פסים'], ['twist', 'ספירלה מעוצבת']] as Array<[VesselProfile, string]>).map(([id, label]) => (
                 <button
                   key={id}
                   type="button"

@@ -3,6 +3,17 @@ import { studioIds } from '../lib/collection';
 /** Use renders of the three printable starter designs where available. */
 export function ToolCardArt({ id }: { id: string }) {
   const heightClass = 'h-full';
+  if(id==='3d-candles'||id==='3d-dice') return <svg viewBox="0 0 300 150" className="h-full w-full bg-[#16263b]" aria-hidden="true">
+    {id==='3d-candles'?[111,189].map(x=><g key={x} transform={'translate('+x+' 0)'} fill="#eab95d">
+      <path d="M0 10Q-17 32 0 34Q13 34 0 10M-17 47H17L12 62L5 68V106L23 120H-23L-5 106V68L-12 62Z"/>
+      <rect x="-12" y="36" width="24" height="10" rx="3" fill="#fff3d8"/>
+      <ellipse cy="87" rx="10" ry="7"/><rect x="-27" y="122" width="54" height="6" rx="3"/>
+    </g>):<g stroke="#f5d79b" strokeWidth="2.5" strokeLinejoin="round" fill="#246665">
+      <path d="M150 12L207 44V108L150 139L93 108V44Z"/>
+      <path d="M150 12L116 55H184L150 12M93 44L116 55L93 108L150 116L207 108L184 55L207 44M116 55L150 116L184 55M150 116V139" fill="#174446"/>
+      <text x="150" y="84" textAnchor="middle" fontWeight="bold" fontSize="26" fill="#fff0cf" stroke="none">20</text>
+    </g>}
+  </svg>;
   if (id === '3d-keycaps') return (
     <div dir="ltr" className={'flex items-center justify-center overflow-hidden bg-gradient-to-tr from-teal-100 via-slate-50 to-orange-100 '+heightClass}>
       {[2,0,3].map(i => <img key={i} src={'./samples/capsart-'+i+'.webp'} alt=""

@@ -3,7 +3,7 @@
 פלטפורמת קוד פתוח (**MIT**) וחינמית לחלוטין ליוצרי **לייזר, חריטה והדפסת תלת-ממד** בישראל.  
 עיבוד הקבצים מתבצע מקומית בדפדפן. לשימוש במפות ובתכנים חיצוניים יש לבדוק את תנאי המקור.
 
-## מה כלול (30 כלים, מתוכם 23 עם ייצוא להדפסה בתלת־ממד)
+## מה כלול (32 כלים, מתוכם 25 עם ייצוא להדפסה בתלת־ממד)
 
 ### [מחשבון תמחור הדפסות](https://tazhis.github.io/craftopen-il/#/print-pricing)
 
@@ -84,7 +84,7 @@ npm run build
 
 ## English Summary
 
-**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (30 tools including 21 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, [HarfBuzz.js](public/harfbuzzjs-LICENSE.txt), and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.
+**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (32 tools including 23 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, [HarfBuzz.js](public/harfbuzzjs-LICENSE.txt), and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser. The optional online region selector uses OpenStreetMap and Mapzen Terrain Tiles on AWS.
 
 ## מפתחים ותורמים
 

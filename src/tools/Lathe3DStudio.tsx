@@ -32,15 +32,15 @@ const SURFACES: Array<{ id: LatheSurfaceStyle; label: string }> = [
   { id: 'smooth', label: 'חלק קלאסי' },
 ];
 
-export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
+export function Lathe3DStudio({ onBack,candles=false }: { candles?:boolean; onBack: () => void }) {
   const fonts = getAllFonts();
   const [cfg, setCfg] = useState<Lathe3DConfig>({
-    piece: 'kiddush-goblet',
+    piece: candles?'shabbat-candlesticks':'kiddush-goblet',
     surface: 'twist',
-    heightMm: 138,
-    diameterMm: 68,
+    heightMm: candles?128:138,
+    diameterMm: candles?62:68,
     addSaucer: true,
-    text: 'שבת שלום',
+    text: candles?'שבת קודש':'שבת שלום',
     fontId: 'david-bold',
     baseColor: '#1E293B',
     accentColor: '#D4A438',
@@ -80,14 +80,14 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
 
   return (
     <ToolShell
-      title="סטודיו חריטה סיבובית (Lathe) ליודאיקה"
-      subtitle="גביע קידוש עם תחתית תואמת, זוג פמוטי שבת, מגדל בשמים להבדלה וצלוחית דבש — עם פיסול ספירלי והקדשה עברית עגולה"
+      is3D title={candles?"זוג פמוטי שבת":"גביע קידוש, בשמים ודבש"}
+      subtitle={candles?"פמוטים דקורטיביים לנרות LED בלבד. אין להשתמש באש גלויה.":"גביע קידוש עם תחתית, מגדל בשמים וצלוחית דבש עם הקדשה עברית"}
       badge="3MF צבעוני + STL"
       onBack={onBack}
       exports={
         <Export3DButtons
           parts={parts}
-          toolId="3d-kiddush"
+          toolId={candles?"3d-candles":"3d-kiddush"}
           filePrefix={`judaica-lathe-${cfg.piece}`}
           modelTitle={`Ceremonial ${cfg.piece}`}
           onToast={showToast}
@@ -101,7 +101,7 @@ export function Lathe3DStudio({ onBack }: { onBack: () => void }) {
               <Wine className="h-3.5 w-3.5 text-brand-600" /> סוג הכלי
             </label>
             <div className="grid grid-cols-1 gap-1.5">
-              {PIECES.map((p) => (
+              {PIECES.filter(p=>(p.id==="shabbat-candlesticks")===candles).map((p) => (
                 <button
                   key={p.id}
                   type="button"

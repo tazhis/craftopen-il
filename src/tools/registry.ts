@@ -105,12 +105,18 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     badge: 'חדש · 3D',
   },
   {
+    id:'3d-dice', route:'/3d-dice', title:'סטודיו לקוביות משחק', shortTitle:'קוביות משחק', description:'בחרו בין 4 ל־20 פאות וחרטו מספרים, אותיות או מילים משלכם בכל פאה.', category:'הדפסת תלת-ממד', icon:'box', formats:['3MF צבעוני','Binary STL'], badge:'חדש',
+  },
+  {
+    id:'3d-candles', route:'/3d-candles', title:'זוג פמוטי שבת לנרות LED', shortTitle:'פמוטי שבת', description:'זוג פמוטים דקורטיביים עם כיתוב עברי, צבעים ומבחר גימורים. לנרות LED בלבד.', category:'הדפסת תלת-ממד', icon:'kiddush3d', formats:['3MF צבעוני','Binary STL'],
+  },
+  {
     id: '3d-kiddush',
     route: '/3d-kiddush',
-    title: 'סטודיו Lathe — קידוש, פמוטים ודבש',
-    shortTitle: 'גביע ופמוטים 3D',
+    title: 'גביע קידוש, בשמים ודבש',
+    shortTitle: 'גביע קידוש 3D',
     description:
-      'חריטה סיבובית פרמטרית: גביע קידוש עם תחתית, זוג פמוטי שבת, מגדל בשמים להבדלה וצלוחית דבש — עם פיסול ספירלי וכיתוב עגול.',
+      'חריטה סיבובית פרמטרית: גביע קידוש עם תחתית, מגדל בשמים להבדלה וצלוחית דבש — עם פיסול ספירלי וכיתוב עגול.',
     category: 'הדפסת תלת-ממד',
     icon: 'kiddush3d',
     formats: ['3MF צבעוני', 'Binary STL'],
@@ -206,7 +212,7 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     title: 'קופת צדקה, כוס עטים ועציץ 3D',
     shortTitle: 'כלי שולחן 3D',
     description:
-      'שבעה פרופילים כולל פסים אנכיים וספירלה. קופה עם מכסה וחריץ מטבעות, כוס עטים או עציץ מתרחב עם חור ניקוז.',
+      'שמונה פרופילים כולל ריבוע חלק, פסים אנכיים וספירלה. קופה עם מכסה וחריץ מטבעות, כוס עטים או עציץ מתרחב עם חור ניקוז.',
     category: 'הדפסת תלת-ממד',
     icon: 'vessel3d',
     formats: ['3MF צבעוני', 'Binary STL'],
