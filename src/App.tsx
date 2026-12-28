@@ -13,6 +13,7 @@ import { JudaicaShapesStudio } from './tools/JudaicaShapesStudio';
 import { HebrewFixerTool } from './tools/HebrewFixerTool';
 import { QrVectorStudio } from './tools/QrVectorStudio';
 import { WorkshopCalcPage } from './tools/WorkshopCalcPage';
+import { PrintCalculator } from './tools/PrintCalculator';
 import { Keychain3DStudio } from './tools/Keychain3DStudio';
 import { Mezuzah3DStudio } from './tools/Mezuzah3DStudio';
 import { Lithophane3DStudio } from './tools/Lithophane3DStudio';
@@ -154,6 +155,8 @@ export function App() {
         return <QrVectorStudio onBack={() => navigate('/tools')} />;
       case '/workshop':
         return <WorkshopCalcPage onBack={() => navigate('/tools')} />;
+      case '/print-calculator':
+        return <PrintCalculator onBack={() => navigate('/tools')} />;
       default:
         return <HomePage navigate={navigate} onLaunchSiddurPreset={launchSiddurPreset} />;
     }

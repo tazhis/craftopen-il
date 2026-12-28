@@ -81,6 +81,19 @@ export function CatalogPage({ navigate, initialCategory = 'הכל' }: CatalogPag
         })}
       </div>
 
+      {category === 'הדפסת תלת-ממד' && (
+        <button
+          type="button"
+          onClick={() => navigate('/print-calculator')}
+          className="mb-6 flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-right text-sm text-slate-700 transition hover:border-amber-400 cursor-pointer"
+        >
+          <span><strong className="text-slate-900">רוצים למכור את ההדפסות?</strong> חשבו עלות, מחיר וכדאיות.</span>
+          <span className="inline-flex items-center gap-1 font-bold text-amber-800">
+            מחשבון הדפסה <ArrowLeft className="h-4 w-4" />
+          </span>
+        </button>
+      )}
+
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">

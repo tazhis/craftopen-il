@@ -3,7 +3,7 @@
 פלטפורמת קוד פתוח (**MIT**) וחינמית לחלוטין ליוצרי **לייזר, חריטה והדפסת תלת-ממד** בישראל.  
 כל הכלים פועלים 100% בדפדפן בפרטיות מלאה, עם רישיון מסחרי חופשי לייצור ומכירה.
 
-## מה כלול (27 כלים, מתוכם 21 עם ייצוא להדפסה בתלת־ממד)
+## מה כלול (28 כלים, מתוכם 21 עם ייצוא להדפסה בתלת־ממד)
 
 ### [מחולל טופולוגיה ומסבכים](https://tazhis.github.io/craftopen-il/#/3d-topology)
 
@@ -42,6 +42,7 @@
 24. **מתקן עברית הפוכה RTL (`#/hebrew-fixer`)** — התאמה ל-LightBurn/xTool, Cricut, Silhouette ו-AutoCAD + SVG וקטורי.
 25. **מחולל QR וקטורי במילימטרים (`#/qr`)** — קישור, WhatsApp, Wi-Fi, vCard וטקסט עם 3 סגנונות מודולים.
 26. **מחשבון תמחור (מע״מ 18%), הגדרות חומרים ו-Rotary (`#/workshop`)** — כולל אזהרות בטיחות (PVC).
+27. **מחשבון הדפסה (`#/print-calculator`)** — עלות ליחידה לפי נתוני ה־Slicer, מחיר איזון ומחיר מומלץ כולל מע״מ ועמלות, ובדיקת כדאיות מול מחירי השוק וכושר הייצור. הבדיקה אינה חוזה ביקוש.
 
 ## פרסום ושיתוף
 
@@ -63,4 +64,4 @@ npm run build
 
 ## English Summary
 
-**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (27 tools including 19 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser with complete privacy.
+**CraftOpen (`יוצר פתוח`)** is a 100% free, open-source (**MIT**), client-side Hebrew-first **Laser & 3D Printing** maker suite (28 tools including 19 parametric 3D studios and two more tools with STL export) built with React 19, Vite, TypeScript, Tailwind CSS v4, Three.js, [Manifold 3D](public/manifold-LICENSE.txt), `fflate`, `opentype.js`, and `qrcode`. Exports true vector SVG paths, AutoCAD R12 DXF, watertight Binary STL, and AMS Multi-Color 3MF archives — all directly in the browser with complete privacy.

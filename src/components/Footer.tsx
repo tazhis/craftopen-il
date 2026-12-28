@@ -69,6 +69,9 @@ export function Footer({ navigate }: FooterProps) {
               <button type="button" onClick={() => navigate('/workshop')} className="text-right hover:text-amber-700 cursor-pointer">
                 מחשבון והגדרות
               </button>
+              <button type="button" onClick={() => navigate('/print-calculator')} className="text-right hover:text-amber-700 cursor-pointer">
+                מחשבון הדפסה
+              </button>
             </div>
           </div>
 

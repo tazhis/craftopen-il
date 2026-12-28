@@ -220,7 +220,7 @@ console.log('PASS analytics.normalizeAnalyticsPath strips query/hash cleanly');
 
 // Verify tool registry counts and unique routes
 const registry = await import(new URL('../src/tools/registry.ts', import.meta.url).href);
-assert.equal(registry.TOOL_COUNT, 27);
+assert.equal(registry.TOOL_COUNT, 28);
 assert.equal(registry.TOOL_3D_COUNT, 19);
 assert.equal(registry.PRINTABLE_COUNT, 21, 'Dedicated studios plus printable boxes and batch tags');
 const routeSet = new Set(registry.TOOL_REGISTRY.map((t) => t.route));

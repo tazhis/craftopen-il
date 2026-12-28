@@ -30,7 +30,7 @@ export function Navbar({ currentRoute, navigate }: NavbarProps) {
     if (itemRoute === '/tools') {
       return (
         currentRoute === '/tools' ||
-        ['/box', '/batch', '/stencil', '/judaica', '/hebrew-fixer', '/qr', '/workshop'].includes(currentRoute)
+        ['/box', '/batch', '/stencil', '/judaica', '/hebrew-fixer', '/qr', '/workshop', '/print-calculator'].includes(currentRoute)
       );
     }
     return currentRoute === itemRoute;

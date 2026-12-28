@@ -275,6 +275,18 @@ export const TOOL_REGISTRY: ToolRegistryEntry[] = [
     icon: 'calculator',
     formats: ['חישוב חי', 'מאגר בטיחות'],
   },
+  {
+    id: 'print-calculator',
+    route: '/print-calculator',
+    title: 'מחשבון הדפסה',
+    shortTitle: 'מחשבון הדפסה',
+    description:
+      'עלות אמיתית של מוצר מודפס בתלת־ממד: חומר, חשמל, מדפסת, עבודה וכשלים. כולל מחיר מומלץ ובדיקה אם כדאי למכור.',
+    category: 'עזרי סדנה',
+    icon: 'calculator',
+    formats: ['עלות ומחיר', 'בדיקת כדאיות'],
+    badge: 'חדש',
+  },
 ];
 
 export const TOOL_COUNT = TOOL_REGISTRY.length;

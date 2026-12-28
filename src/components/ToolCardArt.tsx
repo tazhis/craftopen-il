@@ -368,6 +368,27 @@ export function ToolCardArt({ id, compact = false }: { id: string; compact?: boo
           </svg>
         );
 
+      case 'print-calculator':
+        return (
+          <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+            <rect width="280" height="120" fill="#172031" />
+            {/* Printer with a part on the bed */}
+            <g transform="translate(52 18)">
+              <rect width="84" height="84" rx="8" fill="#0F172A" stroke="#475569" strokeWidth="2" />
+              <path d="M 8 24 L 76 24" stroke="#94A3B8" strokeWidth="3" />
+              <path d="M 34 18 L 50 18 L 50 32 L 42 40 L 34 32 Z" fill="#D4A438" />
+              <path d="M 26 68 L 26 56 L 58 56 L 58 68 M 26 62 L 58 62 M 26 50 L 42 50" fill="none" stroke="#F6DF93" strokeWidth="4" />
+              <rect x="12" y="70" width="60" height="5" rx="2" fill="#64748B" />
+            </g>
+            {/* Price tag */}
+            <g transform="translate(152 34)">
+              <path d="M 16 0 L 80 0 Q 86 0 86 6 L 86 46 Q 86 52 80 52 L 16 52 L 0 26 Z" fill="#D4A438" />
+              <circle cx="16" cy="26" r="4" fill="#172031" />
+              <text x="52" y="38" textAnchor="middle" fill="#0F172A" fontSize="34" fontWeight="800">₪</text>
+            </g>
+          </svg>
+        );
+
       default:
         return (
           <svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
